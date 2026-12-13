@@ -1,0 +1,273 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Flame,
+  Sparkles,
+  Trophy,
+  Clock,
+  Award,
+  BookOpen,
+  Thermometer,
+  Loader2,
+} from 'lucide-react';
+import { fetchPublicProfile } from '../lib/api';
+import { formatHours, formatIstDateLabel, formatMinutesToHrMin } from '../lib/dateIst';
+import { formatPrepCategory, formatSparks, getPerformanceTheme } from '../lib/gamification';
+import { Avatar } from '../components/Avatar';
+import { BadgeGlyph } from '../components/BadgeIcon';
+import type { PublicProfileData } from '../types/database';
+
+export function PublicProfilePage() {
+  const { userId } = useParams<{ userId: string }>();
+  const [data, setData] = useState<PublicProfileData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    setLoading(true);
+    setErrorMsg(null);
+    fetchPublicProfile(userId)
+      .then((res) => {
+        if (active) setData(res);
+      })
+      .catch((err) => {
+        if (active) setErrorMsg(err instanceof Error ? err.message : 'Unable to load student profile.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-slate-400">
+        <Loader2 className="h-7 w-7 animate-spin text-violet-400" />
+        <p className="mt-3 text-xs">Loading student profile...</p>
+      </div>
+    );
+  }
+
+  if (errorMsg || !data) {
+    return (
+      <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 p-8 text-center">
+        <p className="text-sm text-rose-200">{errorMsg ?? 'Student profile not found.'}</p>
+        <Link
+          to="/leaderboard"
+          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 hover:text-white"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Leaderboard
+        </Link>
+      </div>
+    );
+  }
+
+  const { profile, current_rank, stats, badges, reports, sick_days } = data;
+  const todayTheme = getPerformanceTheme(stats.today_hours, stats.today_target);
+
+  return (
+    <div className="space-y-6">
+      <Link
+        to="/leaderboard"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        <span>Back to Leaderboard</span>
+      </Link>
+
+      {/* Profile Header Card */}
+      <div className="glass-card animate-fade-in-up rounded-2xl p-6 sm:p-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <Avatar
+              name={profile.full_name}
+              avatarUrl={profile.avatar_url}
+              color={profile.avatar_color}
+              size="xl"
+            />
+            <div>
+              <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+                {profile.full_name}
+              </h1>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full border border-violet-500/30 bg-violet-500/15 px-2.5 py-0.5 font-medium text-violet-200">
+                  {profile.target_exam}
+                </span>
+                <span className="rounded-full border border-slate-700 bg-slate-800/70 px-2.5 py-0.5 text-slate-300">
+                  {formatPrepCategory(profile.prep_category)}
+                </span>
+                <span className="rounded-full border border-cyan-500/25 bg-cyan-500/10 px-2.5 py-0.5 font-mono-num text-cyan-200">
+                  Target: {formatHours(Number(profile.daily_target_hours))} hrs/day
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="rounded-xl border border-slate-800 bg-[#070B14]/80 px-4 py-2.5 text-center">
+              <p className="text-[10px] uppercase tracking-wider text-slate-400">Today Rank</p>
+              <p className="mt-0.5 font-mono-num text-xl font-bold text-amber-300 flex items-center justify-center gap-1">
+                <Trophy className="h-4 w-4" />
+                {current_rank ? `#${current_rank}` : '—'}
+              </p>
+            </div>
+            <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/10 px-4 py-2.5 text-center">
+              <p className="text-[10px] uppercase tracking-wider text-cyan-200/80">Balance</p>
+              <p className="mt-0.5 font-mono-num text-sm font-bold text-white flex items-center justify-center gap-1">
+                <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
+                {formatSparks(profile.sparks_balance)}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Grid: Daily, Weekly, Monthly, Total & Streaks */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
+        <div className="rounded-2xl border border-slate-800/90 bg-[#0D1424] p-4">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">Today</p>
+          <p className={`mt-1.5 font-mono-num text-xl font-bold ${todayTheme.textClass}`}>
+            {formatHours(stats.today_hours)} / {formatHours(stats.today_target)}h
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800/90 bg-[#0D1424] p-4">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">This Week</p>
+          <p className="mt-1.5 font-mono-num text-xl font-bold text-white">
+            {formatHours(stats.week_hours)} hrs
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800/90 bg-[#0D1424] p-4">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">This Month</p>
+          <p className="mt-1.5 font-mono-num text-xl font-bold text-white">
+            {formatHours(stats.month_hours)} hrs
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800/90 bg-[#0D1424] p-4">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400 flex items-center gap-1">
+            <Clock className="h-3 w-3 text-emerald-400" /> All-Time
+          </p>
+          <p className="mt-1.5 font-mono-num text-xl font-bold text-emerald-300">
+            {formatHours(Number(profile.total_study_hours))} hrs
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800/90 bg-[#0D1424] p-4">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400 flex items-center gap-1">
+            <Flame className="h-3 w-3 text-amber-400" /> Current Streak
+          </p>
+          <p className="mt-1.5 font-mono-num text-xl font-bold text-amber-300">
+            {profile.current_streak} days
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800/90 bg-[#0D1424] p-4">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">Longest Streak</p>
+          <p className="mt-1.5 font-mono-num text-xl font-bold text-white">
+            {profile.longest_streak} days
+          </p>
+        </div>
+      </div>
+
+      {/* Earned Badges Section */}
+      <div className="glass-card rounded-2xl p-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Award className="h-5 w-5 text-violet-400" />
+            <h2 className="font-display text-lg font-semibold text-white">
+              Earned Achievement Badges ({badges.length})
+            </h2>
+          </div>
+        </div>
+
+        {badges.length === 0 ? (
+          <p className="mt-4 text-xs text-slate-500">No achievement badges earned yet.</p>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {badges.map((badge) => (
+              <div
+                key={badge.id}
+                className="flex items-start gap-3 rounded-xl border border-violet-500/25 bg-[#070B14]/70 p-3.5"
+              >
+                <BadgeGlyph iconKey={badge.icon_key} category={badge.category} size="md" />
+                <div className="min-w-0">
+                  <p className="font-display text-xs font-bold tracking-wide text-white">
+                    {badge.name}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">{badge.description}</p>
+                  <p className="mt-1 text-[10px] font-medium text-violet-300/80">
+                    Earned {formatIstDateLabel(badge.earned_date)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Recent Study Report History & Sick Days */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="rounded-2xl border border-slate-800/90 bg-[#0D1424] p-6 lg:col-span-2">
+          <div className="flex items-center gap-2">
+            <BookOpen className="h-5 w-5 text-cyan-400" />
+            <h2 className="font-display text-lg font-semibold text-white">Recent Study Reports</h2>
+          </div>
+
+          {reports.length === 0 ? (
+            <p className="mt-4 text-xs text-slate-500">No study sessions logged yet.</p>
+          ) : (
+            <div className="mt-4 divide-y divide-slate-800/80 max-h-[480px] overflow-y-auto pr-1">
+              {reports.map((r) => (
+                <div key={r.id} className="py-3 first:pt-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-white">{r.subject}</span>
+                      <span className="rounded bg-slate-800 px-2 py-0.5 font-mono-num text-[11px] text-slate-300">
+                        {formatIstDateLabel(r.study_date)}
+                      </span>
+                    </div>
+                    <span className="font-mono-num text-xs font-semibold text-cyan-300">
+                      {formatMinutesToHrMin(r.duration_minutes)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-300 whitespace-pre-line">{r.description}</p>
+                  {r.notes && <p className="mt-1 text-[11px] text-slate-500 italic">Note: {r.notes}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-2xl border border-slate-800/90 bg-[#0D1424] p-6">
+          <div className="flex items-center gap-2">
+            <Thermometer className="h-5 w-5 text-sky-400" />
+            <h2 className="font-display text-lg font-semibold text-white">Approved Sick Days</h2>
+          </div>
+          {sick_days.length === 0 ? (
+            <p className="mt-4 text-xs text-slate-500">No sick days declared.</p>
+          ) : (
+            <div className="mt-4 space-y-2">
+              {sick_days.map((sd) => (
+                <div
+                  key={sd.id}
+                  className="flex items-center justify-between rounded-xl border border-sky-500/20 bg-sky-500/10 px-3 py-2 text-xs"
+                >
+                  <span className="font-medium text-sky-200">{formatIstDateLabel(sd.sick_date)}</span>
+                  <span className="text-[11px] text-sky-300/80">Streak Preserved</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
