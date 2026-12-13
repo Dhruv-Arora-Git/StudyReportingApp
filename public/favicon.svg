@@ -10,7 +10,7 @@
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="16" fill="url(#bg)" />
-  <rect x="1" y="1" width="62" height="62" rx="15" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2" />
   <!-- Trophy Cup -->
   <path
     d="M22 18h20v11c0 5.523-4.477 10-10 10s-10-4.477-10-10V18Z"
