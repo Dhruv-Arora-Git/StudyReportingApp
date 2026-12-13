@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#181C28" />
+      <stop offset="100%" stop-color="#0B0D12" />
+    </linearGradient>
+    <linearGradient id="mint" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#14B8A6" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+  <!-- Trophy Cup -->
+  <path
+    d="M22 18h20v11c0 5.523-4.477 10-10 10s-10-4.477-10-10V18Z"
+    fill="url(#mint)"
+  />
+  <!-- Handles -->
+  <path
+    d="M22 21h-3.5a3.5 3.5 0 0 0 0 7H22M42 21h3.5a3.5 3.5 0 0 1 0 7H42"
+    stroke="#34D399"
+    stroke-width="2.75"
+    stroke-linecap="round"
+  />
+  <!-- Stem & Base -->
+  <path
+    d="M32 39v6M25 46h14"
+    stroke="#34D399"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+</svg>
