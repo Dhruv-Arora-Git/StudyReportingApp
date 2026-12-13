@@ -795,7 +795,9 @@ BEGIN
       AND (p_category = 'all' OR p.prep_category = p_category)
   )
   SELECT
-    RANK() OVER (ORDER BY sh.p_hours DESC) AS rank,
+    ROW_NUMBER() OVER (
+      ORDER BY sh.p_hours DESC, sh.current_streak DESC, sh.total_study_hours DESC, lower(sh.full_name) ASC, sh.id ASC
+    ) AS rank,
     sh.id AS user_id,
     sh.full_name,
     sh.avatar_url,
@@ -816,7 +818,7 @@ BEGIN
     sh.sick_today AS is_sick_today,
     sh.user_badges AS badges
   FROM student_hours sh
-  ORDER BY sh.p_hours DESC, sh.current_streak DESC, sh.total_study_hours DESC, sh.full_name ASC;
+  ORDER BY sh.p_hours DESC, sh.current_streak DESC, sh.total_study_hours DESC, lower(sh.full_name) ASC, sh.id ASC;
 END;
 $$;
 
