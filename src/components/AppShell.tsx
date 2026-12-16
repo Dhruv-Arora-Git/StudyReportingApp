@@ -22,14 +22,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const navItems = [
-    { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
-    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/reports', label: 'Log Study', icon: PlusCircle },
-    { to: '/sparks', label: 'Rewards', icon: Sparkles },
+    { to: '/leaderboard', label: 'Leaderboard', mobileLabel: 'Ranks', icon: Trophy },
+    { to: '/dashboard', label: 'Dashboard', mobileLabel: 'Home', icon: LayoutDashboard },
+    { to: '/reports', label: 'Log Study', mobileLabel: 'Log', icon: PlusCircle },
+    { to: '/sparks', label: 'Rewards', mobileLabel: 'Rewards', icon: Sparkles },
   ];
 
   if (profile?.role === 'admin') {
-    navItems.push({ to: '/admin', label: 'Admin', icon: ShieldCheck });
+    navItems.push({ to: '/admin', label: 'Admin', mobileLabel: 'Admin', icon: ShieldCheck });
   }
 
   return (
@@ -38,11 +38,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0B0D12]/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-7">
-            <Link to="/leaderboard" className="flex items-center gap-2.5 group">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-zinc-950 shadow-md shadow-emerald-500/20 transition-transform duration-200 group-hover:scale-105">
+            <Link to="/leaderboard" className="flex items-center gap-2 group shrink-0">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-zinc-950 shadow-md shadow-emerald-500/20 transition-transform duration-200 group-hover:scale-105">
                 <Trophy className="h-4 w-4" />
               </div>
-              <span className="font-display text-base font-bold tracking-tight text-white">
+              <span className="font-display text-sm sm:text-base font-bold tracking-tight text-white whitespace-nowrap">
                 Study League
               </span>
             </Link>
@@ -74,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-2.5">
               <Link
                 to="/sparks"
-                className="flex items-center gap-1.5 rounded-full border border-white/10 bg-zinc-900 px-2.5 sm:px-3 py-1 text-xs font-semibold text-zinc-200 hover:border-white/20 transition-colors"
+                className="flex items-center gap-1.5 rounded-full border border-white/10 bg-zinc-900 px-2.5 sm:px-3 py-1 text-xs font-semibold text-zinc-200 hover:border-white/20 transition-colors whitespace-nowrap shrink-0"
                 title="View SPARKS & Badges"
               >
                 <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
@@ -138,7 +138,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 }
               >
                 <Icon className="h-4 w-4" />
-                <span className="truncate max-w-[72px]">{item.label.split(' ')[0]}</span>
+                <span>{item.mobileLabel}</span>
               </NavLink>
             );
           })}

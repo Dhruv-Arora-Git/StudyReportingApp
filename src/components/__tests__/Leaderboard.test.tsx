@@ -75,7 +75,7 @@ describe('LeaderboardPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Rahul Sharma')).toBeInTheDocument();
-      expect(screen.getByText('/ 9 hrs')).toBeInTheDocument();
+      expect(screen.getByText('/ 9h')).toBeInTheDocument();
       expect(screen.getByText('88.9%')).toBeInTheDocument();
     });
 
@@ -84,8 +84,8 @@ describe('LeaderboardPage', () => {
 
     await waitFor(() => {
       expect(spy).toHaveBeenCalledWith(expect.objectContaining({ mode: 'weekly' }));
-      expect(screen.getAllByText('48.5 hours').length).toBeGreaterThanOrEqual(1);
-      expect(screen.queryByText('/ 9 hrs')).not.toBeInTheDocument();
+      expect(screen.getAllByText('48.5 hrs').length).toBeGreaterThanOrEqual(1);
+      expect(screen.queryByText('/ 9h')).not.toBeInTheDocument();
     });
   });
 });
