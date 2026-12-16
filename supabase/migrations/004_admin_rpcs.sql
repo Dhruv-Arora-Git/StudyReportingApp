@@ -3,7 +3,7 @@
 -- Backend-enforced Admin Operations with Audit Trail
 -- ============================================================================
 
--- 1. Approve Pending User
+-- 1. Approve Pending User (assigns a random unused unisex icon if none set)
 CREATE OR REPLACE FUNCTION public.admin_approve_user(p_user_id uuid)
 RETURNS public.profiles
 LANGUAGE plpgsql
@@ -13,9 +13,28 @@ AS $$
 DECLARE
   v_admin uuid := auth.uid();
   v_row public.profiles;
+  v_icon_pool text[] := ARRAY[
+    'icon:compass','icon:rocket','icon:atom','icon:mountain',
+    'icon:feather','icon:zap','icon:gem','icon:orbit',
+    'icon:flame','icon:sprout','icon:waves','icon:sparkles'
+  ];
+  v_picked_icon text;
 BEGIN
   IF NOT public.is_admin() THEN
     RAISE EXCEPTION 'Forbidden: admin access required.';
+  END IF;
+
+  SELECT icon INTO v_picked_icon
+  FROM unnest(v_icon_pool) AS icon
+  WHERE icon NOT IN (
+    SELECT avatar_url FROM public.profiles
+    WHERE avatar_url IS NOT NULL AND id <> p_user_id
+  )
+  ORDER BY random()
+  LIMIT 1;
+
+  IF v_picked_icon IS NULL THEN
+    v_picked_icon := v_icon_pool[1 + floor(random() * array_length(v_icon_pool, 1))::integer];
   END IF;
 
   PERFORM set_config('app.bypass_profile_guard', 'true', true);
@@ -25,7 +44,8 @@ BEGIN
       is_active = true,
       rejection_reason = NULL,
       approved_at = COALESCE(approved_at, now()),
-      approved_by = v_admin
+      approved_by = v_admin,
+      avatar_url = COALESCE(avatar_url, v_picked_icon)
   WHERE id = p_user_id
   RETURNING * INTO v_row;
 
@@ -34,7 +54,7 @@ BEGIN
   END IF;
 
   INSERT INTO public.admin_audit_logs (admin_id, action, target_user_id, entity_type, entity_id, details)
-  VALUES (v_admin, 'approve_user', p_user_id, 'profile', p_user_id::text, jsonb_build_object('full_name', v_row.full_name));
+  VALUES (v_admin, 'approve_user', p_user_id, 'profile', p_user_id::text, jsonb_build_object('full_name', v_row.full_name, 'avatar_url', v_row.avatar_url));
 
   RETURN v_row;
 END;
