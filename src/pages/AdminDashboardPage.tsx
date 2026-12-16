@@ -435,7 +435,7 @@ export function AdminDashboardPage() {
       </div>
 
       {/* Tab Bar */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-800 bg-[#0D1424] p-2">
+      <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-1.5 rounded-2xl border border-slate-800 bg-[#0D1424] p-2">
         {[
           { id: 'users', label: `Users & Approvals (${pendingUsers.length})`, icon: Users },
           { id: 'compliance', label: 'Compliance, Reports & Sick Days', icon: ClipboardCheck },
@@ -449,7 +449,7 @@ export function AdminDashboardPage() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id as AdminTab)}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+              className={`shrink-0 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                 tab === item.id
                   ? 'bg-violet-600 text-white'
                   : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
@@ -507,9 +507,9 @@ export function AdminDashboardPage() {
                 </div>
               )}
 
-              <div className="rounded-2xl border border-slate-800 bg-[#0D1424] p-6 overflow-x-auto">
+              <div className="rounded-2xl border border-slate-800 bg-[#0D1424] p-4 sm:p-6 overflow-x-auto">
                 <h2 className="font-display text-base font-bold text-white">All Registered Users</h2>
-                <table className="mt-4 w-full text-left text-xs">
+                <table className="mt-4 w-full min-w-[640px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-800 text-slate-400">
                       <th className="pb-2.5 pr-4">Student</th>

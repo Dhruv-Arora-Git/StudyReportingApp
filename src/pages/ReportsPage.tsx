@@ -298,8 +298,8 @@ export function ReportsPage() {
           </div>
 
           <form onSubmit={handleSubmitReport} className="mt-4 space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-              <div>
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+              <div className="col-span-3 sm:col-span-1">
                 <label htmlFor="rep-date" className="block text-xs font-medium text-slate-300">
                   Study Date (IST)
                 </label>

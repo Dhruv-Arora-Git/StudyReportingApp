@@ -190,13 +190,13 @@ export function LeaderboardPage() {
       {/* Streamlined Filter Row */}
       <div className="glass-card animate-fade-in-up rounded-2xl p-3 space-y-3" style={{ animationDelay: '40ms' }}>
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-zinc-950 p-1 border border-white/[0.06]">
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-1 rounded-xl bg-zinc-950 p-1 border border-white/[0.06]">
             {MODE_TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setMode(tab.id)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-150 ${
+                className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-150 ${
                   mode === tab.id
                     ? 'bg-emerald-500 text-zinc-950 shadow-sm font-semibold'
                     : 'text-zinc-400 hover:text-zinc-100'
@@ -318,7 +318,7 @@ export function LeaderboardPage() {
                       #{entry.rank}
                     </div>
 
-                    <div className="flex items-center gap-3 min-w-[190px]">
+                    <div className="flex items-center gap-3 min-w-0 flex-1 sm:flex-initial sm:min-w-[190px]">
                       <Avatar
                         name={entry.full_name}
                         avatarUrl={entry.avatar_url}
@@ -346,7 +346,7 @@ export function LeaderboardPage() {
                       </div>
                     </div>
 
-                    <div className="flex-1 min-w-[140px]">
+                    <div className="w-full sm:w-auto sm:flex-1 min-w-0">
                       <LeaderboardBadgeCollection
                         badges={entry.badges}
                         onOpenProfile={openProfile}
