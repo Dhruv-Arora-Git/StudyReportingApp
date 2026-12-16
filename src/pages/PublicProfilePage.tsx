@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -10,39 +10,42 @@ import {
   BookOpen,
   Thermometer,
   Loader2,
+  Pencil,
 } from 'lucide-react';
-import { fetchPublicProfile } from '../lib/api';
+import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
+import { fetchPublicProfile, updateOwnAvatarIcon } from '../lib/api';
 import { formatHours, formatIstDateLabel, formatMinutesToHrMin } from '../lib/dateIst';
 import { formatPrepCategory, formatSparks, getPerformanceTheme } from '../lib/gamification';
-import { Avatar } from '../components/Avatar';
+import { AVATAR_PRESETS, Avatar, getPresetForUser } from '../components/Avatar';
 import { BadgeGlyph } from '../components/BadgeIcon';
 import type { PublicProfileData } from '../types/database';
 
 export function PublicProfilePage() {
   const { userId } = useParams<{ userId: string }>();
+  const { profile: currentUser, refreshProfile } = useAuth();
+  const { pushToast } = useToast();
   const [data, setData] = useState<PublicProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [pickingIcon, setPickingIcon] = useState(false);
+  const [savingIcon, setSavingIcon] = useState(false);
 
-  useEffect(() => {
+  const loadProfile = useCallback(() => {
     if (!userId) return;
-    let active = true;
     setLoading(true);
     setErrorMsg(null);
     fetchPublicProfile(userId)
-      .then((res) => {
-        if (active) setData(res);
-      })
+      .then((res) => setData(res))
       .catch((err) => {
-        if (active) setErrorMsg(err instanceof Error ? err.message : 'Unable to load student profile.');
+        setErrorMsg(err instanceof Error ? err.message : 'Unable to load student profile.');
       })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+      .finally(() => setLoading(false));
   }, [userId]);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
 
   if (loading) {
     return (
@@ -70,6 +73,27 @@ export function PublicProfilePage() {
 
   const { profile, current_rank, stats, badges, reports, sick_days } = data;
   const todayTheme = getPerformanceTheme(stats.today_hours, stats.today_target);
+  const isOwnProfile = currentUser?.id === profile.id;
+  const activePreset = getPresetForUser(profile.full_name, profile.avatar_url);
+
+  const handleSelectIcon = async (iconId: string) => {
+    if (!isOwnProfile) return;
+    setSavingIcon(true);
+    try {
+      await updateOwnAvatarIcon(profile.id, iconId);
+      await Promise.all([refreshProfile(), loadProfile()]);
+      setPickingIcon(false);
+      pushToast({ title: 'Profile icon updated', variant: 'success' });
+    } catch (err) {
+      pushToast({
+        title: 'Could not update icon',
+        message: err instanceof Error ? err.message : 'Unknown error',
+        variant: 'error',
+      });
+    } finally {
+      setSavingIcon(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -85,12 +109,25 @@ export function PublicProfilePage() {
       <div className="glass-card animate-fade-in-up rounded-2xl p-6 sm:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <Avatar
-              name={profile.full_name}
-              avatarUrl={profile.avatar_url}
-              color={profile.avatar_color}
-              size="xl"
-            />
+            <div className="relative">
+              <Avatar
+                name={profile.full_name}
+                avatarUrl={profile.avatar_url}
+                color={profile.avatar_color}
+                size="xl"
+              />
+              {isOwnProfile && (
+                <button
+                  type="button"
+                  onClick={() => setPickingIcon((v) => !v)}
+                  className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-zinc-900 text-zinc-200 shadow-md hover:bg-zinc-800"
+                  title="Change profile icon"
+                  aria-label="Change profile icon"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
             <div>
               <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
                 {profile.full_name}
@@ -126,6 +163,42 @@ export function PublicProfilePage() {
             </div>
           </div>
         </div>
+
+        {isOwnProfile && pickingIcon && (
+          <div className="mt-6 pt-5 border-t border-white/[0.08]">
+            <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+              Choose Your Profile Icon
+            </p>
+            <div className="mt-3 grid grid-cols-4 gap-2.5 sm:grid-cols-6 md:grid-cols-12">
+              {AVATAR_PRESETS.map((preset) => {
+                const Icon = preset.Icon;
+                const selected = activePreset.id === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    disabled={savingIcon}
+                    onClick={() => handleSelectIcon(preset.id)}
+                    title={preset.label}
+                    className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-all ${
+                      selected
+                        ? 'border-emerald-400 bg-emerald-500/10'
+                        : 'border-white/[0.08] bg-zinc-900/60 hover:border-white/25'
+                    }`}
+                  >
+                    <div
+                      style={{ background: `linear-gradient(135deg, ${preset.from}, ${preset.to})` }}
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-white"
+                    >
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <span className="text-[11px] text-zinc-300">{preset.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Stats Grid: Daily, Weekly, Monthly, Total & Streaks */}

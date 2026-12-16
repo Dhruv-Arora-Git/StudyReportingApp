@@ -161,6 +161,14 @@ export async function declareSickDay(payload: {
   return throwIfError<SickDay>(data as SickDay, error);
 }
 
+export async function updateOwnAvatarIcon(userId: string, iconId: string): Promise<void> {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ avatar_url: `icon:${iconId}` })
+    .eq('id', userId);
+  if (error) throw new Error(error.message);
+}
+
 export async function updateOwnProfile(payload: {
   fullName: string;
   prepCategory: PrepCategory;

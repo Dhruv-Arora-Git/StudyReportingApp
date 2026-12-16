@@ -87,7 +87,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="flex items-center gap-2 rounded-full border border-white/10 bg-zinc-900 py-1 pl-1 pr-3 hover:border-white/20 transition-colors"
                 title="View your public profile"
               >
-                <Avatar name={profile.full_name} color={profile.avatar_color} size="xs" />
+                <Avatar
+                  name={profile.full_name}
+                  avatarUrl={profile.avatar_url}
+                  color={profile.avatar_color}
+                  size="xs"
+                />
                 <span className="hidden lg:inline text-sm font-medium text-zinc-200 max-w-[120px] truncate">
                   {profile.full_name.split(' ')[0]}
                 </span>
