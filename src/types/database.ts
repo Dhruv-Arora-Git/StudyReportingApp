@@ -116,7 +116,7 @@ export interface EarnedBadge {
   earned_at?: string;
 }
 
-export type LeaderboardMode = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
+export type LeaderboardMode = 'daily' | 'yesterday' | 'weekly' | 'monthly' | 'yearly' | 'custom';
 export type LeaderboardCategory = 'all' | PrepCategory;
 
 export interface LeaderboardEntry {

@@ -3,6 +3,7 @@ import {
   formatHours,
   formatMinutesToHrMin,
   getMonthRangeIst,
+  getTodayIst,
   getWeekRangeIst,
   getYearRangeIst,
   shiftIstDate,
@@ -18,6 +19,13 @@ describe('dateIst (Asia/Kolkata timezone utilities)', () => {
     // 2026-12-13T18:20:00Z is 2026-12-13 23:50 IST
     const utcBeforeMidnightIst = new Date('2026-12-13T18:20:00Z');
     expect(toIstDateString(utcBeforeMidnightIst)).toBe('2026-12-13');
+  });
+
+  it('resets getTodayIst at 3:00 AM IST rather than midnight', () => {
+    // 2026-12-15 02:30 IST = 2026-12-14T21:00:00Z -> still Dec 14 study day
+    expect(getTodayIst(new Date('2026-12-14T21:00:00Z'))).toBe('2026-12-14');
+    // 2026-12-15 03:00 IST = 2026-12-14T21:30:00Z -> flips to Dec 15 study day
+    expect(getTodayIst(new Date('2026-12-14T21:30:00Z'))).toBe('2026-12-15');
   });
 
   it('computes Monday-Sunday week ranges correctly', () => {

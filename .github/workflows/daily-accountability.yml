@@ -2,8 +2,8 @@ name: Daily Missed-Report Accountability (IST)
 
 on:
   schedule:
-    # Runs daily at 18:35 UTC = 00:05 IST (Asia/Kolkata)
-    - cron: '35 18 * * *'
+    # Runs daily at 21:35 UTC = 03:05 IST (right after the 3:00 AM IST study-day reset)
+    - cron: '35 21 * * *'
   workflow_dispatch:
 
 jobs:

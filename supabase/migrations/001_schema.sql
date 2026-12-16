@@ -21,7 +21,8 @@ RETURNS date
 LANGUAGE sql
 STABLE
 AS $$
-  SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date;
+  -- Study day resets at 03:00 AM IST so late-night sessions (00:00–02:59 IST) count toward the same study day
+  SELECT ((now() AT TIME ZONE 'Asia/Kolkata') - interval '3 hours')::date;
 $$;
 
 CREATE OR REPLACE FUNCTION public.to_ist_date(p_ts timestamptz)

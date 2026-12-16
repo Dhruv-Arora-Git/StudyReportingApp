@@ -7,7 +7,6 @@ import {
   Sparkles,
   ShieldCheck,
   LogOut,
-  Flame,
   User,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -27,7 +26,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/reports', label: 'Log Study', icon: PlusCircle },
-    { to: '/sparks', label: 'SPARKS & Badges', icon: Sparkles },
+    { to: '/sparks', label: 'Rewards', icon: Sparkles },
   ];
 
   if (profile?.role === 'admin') {
@@ -74,18 +73,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {profile && (
             <div className="flex items-center gap-2.5">
-              <div
-                className="hidden sm:flex items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300"
-                title="Current qualifying study streak"
-              >
-                <Flame className="h-3.5 w-3.5 text-amber-400" />
-                <span className="font-mono-num">{profile.current_streak}d</span>
-              </div>
-
               <Link
                 to="/sparks"
                 className="flex items-center gap-1.5 rounded-full border border-white/10 bg-zinc-900 px-3 py-1 text-xs font-semibold text-zinc-200 hover:border-white/20 transition-colors"
-                title="View SPARKS ledger"
+                title="View SPARKS & Badges"
               >
                 <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
                 <span className="font-mono-num">{formatSparks(profile.sparks_balance)}</span>

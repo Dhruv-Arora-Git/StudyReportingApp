@@ -17,8 +17,14 @@ export function toIstDateString(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
-export function getTodayIst(): string {
-  return toIstDateString(new Date());
+const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * Returns the active study date (YYYY-MM-DD) in Asia/Kolkata with a 3:00 AM IST daily reset.
+ * Sessions logged between 00:00 and 02:59 IST count toward the previous study day.
+ */
+export function getTodayIst(date: Date = new Date()): string {
+  return toIstDateString(new Date(date.getTime() - THREE_HOURS_MS));
 }
 
 /**

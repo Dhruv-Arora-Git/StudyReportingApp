@@ -12,4 +12,4 @@
 -- - It cannot be invoked from the browser (revoked from anon and authenticated).
 -- ============================================================================
 
-SELECT public.promote_initial_admin('dhruvarora595@example.com');
+SELECT public.promote_initial_admin('abc@example.com');

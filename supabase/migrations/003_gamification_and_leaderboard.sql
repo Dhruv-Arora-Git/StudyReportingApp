@@ -731,6 +731,9 @@ BEGIN
   IF p_mode = 'daily' THEN
     v_start := v_today;
     v_end := v_today;
+  ELSIF p_mode = 'yesterday' THEN
+    v_start := v_today - 1;
+    v_end := v_today - 1;
   ELSIF p_mode = 'weekly' THEN
     -- PostgreSQL date_trunc('week', ...) starts on Monday
     v_start := date_trunc('week', v_today::timestamp)::date;
@@ -764,14 +767,14 @@ BEGIN
                       FROM public.study_reports sr
                       WHERE sr.user_id = p.id
                         AND sr.study_date BETWEEN v_start AND v_end), 2), 0.00) AS p_hours,
-      public.get_target_for_date(p.id, v_today) AS today_target,
+      public.get_target_for_date(p.id, v_start) AS today_target,
       p.current_streak,
       p.longest_streak,
       p.total_study_hours,
       p.sparks_balance,
       EXISTS (
         SELECT 1 FROM public.sick_days sd
-        WHERE sd.user_id = p.id AND sd.sick_date = v_today AND sd.status = 'approved'
+        WHERE sd.user_id = p.id AND sd.sick_date = v_start AND sd.status = 'approved'
       ) AS sick_today,
       COALESCE((
         SELECT jsonb_agg(
@@ -805,9 +808,9 @@ BEGIN
     sh.prep_category,
     sh.target_exam,
     sh.p_hours AS period_hours,
-    CASE WHEN p_mode = 'daily' THEN sh.today_target ELSE NULL END AS daily_target_hours,
+    CASE WHEN p_mode IN ('daily', 'yesterday') THEN sh.today_target ELSE NULL END AS daily_target_hours,
     CASE
-      WHEN p_mode = 'daily' AND sh.today_target > 0
+      WHEN p_mode IN ('daily', 'yesterday') AND sh.today_target > 0
         THEN round((sh.p_hours / sh.today_target) * 100.0, 1)
       ELSE NULL
     END AS completion_pct,
