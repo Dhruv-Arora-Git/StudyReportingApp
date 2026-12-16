@@ -690,6 +690,7 @@ REVOKE ALL ON FUNCTION public.process_missed_reports(date) FROM PUBLIC, anon, au
 -- ----------------------------------------------------------------------------
 -- 7. Leaderboard RPC (Daily, Weekly, Monthly, Yearly, Custom + Category)
 -- ----------------------------------------------------------------------------
+DROP FUNCTION IF EXISTS public.get_leaderboard(text, text, date, date);
 CREATE OR REPLACE FUNCTION public.get_leaderboard(
   p_mode text DEFAULT 'daily',
   p_category text DEFAULT 'all',
@@ -712,7 +713,8 @@ RETURNS TABLE (
   total_study_hours numeric,
   sparks_balance integer,
   is_sick_today boolean,
-  badges jsonb
+  badges jsonb,
+  day_achievements text[]
 )
 LANGUAGE plpgsql
 STABLE
@@ -791,7 +793,18 @@ BEGIN
         FROM public.user_achievements ua
         JOIN public.achievements a ON a.id = ua.achievement_id
         WHERE ua.user_id = p.id
-      ), '[]'::jsonb) AS user_badges
+      ), '[]'::jsonb) AS user_badges,
+      CASE
+        WHEN p_mode IN ('daily', 'yesterday') THEN COALESCE((
+          SELECT array_agg(trim(sr.notes) ORDER BY sr.created_at ASC)
+          FROM public.study_reports sr
+          WHERE sr.user_id = p.id
+            AND sr.study_date = v_start
+            AND sr.notes IS NOT NULL
+            AND trim(sr.notes) <> ''
+        ), ARRAY[]::text[])
+        ELSE ARRAY[]::text[]
+      END AS day_ach
     FROM public.profiles p
     WHERE p.status = 'approved'
       AND p.is_active = true
@@ -819,7 +832,8 @@ BEGIN
     sh.total_study_hours,
     sh.sparks_balance,
     sh.sick_today AS is_sick_today,
-    sh.user_badges AS badges
+    sh.user_badges AS badges,
+    sh.day_ach AS day_achievements
   FROM student_hours sh
   ORDER BY sh.p_hours DESC, sh.current_streak DESC, sh.total_study_hours DESC, lower(sh.full_name) ASC, sh.id ASC;
 END;

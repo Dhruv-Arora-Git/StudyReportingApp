@@ -415,13 +415,37 @@ export function LeaderboardPage() {
                   </div>
                 </div>
 
-                {/* Show earned badges on mobile/tablet ONLY when the student has at least 1 badge */}
-                {entry.badges && entry.badges.length > 0 && (
-                  <div className="mt-2 pt-2 border-t border-white/[0.05] lg:hidden">
-                    <LeaderboardBadgeCollection
-                      badges={entry.badges}
-                      onOpenProfile={openProfile}
-                    />
+                {/* Show Today/Yesterday achievements + earned badges cleanly */}
+                {((isSingleDayView && entry.day_achievements && entry.day_achievements.length > 0) ||
+                  (entry.badges && entry.badges.length > 0)) && (
+                  <div
+                    className={`mt-2 pt-2 border-t border-white/[0.05] flex flex-col gap-1.5 ${
+                      isSingleDayView && entry.day_achievements && entry.day_achievements.length > 0
+                        ? ''
+                        : 'lg:hidden'
+                    }`}
+                  >
+                    {isSingleDayView && entry.day_achievements && entry.day_achievements.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {entry.day_achievements.map((ach, i) => (
+                          <span
+                            key={i}
+                            className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/[0.08] px-2 py-0.5 text-[11px] text-emerald-200 max-w-full truncate"
+                          >
+                            <Sparkles className="h-3 w-3 shrink-0 text-emerald-400" />
+                            <span className="truncate">{ach}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {entry.badges && entry.badges.length > 0 && (
+                      <div className="lg:hidden">
+                        <LeaderboardBadgeCollection
+                          badges={entry.badges}
+                          onOpenProfile={openProfile}
+                        />
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

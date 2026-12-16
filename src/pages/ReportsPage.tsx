@@ -404,7 +404,7 @@ export function ReportsPage() {
 
             <div>
               <label htmlFor="rep-notes" className="block text-xs font-medium text-slate-300">
-                Optional Notes / Reflections
+                Today&apos;s Achievements
               </label>
               <input
                 id="rep-notes"
@@ -412,7 +412,7 @@ export function ReportsPage() {
                 maxLength={1500}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Weak areas to revisit tomorrow, mock score, etc."
+                placeholder="Mock score, chapters finished, or key win today..."
                 className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
               />
             </div>
@@ -582,7 +582,7 @@ export function ReportsPage() {
                             </div>
                             <p className="text-xs text-slate-300 whitespace-pre-line">{rep.description}</p>
                             {rep.notes && (
-                              <p className="text-xs text-slate-500 italic">Note: {rep.notes}</p>
+                              <p className="text-xs text-emerald-300/90">Achievement: {rep.notes}</p>
                             )}
                           </div>
 

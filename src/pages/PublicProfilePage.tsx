@@ -312,7 +312,7 @@ export function PublicProfilePage() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-slate-300 whitespace-pre-line">{r.description}</p>
-                  {r.notes && <p className="mt-1 text-[11px] text-slate-500 italic">Note: {r.notes}</p>}
+                  {r.notes && <p className="mt-1 text-xs text-emerald-300/90">Achievement: {r.notes}</p>}
                 </div>
               ))}
             </div>

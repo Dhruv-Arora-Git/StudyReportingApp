@@ -136,6 +136,7 @@ export interface LeaderboardEntry {
   sparks_balance: number;
   is_sick_today: boolean;
   badges: EarnedBadge[];
+  day_achievements?: string[];
 }
 
 export interface PublicProfileData {
