@@ -80,7 +80,7 @@ BEGIN
   v_hours_decimal := round((v_minutes::numeric / 60.0), 2);
   v_target := public.get_target_for_date(p_user_id, p_date);
 
-  IF NOT v_is_sick AND v_minutes > 0 THEN
+  IF v_minutes > 0 THEN
     v_exp_hours := floor(v_minutes / 60)::integer * v_settings.sparks_per_hour;
     v_exp_report := v_settings.sparks_per_report;
     IF v_hours_decimal >= v_target THEN
@@ -252,13 +252,10 @@ BEGIN
     ORDER BY days.d ASC
   LOOP
     v_hours_dec := round((rec.mins::numeric / 60.0), 2);
-    v_qualifies := (NOT rec.is_sick) AND (v_hours_dec >= round(rec.target * 0.5, 2));
-    v_full_target := (NOT rec.is_sick) AND (v_hours_dec >= rec.target);
+    v_qualifies := (v_hours_dec >= round(rec.target * 0.5, 2));
+    v_full_target := (v_hours_dec >= rec.target);
 
-    IF rec.is_sick THEN
-      -- Sick day preserves existing streak without counting as a qualifying day
-      v_prev_missed := false;
-    ELSIF v_qualifies THEN
+    IF v_qualifies THEN
       IF v_running_streak = 0 THEN
         v_run_start := rec.d;
       END IF;
@@ -307,11 +304,14 @@ BEGIN
         END IF;
       END IF;
 
-      IF (NOT rec.is_sick) AND (v_hours_dec >= round(rec.target * 1.5, 2)) AND NOT v_hit_150 THEN
+      IF (v_hours_dec >= round(rec.target * 1.5, 2)) AND NOT v_hit_150 THEN
         v_hit_150 := true;
         v_hit_150_date := rec.d;
       END IF;
 
+      v_prev_missed := false;
+    ELSIF rec.is_sick THEN
+      -- Sick day preserves existing streak without resetting it
       v_prev_missed := false;
     ELSE
       -- Day did not qualify
@@ -516,10 +516,6 @@ BEGIN
     WHERE p.status = 'approved'
       AND p.is_active = true
       AND sr.study_date BETWEEN p_month_start AND v_month_end
-      AND NOT EXISTS (
-        SELECT 1 FROM public.sick_days sd
-        WHERE sd.user_id = p.id AND sd.sick_date = sr.study_date AND sd.status = 'approved'
-      )
     GROUP BY p.id, sr.study_date
   ),
   qual_counts AS (
@@ -546,10 +542,6 @@ BEGIN
       WHERE p.status = 'approved'
         AND p.is_active = true
         AND sr.study_date BETWEEN p_month_start AND v_month_end
-        AND NOT EXISTS (
-          SELECT 1 FROM public.sick_days sd
-          WHERE sd.user_id = p.id AND sd.sick_date = sr.study_date AND sd.status = 'approved'
-        )
       GROUP BY p.id, sr.study_date
     ),
     qual_counts AS (

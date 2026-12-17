@@ -322,18 +322,6 @@ BEGIN
     END IF;
   END IF;
 
-  -- Check approved sick day conflict
-  SELECT EXISTS (
-    SELECT 1 FROM public.sick_days sd
-    WHERE sd.user_id = NEW.user_id
-      AND sd.sick_date = NEW.study_date
-      AND sd.status = 'approved'
-  ) INTO v_has_sick_day;
-
-  IF v_has_sick_day THEN
-    RAISE EXCEPTION 'Cannot log study hours on % because it is marked as a Sick Day.', NEW.study_date;
-  END IF;
-
   -- Total daily minutes cannot exceed 24h (1440m)
   SELECT COALESCE(SUM(sr.duration_minutes), 0)
   INTO v_existing_minutes
@@ -401,16 +389,6 @@ BEGIN
 
   IF NOT v_is_admin AND NEW.sick_date < (v_today - v_settings.max_backdate_days) THEN
     RAISE EXCEPTION 'Cannot declare a Sick Day more than % days in the past.', v_settings.max_backdate_days;
-  END IF;
-
-  SELECT EXISTS (
-    SELECT 1 FROM public.study_reports sr
-    WHERE sr.user_id = NEW.user_id
-      AND sr.study_date = NEW.sick_date
-  ) INTO v_has_reports;
-
-  IF v_has_reports THEN
-    RAISE EXCEPTION 'You already logged study reports for %. Delete them before marking a Sick Day.', NEW.sick_date;
   END IF;
 
   IF NOT v_is_admin THEN

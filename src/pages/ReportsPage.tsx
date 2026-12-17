@@ -273,7 +273,7 @@ export function ReportsPage() {
           <div>
             <p className="font-semibold">Sick Day active for today ({formatIstDateLabel(todayIst)})</p>
             <p className="text-xs text-sky-200/80">
-              Your streak is preserved and you will not receive a missed-report penalty. Study reports are disabled on sick days.
+              Your streak is preserved and you will not receive a missed-report penalty. Any study hours you log today still count toward your total and the leaderboard.
             </p>
           </div>
         </div>
@@ -451,8 +451,8 @@ export function ReportsPage() {
                 <span>Prevents the daily missed-report SPARKS penalty.</span>
               </li>
               <li className="flex items-start gap-1.5">
-                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-                <span>Does not award study hours, SPARKS, or count as a qualifying study day.</span>
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" />
+                <span>Any study hours you still manage to log on a sick day are recorded and shown on the leaderboard.</span>
               </li>
             </ul>
 
