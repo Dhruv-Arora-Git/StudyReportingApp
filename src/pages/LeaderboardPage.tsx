@@ -80,9 +80,8 @@ export function LeaderboardPage() {
   const [loadingDetailsFor, setLoadingDetailsFor] = useState<string | null>(null);
   const [reactions, setReactions] = useState<StudyReaction[]>([]);
 
+  // Recap modal
   const [recapOpen, setRecapOpen] = useState(false);
-  const [recapEntries, setRecapEntries] = useState<LeaderboardEntry[]>([]);
-  const [loadingRecap, setLoadingRecap] = useState(false);
 
   const prevLeaderIdRef = useRef<string | null>(null);
 
@@ -268,25 +267,14 @@ export function LeaderboardPage() {
     }
   };
 
-  const handleOpenWeeklyRecap = async () => {
-    setLoadingRecap(true);
-    try {
-      const weekly =
-        mode === 'weekly' && category === 'all'
-          ? entries
-          : await fetchLeaderboard({ mode: 'weekly', category: 'all' });
-      setRecapEntries(weekly);
-      setRecapOpen(true);
-    } catch (err) {
-      pushToast({
-        title: 'Could not generate recap',
-        message: err instanceof Error ? err.message : 'Unknown error',
-        variant: 'error',
-      });
-    } finally {
-      setLoadingRecap(false);
-    }
-  };
+  const recapTitle = useMemo(() => {
+    if (mode === 'daily') return 'Daily Recap';
+    if (mode === 'yesterday') return 'Yesterday Recap';
+    if (mode === 'weekly') return 'Weekly Recap';
+    if (mode === 'monthly') return 'Monthly Recap';
+    if (mode === 'yearly') return 'Yearly Recap';
+    return 'Custom Recap';
+  }, [mode]);
 
   const topThree = displayedEntries.slice(0, 3);
   const restEntries = displayedEntries.slice(3);
@@ -452,13 +440,13 @@ export function LeaderboardPage() {
           </div>
           <button
             type="button"
-            onClick={handleOpenWeeklyRecap}
-            disabled={loadingRecap}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#121722] px-2.5 py-2 sm:px-3 sm:py-2.5 text-xs font-semibold text-slate-200 hover:bg-[#181F2E] transition-colors"
-            title="Shareable Weekly Recap Card"
+            onClick={() => setRecapOpen(true)}
+            disabled={loading || displayedEntries.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#121722] px-2.5 py-2 sm:px-3 sm:py-2.5 text-xs font-semibold text-slate-200 hover:bg-[#181F2E] disabled:opacity-50 transition-colors"
+            title={`Shareable ${recapTitle} Card`}
           >
-            {loadingRecap ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5 text-blue-400" />}
-            <span className="hidden sm:inline">Weekly Recap</span>
+            <Share2 className="h-3.5 w-3.5 text-blue-400" />
+            <span className="hidden sm:inline">Recap</span>
           </button>
           <button
             type="button"
@@ -852,9 +840,11 @@ export function LeaderboardPage() {
       <WeeklyRecapModal
         open={recapOpen}
         onClose={() => setRecapOpen(false)}
-        weekStart={weekRange.start}
-        weekEnd={weekRange.end}
-        entries={recapEntries}
+        title={recapTitle}
+        periodLabel={periodLabel}
+        mode={mode}
+        entries={displayedEntries}
+        fileSlug={`${mode}-${todayIst}`}
       />
     </div>
   );
