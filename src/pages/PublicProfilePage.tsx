@@ -148,7 +148,7 @@ export function PublicProfilePage() {
                   {formatPrepCategory(profile.prep_category)}
                 </span>
                 <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono-num text-emerald-300">
-                  Target: {formatHours(Number(profile.daily_target_hours))} hrs/day
+                  Target: {formatHours(Number(stats.today_target || profile.daily_target_hours))} hrs/day
                 </span>
               </div>
             </div>

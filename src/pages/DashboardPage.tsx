@@ -36,7 +36,7 @@ import {
 import type { PrepCategory, SickDay, StudyReport } from '../types/database';
 
 export function DashboardPage() {
-  const { profile, refreshProfile } = useAuth();
+  const { profile, scheduledTarget, refreshProfile } = useAuth();
   const { pushToast } = useToast();
 
   const todayIst = getTodayIst();
@@ -237,6 +237,15 @@ export function DashboardPage() {
             <p className="mt-2 text-xs text-slate-400">
               50% streak minimum: <span className="font-mono-num font-semibold text-slate-200">{formatHours(dailyTarget * 0.5)}h</span>
             </p>
+            {scheduledTarget && (
+              <p className="mt-1.5 text-[11px] font-medium text-blue-300">
+                Scheduled: {formatHours(Number(scheduledTarget.daily_target_hours))}h starting{' '}
+                {scheduledTarget.effective_from === shiftIstDate(todayIst, 1)
+                  ? 'tomorrow'
+                  : formatIstDateLabel(scheduledTarget.effective_from)}{' '}
+                at 3:00 AM IST
+              </p>
+            )}
           </div>
 
           <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
@@ -472,6 +481,15 @@ export function DashboardPage() {
                   <p className="mt-1 text-[11px] text-slate-400">
                     Min 2h · Max 18h. Changes take effect tomorrow at 3:00 AM IST.
                   </p>
+                  {scheduledTarget && (
+                    <p className="mt-1 text-[11px] font-medium text-blue-300">
+                      Scheduled: {formatHours(Number(scheduledTarget.daily_target_hours))}h starting{' '}
+                      {scheduledTarget.effective_from === shiftIstDate(todayIst, 1)
+                        ? 'tomorrow'
+                        : formatIstDateLabel(scheduledTarget.effective_from)}{' '}
+                      at 3:00 AM IST
+                    </p>
+                  )}
                 </div>
               </div>
               <div>

@@ -31,6 +31,10 @@ vi.mock('../../contexts/AuthContext', () => ({
       created_at: '2026-12-01T00:00:00Z',
       updated_at: '2026-12-19T00:00:00Z',
     },
+    scheduledTarget: {
+      daily_target_hours: 7,
+      effective_from: '2099-01-01',
+    },
     refreshProfile: vi.fn().mockResolvedValue(null),
   }),
 }));
@@ -81,6 +85,7 @@ describe('DashboardPage target change guardrails', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /^Target$/i })).toBeInTheDocument();
+      expect(screen.getByText(/Scheduled: 7h starting/i)).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole('button', { name: /^Target$/i }));

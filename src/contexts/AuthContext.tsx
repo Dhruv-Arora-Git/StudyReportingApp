@@ -1,6 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { getTodayIst } from '../lib/dateIst';
+import {
+  findScheduledTarget,
+  resolveEffectiveTarget,
+  type TargetHistoryRow,
+} from '../lib/targetResolution';
 import type { PrepCategory, Profile } from '../types/database';
 
 export interface RegisterPayload {
@@ -16,6 +22,7 @@ interface AuthContextValue {
   session: Session | null;
   user: User | null;
   profile: Profile | null;
+  scheduledTarget?: TargetHistoryRow | null;
   loading: boolean;
   isRecoveryMode: boolean;
   clearRecoveryMode: () => void;
@@ -33,6 +40,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [scheduledTarget, setScheduledTarget] = useState<TargetHistoryRow | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [isRecoveryMode, setIsRecoveryMode] = useState<boolean>(false);
 
@@ -47,8 +55,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.error('Failed to fetch profile:', error.message);
       return null;
     }
-    setProfile(data as Profile | null);
-    return data as Profile | null;
+    if (!data) {
+      setProfile(null);
+      setScheduledTarget(null);
+      return null;
+    }
+
+    const todayIst = getTodayIst();
+    const [{ data: historyRows }, { data: flexRows }] = await Promise.all([
+      supabase
+        .from('target_history')
+        .select('daily_target_hours, effective_from, created_at')
+        .eq('user_id', uid)
+        .order('effective_from', { ascending: false }),
+      supabase
+        .from('perk_usages')
+        .select('id')
+        .eq('user_id', uid)
+        .eq('item_id', 'target_flex')
+        .eq('target_date', todayIst)
+        .limit(1),
+    ]);
+
+    const history = (historyRows ?? []) as TargetHistoryRow[];
+    const hasFlexToday = (flexRows?.length ?? 0) > 0;
+    const effectiveToday = resolveEffectiveTarget(
+      history,
+      Number((data as Profile).daily_target_hours),
+      todayIst,
+      hasFlexToday
+    );
+    const nextScheduled = findScheduledTarget(history, todayIst);
+
+    const resolvedProfile: Profile = {
+      ...(data as Profile),
+      daily_target_hours: effectiveToday,
+    };
+
+    setScheduledTarget(nextScheduled);
+    setProfile(resolvedProfile);
+    return resolvedProfile;
   }, []);
 
   const refreshProfile = useCallback(async () => {
@@ -136,6 +182,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
     setProfile(null);
+    setScheduledTarget(null);
     setSession(null);
     setUser(null);
   }, []);
@@ -162,6 +209,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         session,
         user,
         profile,
+        scheduledTarget,
         loading,
         isRecoveryMode,
         clearRecoveryMode,
