@@ -141,4 +141,80 @@ describe('LeaderboardPage', () => {
       expect(screen.queryByText('/ 9h')).not.toBeInTheDocument();
     });
   });
+
+  it('marks students who did not report yesterday with the red breathing tint', async () => {
+    vi.spyOn(api, 'fetchLeaderboard').mockResolvedValue([
+      {
+        rank: 1,
+        user_id: 'u1',
+        full_name: 'Rahul Sharma',
+        avatar_url: null,
+        avatar_color: '#6366F1',
+        prep_category: 'full_time',
+        target_exam: 'GATE',
+        period_hours: 8,
+        daily_target_hours: 9,
+        completion_pct: 88.9,
+        current_streak: 12,
+        longest_streak: 15,
+        total_study_hours: 320,
+        sparks_balance: 1250,
+        is_sick_today: false,
+        badges: [],
+      },
+      {
+        rank: 2,
+        user_id: 'u2',
+        full_name: 'Ananya Verma',
+        avatar_url: null,
+        avatar_color: '#10B981',
+        prep_category: 'job_prep',
+        target_exam: 'AAI ATC',
+        period_hours: 0,
+        daily_target_hours: 5,
+        completion_pct: 0,
+        current_streak: 0,
+        longest_streak: 7,
+        total_study_hours: 120,
+        sparks_balance: 600,
+        is_sick_today: false,
+        badges: [],
+      },
+      {
+        rank: 3,
+        user_id: 'u3',
+        full_name: 'Vikram Singh',
+        avatar_url: null,
+        avatar_color: '#F59E0B',
+        prep_category: 'full_time',
+        target_exam: 'SSC CGL',
+        period_hours: 0,
+        daily_target_hours: 8,
+        completion_pct: 0,
+        current_streak: 5,
+        longest_streak: 5,
+        total_study_hours: 90,
+        sparks_balance: 400,
+        is_sick_today: true,
+        badges: [],
+      },
+    ]);
+
+    render(
+      <MemoryRouter>
+        <LeaderboardPage />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Yesterday' }));
+
+    await waitFor(() => {
+      const ananyaCard = screen.getByText('Ananya Verma').closest('.leaderboard-row-missed');
+      expect(ananyaCard).not.toBeNull();
+      const rahulCard = screen.getByText('Rahul Sharma').closest('.leaderboard-row-1');
+      expect(rahulCard).not.toBeNull();
+      const vikramMissed = screen.getByText('Vikram Singh').closest('.leaderboard-row-missed');
+      expect(vikramMissed).toBeNull();
+    });
+  });
 });

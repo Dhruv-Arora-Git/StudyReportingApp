@@ -586,16 +586,19 @@ export function LeaderboardPage() {
               const perf = isSingleDayView ? getPerformanceTheme(periodHours, dailyTarget) : null;
               const isMe = profile?.id === entry.user_id;
               const isExpanded = expandedUserId === entry.user_id;
+              const isMissedYesterday = mode === 'yesterday' && periodHours <= 0 && !entry.is_sick_today;
 
-              const rowClass =
-                entry.rank === 1
+              const rowClass = isMissedYesterday
+                ? 'leaderboard-row-missed'
+                : entry.rank === 1
                   ? 'leaderboard-row-1'
                   : entry.rank === 2
                     ? 'leaderboard-row-2'
                     : 'leaderboard-row-3';
 
-              const rankBadge =
-                entry.rank === 1
+              const rankBadge = isMissedYesterday
+                ? 'text-red-300 border-red-400/35 bg-red-500/15'
+                : entry.rank === 1
                   ? 'text-amber-300 border-amber-400/40 bg-amber-500/15'
                   : entry.rank === 2
                     ? 'text-slate-200 border-slate-300/35 bg-slate-400/15'
@@ -721,12 +724,15 @@ export function LeaderboardPage() {
                 const perf = isSingleDayView ? getPerformanceTheme(periodHours, dailyTarget) : null;
                 const isMe = profile?.id === entry.user_id;
                 const isExpanded = expandedUserId === entry.user_id;
+                const isMissedYesterday = mode === 'yesterday' && periodHours <= 0 && !entry.is_sick_today;
 
                 return (
                   <div
                     key={entry.user_id}
-                    className={`px-3.5 py-2.5 sm:px-5 sm:py-3 transition-colors hover:bg-white/[0.03] ${
-                      isMe ? 'bg-blue-500/[0.06]' : ''
+                    className={`px-3.5 py-2.5 sm:px-5 sm:py-3 transition-colors ${
+                      isMissedYesterday
+                        ? 'leaderboard-row-missed'
+                        : `hover:bg-white/[0.03] ${isMe ? 'bg-blue-500/[0.06]' : ''}`
                     }`}
                   >
                     <div
