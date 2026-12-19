@@ -115,8 +115,8 @@ BEGIN
       'study_hours',
       p_date,
       CASE
-        WHEN v_delta > 0 THEN format('Completed study hours on %s (+%s SPARKS)', p_date, v_delta)
-        ELSE format('Adjusted study hours reward on %s (%s SPARKS)', p_date, v_delta)
+        WHEN v_delta > 0 THEN format('Completed study hours on %s', p_date)
+        ELSE format('Adjusted study hours reward on %s', p_date)
       END
     );
   END IF;

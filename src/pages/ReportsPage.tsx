@@ -46,7 +46,7 @@ export function ReportsPage() {
   // Study report form state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [studyDate, setStudyDate] = useState(todayIst);
-  const [hoursInput, setHoursInput] = useState('2');
+  const [hoursInput, setHoursInput] = useState('0');
   const [minutesInput, setMinutesInput] = useState('0');
   const [sessionTime, setSessionTime] = useState(getCurrentTimeIst());
   const [subject, setSubject] = useState('');
@@ -89,7 +89,6 @@ export function ReportsPage() {
   if (!profile) return null;
 
   const totalMinutesInput = (Number(hoursInput) || 0) * 60 + (Number(minutesInput) || 0);
-  const decimalPreview = Math.round((totalMinutesInput / 60) * 100) / 100;
 
   const todayReports = reports.filter((r) => r.study_date === todayIst);
   const todayTotalMinutes = todayReports.reduce((sum, r) => sum + r.duration_minutes, 0);
@@ -109,7 +108,7 @@ export function ReportsPage() {
   const resetForm = () => {
     setEditingId(null);
     setStudyDate(todayIst);
-    setHoursInput('2');
+    setHoursInput('0');
     setMinutesInput('0');
     setSessionTime(getCurrentTimeIst());
     setSubject('');
@@ -128,6 +127,9 @@ export function ReportsPage() {
       return;
     }
 
+    const finalSubject = subject.trim() || 'General Study';
+    const finalDescription = description.trim() || 'Study session';
+
     setSubmitting(true);
     try {
       const beforeBadges = await fetchUserEarnedBadges(profile.id);
@@ -137,8 +139,8 @@ export function ReportsPage() {
         await updateStudyReport(editingId, {
           study_date: studyDate,
           duration_minutes: totalMinutesInput,
-          subject,
-          description,
+          subject: finalSubject,
+          description: finalDescription,
           notes,
           session_time: `${sessionTime}:00`,
         });
@@ -148,14 +150,14 @@ export function ReportsPage() {
           user_id: profile.id,
           study_date: studyDate,
           duration_minutes: totalMinutesInput,
-          subject,
-          description,
+          subject: finalSubject,
+          description: finalDescription,
           notes,
           session_time: `${sessionTime}:00`,
         });
         pushToast({
           title: 'Study session logged!',
-          message: `Added ${formatHours(decimalPreview)} hours for ${formatIstDateLabel(studyDate)}.`,
+          message: `Added ${formatMinutesToHrMin(totalMinutesInput)} for ${formatIstDateLabel(studyDate)}.`,
           variant: 'success',
         });
       }
@@ -363,48 +365,45 @@ export function ReportsPage() {
             </div>
 
             <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#070B14]/70 px-3.5 py-2 text-xs">
-              <span className="text-slate-400">Calculated session duration:</span>
+              <span className="text-slate-400">Session duration:</span>
               <span className="font-mono-num font-semibold text-cyan-300">
-                {formatMinutesToHrMin(totalMinutesInput)} ({decimalPreview} decimal hrs)
+                {formatMinutesToHrMin(totalMinutesInput)}
               </span>
             </div>
 
             <div>
               <label htmlFor="rep-subject" className="block text-xs font-medium text-slate-300">
-                Subject / Topic
+                Subject / Topic <span className="text-slate-500">(optional)</span>
               </label>
               <input
                 id="rep-subject"
                 type="text"
-                required
                 maxLength={120}
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                placeholder="e.g. Engineering Mathematics — Linear Algebra & Eigenvalues"
+                placeholder="e.g. Engineering Mathematics — Linear Algebra"
                 className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
               />
             </div>
 
             <div>
               <label htmlFor="rep-desc" className="block text-xs font-medium text-slate-300">
-                Detailed Description of What Was Studied
+                What Was Studied <span className="text-slate-500">(optional)</span>
               </label>
               <textarea
                 id="rep-desc"
-                required
                 rows={3}
-                minLength={3}
                 maxLength={3000}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Topics covered, chapters solved, mock test review, PYQs attempted..."
+                placeholder="Topics covered, chapters solved, mock test review..."
                 className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
               />
             </div>
 
             <div>
               <label htmlFor="rep-notes" className="block text-xs font-medium text-slate-300">
-                Today&apos;s Achievements
+                Today&apos;s Achievements <span className="text-slate-500">(optional)</span>
               </label>
               <input
                 id="rep-notes"
@@ -545,7 +544,6 @@ export function ReportsPage() {
             {sortedDates.map((dateStr) => {
               const dayList = groupedByDate[dateStr];
               const dayMins = dayList.reduce((acc, item) => acc + item.duration_minutes, 0);
-              const dayHrs = Math.round((dayMins / 60) * 100) / 100;
 
               return (
                 <div key={dateStr} className="rounded-xl border border-slate-800/80 bg-[#070B14]/60 p-4">
@@ -561,7 +559,7 @@ export function ReportsPage() {
                       )}
                     </div>
                     <span className="font-mono-num text-xs font-semibold text-emerald-300">
-                      Combined Total: {formatMinutesToHrMin(dayMins)} ({formatHours(dayHrs)} hrs)
+                      Combined Total: {formatMinutesToHrMin(dayMins)}
                     </span>
                   </div>
 

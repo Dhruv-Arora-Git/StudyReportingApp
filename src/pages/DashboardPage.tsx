@@ -287,7 +287,7 @@ export function DashboardPage() {
           style={{ animationDelay: '120ms' }}
         >
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">Hours &amp; SPARKS</p>
+            <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">All-Time Hours &amp; SPARKS</p>
             <Clock className="h-4 w-4 text-emerald-400" />
           </div>
           <p className="mt-2 font-mono-num text-3xl font-bold text-white">
@@ -366,6 +366,17 @@ export function DashboardPage() {
             })}
           </div>
         )}
+        <div className="mt-4 pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-amber-400" /> Yellow = 50% streak
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-sky-400" /> Blue = 75%+
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" /> Green = 100% target
+          </span>
+        </div>
       </div>
 
       {/* Today's Sessions */}
@@ -401,7 +412,7 @@ export function DashboardPage() {
                   <p className="mt-0.5 text-sm text-zinc-400 line-clamp-2">{r.description}</p>
                 </div>
                 <span className="shrink-0 font-mono-num text-sm font-semibold text-emerald-300">
-                  {formatMinutesToHrMin(r.duration_minutes)} ({r.duration_hours}h)
+                  {formatMinutesToHrMin(r.duration_minutes)}
                 </span>
               </div>
             ))}

@@ -84,12 +84,41 @@ export function getYearRangeIst(dateStr: string = getTodayIst()): { start: strin
 export function formatIstDateLabel(dateStr: string): string {
   const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
-  return new Intl.DateTimeFormat('en-IN', {
+  return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'UTC',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
   }).format(dt);
+}
+
+/**
+ * Formats an ISO timestamp in Asia/Kolkata using the standardized "18 Dec 2026" format.
+ */
+export function formatIstTimestampLabel(isoTimestamp: string, includeTime = false): string {
+  const dt = new Date(isoTimestamp);
+  if (Number.isNaN(dt.getTime())) return isoTimestamp;
+  const datePart = new Intl.DateTimeFormat('en-GB', {
+    timeZone: IST_TIMEZONE,
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(dt);
+  if (!includeTime) return datePart;
+  const timePart = new Intl.DateTimeFormat('en-IN', {
+    timeZone: IST_TIMEZONE,
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(dt);
+  return `${datePart}, ${timePart}`;
+}
+
+/**
+ * Replaces embedded YYYY-MM-DD substrings (e.g. in stored transaction descriptions) with "18 Dec 2026".
+ */
+export function formatEmbeddedDates(text: string): string {
+  return text.replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (match) => formatIstDateLabel(match));
 }
 
 export function formatShortDayLabel(dateStr: string): string {

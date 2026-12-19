@@ -7,7 +7,12 @@ import {
   fetchMySparksTransactions,
   fetchUserEarnedBadges,
 } from '../lib/api';
-import { formatIstDateLabel } from '../lib/dateIst';
+import {
+  formatEmbeddedDates,
+  formatIstDateLabel,
+  formatIstTimestampLabel,
+  formatHours,
+} from '../lib/dateIst';
 import { formatSparks } from '../lib/gamification';
 import { BadgeGlyph } from '../components/BadgeIcon';
 import type { Achievement, AppSettings, EarnedBadge, SparksTransaction } from '../types/database';
@@ -141,13 +146,32 @@ export function SparksAndBadgesPage() {
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {activeCatalog.map((ach) => {
                 const unlocked = earnedMap.get(ach.id);
+                let progressCurrent: number | null = null;
+                let progressUnit = '';
+                if (!unlocked && ach.threshold > 1) {
+                  if (ach.category === 'hours') {
+                    progressCurrent = Math.min(ach.threshold, Number(profile.total_study_hours));
+                    progressUnit = 'hrs';
+                  } else if (ach.category === 'streak') {
+                    progressCurrent = Math.min(
+                      ach.threshold,
+                      Math.max(profile.current_streak, profile.longest_streak)
+                    );
+                    progressUnit = 'days';
+                  }
+                }
+                const progressPct =
+                  progressCurrent !== null && ach.threshold > 0
+                    ? Math.min(100, Math.round((progressCurrent / ach.threshold) * 100))
+                    : 0;
+
                 return (
                   <div
                     key={ach.id}
                     className={`flex items-start gap-3 rounded-xl border p-3.5 transition-all ${
                       unlocked
                         ? 'border-violet-500/35 bg-[#121933]/80 shadow-sm'
-                        : 'border-slate-800/80 bg-[#070B14]/50 opacity-75'
+                        : 'border-slate-800/80 bg-[#070B14]/50 opacity-85'
                     }`}
                   >
                     <BadgeGlyph
@@ -170,6 +194,23 @@ export function SparksAndBadgesPage() {
                       <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
                         {ach.description}
                       </p>
+                      {!unlocked && progressCurrent !== null && (
+                        <div className="mt-2">
+                          <div className="flex items-center justify-between text-[10px] font-mono-num text-slate-400">
+                            <span>
+                              {progressUnit === 'hrs' ? formatHours(progressCurrent) : progressCurrent} /{' '}
+                              {ach.threshold} {progressUnit}
+                            </span>
+                            <span>{progressPct}%</span>
+                          </div>
+                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                            <div
+                              className="h-full rounded-full bg-emerald-400/80 transition-all duration-500"
+                              style={{ width: `${progressPct}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
                       <p className="mt-1.5 text-[10px] font-medium text-slate-500">
                         {unlocked
                           ? `Earned on ${formatIstDateLabel(unlocked.earned_date)}`
@@ -198,6 +239,9 @@ export function SparksAndBadgesPage() {
               <div className="mt-4 space-y-2.5 max-h-[600px] overflow-y-auto pr-1">
                 {transactions.map((tx) => {
                   const isPositive = tx.amount >= 0;
+                  const cleanDesc = formatEmbeddedDates(
+                    tx.description.replace(/\s*\([+-]?\d+\s*SPARKS\)/gi, '')
+                  );
                   return (
                     <div
                       key={tx.id}
@@ -210,10 +254,10 @@ export function SparksAndBadgesPage() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className={`text-xs font-medium text-slate-200 ${tx.is_reversed ? 'line-through' : ''}`}>
-                            {tx.description}
+                            {cleanDesc}
                           </p>
                           <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
-                            <span>{new Date(tx.created_at).toLocaleDateString('en-IN')}</span>
+                            <span>{formatIstTimestampLabel(tx.created_at)}</span>
                             <span className="rounded bg-slate-800 px-1.5 py-0.5 uppercase tracking-wider text-slate-400">
                               {tx.transaction_type.replace(/_/g, ' ')}
                             </span>

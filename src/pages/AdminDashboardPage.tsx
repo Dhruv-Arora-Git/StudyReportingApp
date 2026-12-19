@@ -42,7 +42,14 @@ import {
   fetchLeaderboard,
   updateStudyReport,
 } from '../lib/api';
-import { formatHours, formatIstDateLabel, formatMinutesToHrMin, getTodayIst, shiftIstDate } from '../lib/dateIst';
+import {
+  formatHours,
+  formatIstDateLabel,
+  formatIstTimestampLabel,
+  formatMinutesToHrMin,
+  getTodayIst,
+  shiftIstDate,
+} from '../lib/dateIst';
 import { exportToCsv, formatPrepCategory, formatSparks } from '../lib/gamification';
 import type {
   Achievement,
@@ -805,7 +812,7 @@ export function AdminDashboardPage() {
                           {tx.description}
                         </p>
                         <p className="text-[10px] text-slate-500">
-                          {new Date(tx.created_at).toLocaleString('en-IN')} • {tx.transaction_type}
+                          {formatIstTimestampLabel(tx.created_at, true)} • {tx.transaction_type}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2.5">
@@ -917,7 +924,7 @@ export function AdminDashboardPage() {
                       <span className="ml-2 text-slate-500">{JSON.stringify(log.details)}</span>
                     </div>
                     <span className="shrink-0 text-[11px] text-slate-500">
-                      {new Date(log.created_at).toLocaleString('en-IN')}
+                      {formatIstTimestampLabel(log.created_at, true)}
                     </span>
                   </div>
                 ))}
