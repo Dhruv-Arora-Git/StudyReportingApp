@@ -24,7 +24,14 @@ import { formatIstDateLabel, getTodayIst } from '../lib/dateIst';
 import { formatSparks } from '../lib/gamification';
 import { useToast } from '../contexts/ToastContext';
 import { Avatar } from './Avatar';
-import type { PerkUsage, PersonalReward, Profile, ShopItem, UserInventoryItem } from '../types/database';
+import type {
+  PerkUsage,
+  PersonalReward,
+  Profile,
+  ShopItem,
+  SparksTransaction,
+  UserInventoryItem,
+} from '../types/database';
 
 interface SparksShopSectionProps {
   profile: Profile;
@@ -32,6 +39,7 @@ interface SparksShopSectionProps {
   inventory: UserInventoryItem[];
   perkUsages: PerkUsage[];
   personalRewards: PersonalReward[];
+  transactions?: SparksTransaction[];
   activeSubTab: 'shop' | 'treats';
   onRefreshAll: () => Promise<void>;
 }
@@ -56,11 +64,13 @@ export function SparksShopSection({
   inventory,
   perkUsages,
   personalRewards,
+  transactions = [],
   activeSubTab,
   onRefreshAll,
 }: SparksShopSectionProps) {
   const { pushToast } = useToast();
   const todayIst = getTodayIst();
+  const monthPrefix = todayIst.slice(0, 7);
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [perkDates, setPerkDates] = useState<Record<string, string>>({
@@ -144,8 +154,12 @@ export function SparksShopSection({
   const handleCreateTreat = async (e: React.FormEvent) => {
     e.preventDefault();
     const costNum = Number(treatCost);
-    if (treatTitle.trim().length < 2 || !Number.isFinite(costNum) || costNum < 10) {
-      pushToast({ title: 'Invalid treat', message: 'Enter a reward name and cost of at least 10 SPARKS.', variant: 'error' });
+    if (treatTitle.trim().length < 2 || !Number.isFinite(costNum) || costNum < 50) {
+      pushToast({
+        title: 'Invalid treat',
+        message: 'Enter a reward name and cost of at least 50 SPARKS.',
+        variant: 'error',
+      });
       return;
     }
     setAddingTreat(true);
@@ -225,16 +239,21 @@ export function SparksShopSection({
               maxLength={80}
               className="flex-1 rounded-xl border border-white/10 bg-[#0A0D14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
             />
-            <input
-              type="number"
-              min={10}
-              max={50000}
-              step={10}
-              value={treatCost}
-              onChange={(e) => setTreatCost(e.target.value)}
-              className="w-full sm:w-32 rounded-xl border border-white/10 bg-[#0A0D14] px-3.5 py-2.5 text-sm font-mono-num text-white focus:border-blue-500 focus:outline-none"
-              aria-label="Reward cost in SPARKS"
-            />
+            <div className="relative w-full sm:w-40">
+              <input
+                type="number"
+                min={50}
+                max={50000}
+                step={10}
+                value={treatCost}
+                onChange={(e) => setTreatCost(e.target.value)}
+                className="w-full rounded-xl border border-white/10 bg-[#0A0D14] pl-3.5 pr-16 py-2.5 text-sm font-mono-num text-white focus:border-blue-500 focus:outline-none"
+                aria-label="Reward cost in SPARKS"
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                SPARKS
+              </span>
+            </div>
             <button
               type="submit"
               disabled={addingTreat}
@@ -246,19 +265,24 @@ export function SparksShopSection({
           </form>
 
           {personalRewards.length === 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] text-slate-400">Quick templates:</span>
-              {TREAT_PRESETS.map((preset) => (
-                <button
-                  key={preset.title}
-                  type="button"
-                  disabled={addingTreat}
-                  onClick={() => handleQuickAddTreat(preset.title, preset.cost)}
-                  className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-300 hover:border-emerald-400/35 hover:text-white"
-                >
-                  + {preset.title} ({preset.cost})
-                </button>
-              ))}
+            <div className="mt-4 space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] text-slate-400">Quick templates:</span>
+                {TREAT_PRESETS.map((preset) => (
+                  <button
+                    key={preset.title}
+                    type="button"
+                    disabled={addingTreat}
+                    onClick={() => handleQuickAddTreat(preset.title, preset.cost)}
+                    className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-300 hover:border-emerald-400/35 hover:text-white"
+                  >
+                    + {preset.title} ({preset.cost})
+                  </button>
+                ))}
+              </div>
+              <div className="rounded-xl border border-dashed border-white/15 bg-[#0A0D14]/40 p-6 text-center text-xs text-slate-400">
+                Your saved treats will appear here. Add one above or click a template to get started.
+              </div>
             </div>
           )}
 
@@ -356,6 +380,15 @@ export function SparksShopSection({
             const ownedQty = inventoryMap.get(item.id)?.quantity ?? 0;
             const canAfford = profile.sparks_balance >= item.cost;
             const perkId = item.id as 'streak_freeze' | 'target_flex' | 'penalty_waiver';
+            const boughtThisMonth = transactions.filter(
+              (tx) =>
+                tx.transaction_type === 'shop_purchase' &&
+                tx.reference_id === item.id &&
+                !tx.is_reversed &&
+                tx.created_at.slice(0, 7) === monthPrefix
+            ).length;
+            const remainingThisMonth =
+              item.monthly_limit != null ? Math.max(0, item.monthly_limit - boughtThisMonth) : null;
 
             return (
               <div
@@ -365,20 +398,30 @@ export function SparksShopSection({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300">
                         <Icon className="h-4.5 w-4.5" />
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-white">{item.name}</p>
                         <p className="font-mono-num text-xs font-semibold text-amber-300">
                           {item.cost} SPARKS
-                          {item.monthly_limit ? ` · max ${item.monthly_limit}/mo` : ''}
                         </p>
                       </div>
                     </div>
-                    {ownedQty > 0 && (
-                      <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 font-mono-num text-[11px] font-semibold text-emerald-300">
-                        Owned: {ownedQty}
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={`rounded-full border px-2 py-0.5 font-mono-num text-[11px] font-semibold ${
+                        ownedQty > 0
+                          ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
+                          : 'border-white/10 bg-white/[0.04] text-slate-400'
+                      }`}
+                    >
+                      Owned: {ownedQty}
+                    </span>
+                    {remainingThisMonth !== null && (
+                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono-num text-[11px] text-slate-400">
+                        {remainingThisMonth} left this mo
                       </span>
                     )}
                   </div>
@@ -388,14 +431,22 @@ export function SparksShopSection({
                 <div className="mt-4 space-y-2.5">
                   <button
                     type="button"
-                    disabled={!canAfford || busyId === item.id}
+                    disabled={
+                      !canAfford ||
+                      busyId === item.id ||
+                      (remainingThisMonth !== null && remainingThisMonth <= 0)
+                    }
                     onClick={() => handleBuy(item)}
                     className="w-full rounded-xl bg-blue-500/20 border border-blue-400/35 px-3 py-2 text-xs font-semibold text-blue-200 hover:bg-blue-500/30 disabled:opacity-40"
                   >
-                    {busyId === item.id ? 'Purchasing...' : `Buy for ${item.cost} SPARKS`}
+                    {busyId === item.id
+                      ? 'Purchasing...'
+                      : remainingThisMonth === 0
+                        ? 'Monthly Limit Reached'
+                        : `Buy for ${item.cost} SPARKS`}
                   </button>
 
-                  {ownedQty > 0 && (
+                  {ownedQty > 0 ? (
                     <div className="flex items-center gap-2 pt-2 border-t border-white/[0.06]">
                       <input
                         type="date"
@@ -415,6 +466,10 @@ export function SparksShopSection({
                         {busyId === `use:${item.id}` ? '...' : 'Apply'}
                       </button>
                     </div>
+                  ) : (
+                    <p className="pt-1 text-center text-[11px] text-slate-500">
+                      Purchase to unlock date selector
+                    </p>
                   )}
                 </div>
               </div>
@@ -455,7 +510,7 @@ export function SparksShopSection({
               return (
                 <div
                   key={frame.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 p-3"
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 p-3.5"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Avatar
@@ -465,7 +520,7 @@ export function SparksShopSection({
                       size="sm"
                     />
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-white">{frame.name}</p>
+                      <p className="text-sm font-semibold text-white">{frame.name}</p>
                       <p className="font-mono-num text-[11px] text-amber-300">
                         {owned ? 'Unlocked' : `${frame.cost} SPARKS`}
                       </p>
@@ -476,22 +531,22 @@ export function SparksShopSection({
                       type="button"
                       disabled={busyId === `equip:${frame.id}`}
                       onClick={() => handleEquipFrame(equipped ? null : frame.id)}
-                      className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                      className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                         equipped
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
                           : 'bg-white/10 text-white hover:bg-white/15'
                       }`}
                     >
-                      {equipped ? 'Equipped' : 'Equip'}
+                      {equipped ? 'Equipped (Click to remove)' : 'Equip Frame'}
                     </button>
                   ) : (
                     <button
                       type="button"
                       disabled={!canAfford || busyId === frame.id}
                       onClick={() => handleBuy(frame)}
-                      className="shrink-0 rounded-lg bg-blue-500/20 border border-blue-400/35 px-2.5 py-1.5 text-xs font-semibold text-blue-200 hover:bg-blue-500/30 disabled:opacity-40"
+                      className="w-full rounded-lg bg-blue-500/20 border border-blue-400/35 px-2.5 py-1.5 text-xs font-semibold text-blue-200 hover:bg-blue-500/30 disabled:opacity-40"
                     >
-                      Unlock
+                      Unlock ({frame.cost})
                     </button>
                   )}
                 </div>
@@ -547,8 +602,8 @@ export function SparksShopSection({
                     type="text"
                     value={flairInput}
                     onChange={(e) => setFlairInput(e.target.value)}
-                    maxLength={24}
-                    placeholder="Custom tag (max 24 chars)"
+                    maxLength={18}
+                    placeholder="Custom tag (max 18 chars)"
                     className="flex-1 rounded-xl border border-white/10 bg-[#0A0D14] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
                   />
                   <button

@@ -209,6 +209,14 @@ UPDATE public.shop_items
 SET description = 'Erases a recent -20 SPARKS missed-report penalty AND restores your streak for that missed day.'
 WHERE id = 'penalty_waiver';
 
+UPDATE public.shop_items SET name = 'Electric Blue' WHERE id = 'frame_electric';
+UPDATE public.shop_items SET name = 'Emerald Mint' WHERE id = 'frame_mint';
+UPDATE public.shop_items SET name = 'Solar Gold' WHERE id = 'frame_amber';
+UPDATE public.shop_items SET name = 'Violet Neon' WHERE id = 'frame_violet';
+UPDATE public.shop_items
+SET description = 'Unlock once to set a short tag (max 18 chars) next to your name — edit or switch anytime for free.'
+WHERE id = 'flair_custom';
+
 -- 5. User Inventory & Perk Usages
 CREATE TABLE IF NOT EXISTS public.user_inventory (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -236,7 +244,7 @@ CREATE TABLE IF NOT EXISTS public.personal_rewards (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   title text NOT NULL CHECK (char_length(trim(title)) BETWEEN 2 AND 80),
-  cost integer NOT NULL CHECK (cost >= 10 AND cost <= 50000),
+  cost integer NOT NULL CHECK (cost >= 50 AND cost <= 50000),
   times_redeemed integer NOT NULL DEFAULT 0,
   last_redeemed_at timestamptz,
   is_archived boolean NOT NULL DEFAULT false,
@@ -486,7 +494,7 @@ BEGIN
       IF NOT v_owned THEN
         RAISE EXCEPTION 'Unlock Leaderboard Status Flair in the Shop first.';
       END IF;
-      v_clean := left(trim(p_value), 24);
+      v_clean := left(trim(p_value), 18);
       IF char_length(v_clean) < 2 THEN
         RAISE EXCEPTION 'Flair must be at least 2 characters.';
       END IF;

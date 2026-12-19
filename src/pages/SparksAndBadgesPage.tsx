@@ -125,7 +125,9 @@ export function SparksAndBadgesPage() {
           type="button"
           onClick={() => setActiveTab('overview')}
           className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
-            activeTab === 'overview' ? 'bg-blue-500 text-white' : 'text-slate-400 hover:text-white'
+            activeTab === 'overview'
+              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+              : 'text-slate-400 hover:text-white border border-transparent'
           }`}
         >
           <Award className="h-3.5 w-3.5" />
@@ -135,7 +137,9 @@ export function SparksAndBadgesPage() {
           type="button"
           onClick={() => setActiveTab('shop')}
           className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
-            activeTab === 'shop' ? 'bg-blue-500 text-white' : 'text-slate-400 hover:text-white'
+            activeTab === 'shop'
+              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+              : 'text-slate-400 hover:text-white border border-transparent'
           }`}
         >
           <ShoppingBag className="h-3.5 w-3.5" />
@@ -145,7 +149,9 @@ export function SparksAndBadgesPage() {
           type="button"
           onClick={() => setActiveTab('treats')}
           className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
-            activeTab === 'treats' ? 'bg-blue-500 text-white' : 'text-slate-400 hover:text-white'
+            activeTab === 'treats'
+              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+              : 'text-slate-400 hover:text-white border border-transparent'
           }`}
         >
           <Gift className="h-3.5 w-3.5" />
@@ -210,6 +216,7 @@ export function SparksAndBadgesPage() {
           inventory={inventory}
           perkUsages={perkUsages}
           personalRewards={personalRewards}
+          transactions={transactions}
           activeSubTab={activeTab}
           onRefreshAll={handleRefreshAll}
         />

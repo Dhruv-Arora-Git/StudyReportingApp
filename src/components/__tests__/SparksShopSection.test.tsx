@@ -97,12 +97,15 @@ describe('SparksShopSection', () => {
       />
     );
 
+    expect(screen.getByText('Owned: 0')).toBeInTheDocument();
+    expect(screen.getByText('2 left this mo')).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Buy for 250 SPARKS' }));
     await waitFor(() => {
       expect(purchaseSpy).toHaveBeenCalledWith('streak_freeze');
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Equip' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Equip Frame' }));
     await waitFor(() => {
       expect(equipSpy).toHaveBeenCalledWith('frame', 'frame_electric');
     });
