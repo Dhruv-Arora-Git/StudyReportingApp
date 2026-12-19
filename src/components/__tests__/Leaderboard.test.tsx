@@ -142,7 +142,7 @@ describe('LeaderboardPage', () => {
     });
   });
 
-  it('marks students who did not report yesterday with the red breathing tint', async () => {
+  it('shows a subtle No report indicator for students who did not report yesterday', async () => {
     vi.spyOn(api, 'fetchLeaderboard').mockResolvedValue([
       {
         rank: 1,
@@ -209,12 +209,8 @@ describe('LeaderboardPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yesterday' }));
 
     await waitFor(() => {
-      const ananyaCard = screen.getByText('Ananya Verma').closest('.leaderboard-row-missed');
-      expect(ananyaCard).not.toBeNull();
-      const rahulCard = screen.getByText('Rahul Sharma').closest('.leaderboard-row-1');
-      expect(rahulCard).not.toBeNull();
-      const vikramMissed = screen.getByText('Vikram Singh').closest('.leaderboard-row-missed');
-      expect(vikramMissed).toBeNull();
+      expect(screen.getAllByText('No report')).toHaveLength(1);
+      expect(screen.getAllByTitle('No report submitted yesterday')).toHaveLength(1);
     });
   });
 });

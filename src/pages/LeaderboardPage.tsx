@@ -588,17 +588,15 @@ export function LeaderboardPage() {
               const isExpanded = expandedUserId === entry.user_id;
               const isMissedYesterday = mode === 'yesterday' && periodHours <= 0 && !entry.is_sick_today;
 
-              const rowClass = isMissedYesterday
-                ? 'leaderboard-row-missed'
-                : entry.rank === 1
+              const rowClass =
+                entry.rank === 1
                   ? 'leaderboard-row-1'
                   : entry.rank === 2
                     ? 'leaderboard-row-2'
                     : 'leaderboard-row-3';
 
-              const rankBadge = isMissedYesterday
-                ? 'text-red-300 border-red-400/35 bg-red-500/15'
-                : entry.rank === 1
+              const rankBadge =
+                entry.rank === 1
                   ? 'text-amber-300 border-amber-400/40 bg-amber-500/15'
                   : entry.rank === 2
                     ? 'text-slate-200 border-slate-300/35 bg-slate-400/15'
@@ -659,6 +657,12 @@ export function LeaderboardPage() {
                           {isSingleDayView && entry.is_sick_today && (
                             <Thermometer className="h-3.5 w-3.5 shrink-0 text-sky-300" />
                           )}
+                          {isMissedYesterday && (
+                            <span
+                              className="h-2 w-2 shrink-0 rounded-full bg-rose-400/90"
+                              title="No report submitted yesterday"
+                            />
+                          )}
                         </div>
                         <p className="truncate text-[11px] sm:text-xs text-slate-400">
                           {entry.target_exam} ·{' '}
@@ -694,9 +698,15 @@ export function LeaderboardPage() {
                                 style={{ width: `${Math.min(100, entry.completion_pct ?? 0)}%` }}
                               />
                             </div>
-                            <span className={`font-mono-num text-[11px] font-semibold ${perf.textClass}`}>
-                              {entry.completion_pct ?? 0}%
-                            </span>
+                            {isMissedYesterday ? (
+                              <span className="text-[11px] font-medium text-rose-400/90">
+                                No report
+                              </span>
+                            ) : (
+                              <span className={`font-mono-num text-[11px] font-semibold ${perf.textClass}`}>
+                                {entry.completion_pct ?? 0}%
+                              </span>
+                            )}
                           </div>
                         </div>
                       ) : (
@@ -729,10 +739,8 @@ export function LeaderboardPage() {
                 return (
                   <div
                     key={entry.user_id}
-                    className={`px-3.5 py-2.5 sm:px-5 sm:py-3 transition-colors ${
-                      isMissedYesterday
-                        ? 'leaderboard-row-missed'
-                        : `hover:bg-white/[0.03] ${isMe ? 'bg-blue-500/[0.06]' : ''}`
+                    className={`px-3.5 py-2.5 sm:px-5 sm:py-3 transition-colors hover:bg-white/[0.03] ${
+                      isMe ? 'bg-blue-500/[0.06]' : ''
                     }`}
                   >
                     <div
@@ -770,6 +778,12 @@ export function LeaderboardPage() {
                             {isSingleDayView && entry.is_sick_today && (
                               <Thermometer className="h-3.5 w-3.5 shrink-0 text-sky-300" />
                             )}
+                            {isMissedYesterday && (
+                              <span
+                                className="h-2 w-2 shrink-0 rounded-full bg-rose-400/90"
+                                title="No report submitted yesterday"
+                              />
+                            )}
                           </div>
                           <p className="truncate text-[11px] sm:text-xs text-slate-400">
                             {entry.target_exam}
@@ -798,9 +812,15 @@ export function LeaderboardPage() {
                             <span className="font-mono-num text-[11px] sm:text-xs text-slate-500">
                               {' '}/ {formatHours(dailyTarget)}h
                             </span>
-                            <span className={`ml-1.5 hidden sm:inline font-mono-num text-xs ${perf.textClass}`}>
-                              ({entry.completion_pct ?? 0}%)
-                            </span>
+                            {isMissedYesterday ? (
+                              <span className="ml-1.5 text-[11px] font-medium text-rose-400/90">
+                                No report
+                              </span>
+                            ) : (
+                              <span className={`ml-1.5 hidden sm:inline font-mono-num text-xs ${perf.textClass}`}>
+                                ({entry.completion_pct ?? 0}%)
+                              </span>
+                            )}
                           </div>
                         ) : (
                           <span className="font-mono-num text-sm sm:text-base font-bold text-white min-w-[70px] text-right">
