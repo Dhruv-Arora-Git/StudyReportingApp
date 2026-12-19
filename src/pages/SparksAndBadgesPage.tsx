@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Sparkles, Award, Lock, CheckCircle2, Loader2, History, Info } from 'lucide-react';
+import { Sparkles, Award, Lock, CheckCircle2, Loader2, History, Info, ShoppingBag, Gift } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import {
   fetchAchievementsCatalog,
   fetchAppSettings,
+  fetchMyInventory,
+  fetchMyPerkUsages,
   fetchMySparksTransactions,
+  fetchPersonalRewards,
+  fetchShopItems,
   fetchUserEarnedBadges,
 } from '../lib/api';
 import {
@@ -15,14 +19,29 @@ import {
 } from '../lib/dateIst';
 import { formatSparks } from '../lib/gamification';
 import { BadgeGlyph } from '../components/BadgeIcon';
-import type { Achievement, AppSettings, EarnedBadge, SparksTransaction } from '../types/database';
+import { SparksShopSection } from '../components/SparksShopSection';
+import type {
+  Achievement,
+  AppSettings,
+  EarnedBadge,
+  PerkUsage,
+  PersonalReward,
+  ShopItem,
+  SparksTransaction,
+  UserInventoryItem,
+} from '../types/database';
 
 export function SparksAndBadgesPage() {
-  const { profile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
+  const [activeTab, setActiveTab] = useState<'overview' | 'shop' | 'treats'>('overview');
   const [transactions, setTransactions] = useState<SparksTransaction[]>([]);
   const [catalog, setCatalog] = useState<Achievement[]>([]);
   const [earned, setEarned] = useState<EarnedBadge[]>([]);
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [shopItems, setShopItems] = useState<ShopItem[]>([]);
+  const [inventory, setInventory] = useState<UserInventoryItem[]>([]);
+  const [perkUsages, setPerkUsages] = useState<PerkUsage[]>([]);
+  const [personalRewards, setPersonalRewards] = useState<PersonalReward[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -31,22 +50,35 @@ export function SparksAndBadgesPage() {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const [txData, catData, earnedData, appSet] = await Promise.all([
-        fetchMySparksTransactions(profile.id, 120),
-        fetchAchievementsCatalog(),
-        fetchUserEarnedBadges(profile.id),
-        fetchAppSettings(),
-      ]);
+      const [txData, catData, earnedData, appSet, shopData, invData, usageData, treatsData] =
+        await Promise.all([
+          fetchMySparksTransactions(profile.id, 120),
+          fetchAchievementsCatalog(),
+          fetchUserEarnedBadges(profile.id),
+          fetchAppSettings(),
+          fetchShopItems().catch(() => [] as ShopItem[]),
+          fetchMyInventory(profile.id).catch(() => [] as UserInventoryItem[]),
+          fetchMyPerkUsages(profile.id).catch(() => [] as PerkUsage[]),
+          fetchPersonalRewards(profile.id).catch(() => [] as PersonalReward[]),
+        ]);
       setTransactions(txData);
       setCatalog(catData);
       setEarned(earnedData);
       setSettings(appSet);
+      setShopItems(shopData);
+      setInventory(invData);
+      setPerkUsages(usageData);
+      setPersonalRewards(treatsData);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to load SPARKS & badges.');
     } finally {
       setLoading(false);
     }
   }, [profile]);
+
+  const handleRefreshAll = useCallback(async () => {
+    await Promise.all([refreshProfile(), loadData()]);
+  }, [refreshProfile, loadData]);
 
   useEffect(() => {
     loadData();
@@ -68,15 +100,57 @@ export function SparksAndBadgesPage() {
             SPARKS reward consistency and accountability, separate from academic study-hour rankings.
           </p>
         </div>
-        <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-3">
-          <Sparkles className="h-6 w-6 text-amber-500" />
-          <div>
-            <p className="text-xs uppercase tracking-wider text-amber-200/80">Your Balance</p>
-            <p className="font-mono-num text-2xl font-bold text-white">
-              {formatSparks(profile.sparks_balance)}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+            <Sparkles className="h-5 w-5 text-amber-500" />
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-amber-200/80">Your Balance</p>
+              <p className="font-mono-num text-xl font-bold text-white">
+                {formatSparks(profile.sparks_balance)}
+              </p>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-[#0A0D14]/70 px-4 py-3">
+            <p className="text-[10px] uppercase tracking-wider text-slate-400">Lifetime Earned</p>
+            <p className="font-mono-num text-xl font-bold text-emerald-300">
+              {formatSparks(profile.lifetime_sparks ?? profile.sparks_balance)}
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Sub-navigation Tabs */}
+      <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-white/10 bg-[#121722] p-1">
+        <button
+          type="button"
+          onClick={() => setActiveTab('overview')}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+            activeTab === 'overview' ? 'bg-blue-500 text-white' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <Award className="h-3.5 w-3.5" />
+          <span>Achievements &amp; History</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('shop')}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+            activeTab === 'shop' ? 'bg-blue-500 text-white' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <ShoppingBag className="h-3.5 w-3.5" />
+          <span>Shop &amp; Perks</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('treats')}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+            activeTab === 'treats' ? 'bg-blue-500 text-white' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <Gift className="h-3.5 w-3.5" />
+          <span>My Treats</span>
+        </button>
       </div>
 
       {errorMsg && (
@@ -86,7 +160,7 @@ export function SparksAndBadgesPage() {
       )}
 
       {/* Reward Rules Reference */}
-      {settings && (
+      {activeTab === 'overview' && settings && (
         <div className="glass-card rounded-2xl p-5">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
             <Info className="h-4 w-4 text-blue-400" />
@@ -129,6 +203,16 @@ export function SparksAndBadgesPage() {
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
         </div>
+      ) : activeTab !== 'overview' ? (
+        <SparksShopSection
+          profile={profile}
+          shopItems={shopItems}
+          inventory={inventory}
+          perkUsages={perkUsages}
+          personalRewards={personalRewards}
+          activeSubTab={activeTab}
+          onRefreshAll={handleRefreshAll}
+        />
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
           {/* Private Achievement Gallery (Unlocked + Grayscale Locked) */}
@@ -258,7 +342,7 @@ export function SparksAndBadgesPage() {
                           </p>
                           <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-slate-400">
                             <span>{formatIstTimestampLabel(tx.created_at)}</span>
-                            <span className="rounded bg-white border border-white/[0.08] px-1.5 py-0.5 uppercase tracking-wider text-slate-400">
+                            <span className="rounded bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 uppercase tracking-wider text-slate-400">
                               {tx.transaction_type.replace(/_/g, ' ')}
                             </span>
                             {tx.is_reversed && (

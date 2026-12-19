@@ -9,14 +9,18 @@ import type {
   LeaderboardCategory,
   LeaderboardEntry,
   LeaderboardMode,
+  PerkUsage,
+  PersonalReward,
   PrepCategory,
   Profile,
   PublicProfileData,
   ReactionType,
+  ShopItem,
   SickDay,
   SparksTransaction,
   StudyReaction,
   StudyReport,
+  UserInventoryItem,
 } from '../types/database';
 
 function throwIfError<T>(data: T | null, error: { message: string } | null): T {
@@ -505,4 +509,113 @@ export async function adminFetchAuditLogs(limit = 100): Promise<AdminAuditLog[]>
     .order('created_at', { ascending: false })
     .limit(limit);
   return throwIfError<AdminAuditLog[]>(data as AdminAuditLog[], error) ?? [];
+}
+
+// ============================================================================
+// SPARKS Shop, Perks, Cosmetics & Personal Rewards
+// ============================================================================
+
+export async function fetchShopItems(): Promise<ShopItem[]> {
+  const { data, error } = await supabase
+    .from('shop_items')
+    .select('*')
+    .order('sort_order', { ascending: true });
+  return throwIfError<ShopItem[]>(data as ShopItem[], error) ?? [];
+}
+
+export async function fetchMyInventory(userId: string): Promise<UserInventoryItem[]> {
+  const { data, error } = await supabase
+    .from('user_inventory')
+    .select('*')
+    .eq('user_id', userId);
+  return throwIfError<UserInventoryItem[]>(data as UserInventoryItem[], error) ?? [];
+}
+
+export async function fetchMyPerkUsages(userId: string): Promise<PerkUsage[]> {
+  const { data, error } = await supabase
+    .from('perk_usages')
+    .select('*')
+    .eq('user_id', userId)
+    .order('target_date', { ascending: false })
+    .limit(30);
+  return throwIfError<PerkUsage[]>(data as PerkUsage[], error) ?? [];
+}
+
+export async function purchaseShopItem(itemId: string): Promise<{ item_id: string; new_balance: number }> {
+  const { data, error } = await supabase.rpc('purchase_shop_item', { p_item_id: itemId });
+  return throwIfError<{ item_id: string; new_balance: number }>(
+    data as { item_id: string; new_balance: number },
+    error
+  );
+}
+
+export async function equipCosmetic(kind: 'frame' | 'flair', value: string | null): Promise<void> {
+  const { error } = await supabase.rpc('equip_cosmetic', {
+    p_kind: kind,
+    p_value: value,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function activatePerk(
+  itemId: 'streak_freeze' | 'target_flex' | 'penalty_waiver',
+  targetDate: string
+): Promise<{ item_id: string; target_date: string; new_balance: number }> {
+  const { data, error } = await supabase.rpc('use_perk', {
+    p_item_id: itemId,
+    p_target_date: targetDate,
+  });
+  return throwIfError<{ item_id: string; target_date: string; new_balance: number }>(
+    data as { item_id: string; target_date: string; new_balance: number },
+    error
+  );
+}
+
+export async function fetchPersonalRewards(userId: string): Promise<PersonalReward[]> {
+  const { data, error } = await supabase
+    .from('personal_rewards')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('is_archived', false)
+    .order('created_at', { ascending: false });
+  return throwIfError<PersonalReward[]>(data as PersonalReward[], error) ?? [];
+}
+
+export async function createPersonalReward(userId: string, title: string, cost: number): Promise<PersonalReward> {
+  const { data, error } = await supabase
+    .from('personal_rewards')
+    .insert({ user_id: userId, title: title.trim(), cost })
+    .select('*')
+    .single();
+  return throwIfError<PersonalReward>(data as PersonalReward, error);
+}
+
+export async function deletePersonalReward(rewardId: string): Promise<void> {
+  const { error } = await supabase.from('personal_rewards').delete().eq('id', rewardId);
+  if (error) throw new Error(error.message);
+}
+
+export async function redeemPersonalReward(
+  rewardId: string
+): Promise<{ reward_id: string; title: string; cost: number; new_balance: number }> {
+  const { data, error } = await supabase.rpc('redeem_personal_reward', { p_reward_id: rewardId });
+  return throwIfError<{ reward_id: string; title: string; cost: number; new_balance: number }>(
+    data as { reward_id: string; title: string; cost: number; new_balance: number },
+    error
+  );
+}
+
+export async function adminUpdateShopItem(payload: {
+  itemId: string;
+  cost: number;
+  monthlyLimit: number | null;
+  isActive: boolean;
+}): Promise<ShopItem> {
+  const { data, error } = await supabase.rpc('admin_update_shop_item', {
+    p_item_id: payload.itemId,
+    p_cost: payload.cost,
+    p_monthly_limit: payload.monthlyLimit,
+    p_is_active: payload.isActive,
+  });
+  return throwIfError<ShopItem>(data as ShopItem, error);
 }

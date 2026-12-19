@@ -16,6 +16,9 @@ export interface Profile {
   rejection_reason: string | null;
   is_active: boolean;
   sparks_balance: number;
+  lifetime_sparks?: number;
+  equipped_frame?: string | null;
+  equipped_flair?: string | null;
   current_streak: number;
   longest_streak: number;
   total_study_hours: number;
@@ -75,7 +78,9 @@ export type SparksTransactionType =
   | 'missed_penalty'
   | 'recalculation_adjustment'
   | 'admin_reversal'
-  | 'admin_adjustment';
+  | 'admin_adjustment'
+  | 'shop_purchase'
+  | 'personal_reward';
 
 export interface SparksTransaction {
   id: string;
@@ -125,6 +130,8 @@ export interface LeaderboardEntry {
   full_name: string;
   avatar_url: string | null;
   avatar_color: string;
+  equipped_frame?: string | null;
+  equipped_flair?: string | null;
   prep_category: PrepCategory;
   target_exam: string;
   period_hours: number;
@@ -134,6 +141,7 @@ export interface LeaderboardEntry {
   longest_streak: number;
   total_study_hours: number;
   sparks_balance: number;
+  lifetime_sparks?: number;
   is_sick_today: boolean;
   badges: EarnedBadge[];
   day_achievements?: string[];
@@ -194,5 +202,50 @@ export interface AdminAuditLog {
   entity_type: string;
   entity_id: string | null;
   details: Record<string, unknown>;
+  created_at: string;
+}
+
+export type ShopItemCategory = 'perk' | 'frame' | 'flair';
+
+export interface ShopItem {
+  id: string;
+  name: string;
+  description: string;
+  category: ShopItemCategory;
+  cost: number;
+  monthly_limit: number | null;
+  is_active: boolean;
+  metadata: Record<string, unknown>;
+  sort_order: number;
+  updated_at: string;
+}
+
+export interface UserInventoryItem {
+  id: string;
+  user_id: string;
+  item_id: string;
+  quantity: number;
+  metadata: Record<string, unknown>;
+  acquired_at: string;
+  updated_at: string;
+}
+
+export interface PerkUsage {
+  id: string;
+  user_id: string;
+  item_id: string;
+  target_date: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface PersonalReward {
+  id: string;
+  user_id: string;
+  title: string;
+  cost: number;
+  times_redeemed: number;
+  last_redeemed_at: string | null;
+  is_archived: boolean;
   created_at: string;
 }

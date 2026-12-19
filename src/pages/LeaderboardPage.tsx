@@ -649,6 +649,11 @@ export function LeaderboardPage() {
                           <span className="truncate font-display text-sm sm:text-base font-bold text-white">
                             {entry.full_name}
                           </span>
+                          {entry.equipped_flair && (
+                            <span className="shrink-0 rounded-full border border-violet-400/30 bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-violet-200">
+                              {entry.equipped_flair}
+                            </span>
+                          )}
                           {isMe && (
                             <span className="shrink-0 rounded bg-blue-500/20 px-1 py-0.5 text-[10px] font-semibold text-blue-200">
                               YOU
@@ -763,6 +768,7 @@ export function LeaderboardPage() {
                           name={entry.full_name}
                           avatarUrl={entry.avatar_url}
                           color={entry.avatar_color}
+                          frame={entry.equipped_frame}
                           size="sm"
                         />
                         <div className="min-w-0 flex-1 sm:flex-initial sm:min-w-[170px]">
@@ -770,6 +776,11 @@ export function LeaderboardPage() {
                             <span className="truncate font-display text-sm sm:text-base font-semibold text-white">
                               {entry.full_name}
                             </span>
+                            {entry.equipped_flair && (
+                              <span className="hidden sm:inline-block shrink-0 rounded-full border border-violet-400/30 bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-violet-200">
+                                {entry.equipped_flair}
+                              </span>
+                            )}
                             {isMe && (
                               <span className="shrink-0 rounded bg-blue-500/20 px-1 py-0.5 text-[10px] font-semibold text-blue-200">
                                 YOU

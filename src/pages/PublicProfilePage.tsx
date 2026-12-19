@@ -114,6 +114,7 @@ export function PublicProfilePage() {
                 name={profile.full_name}
                 avatarUrl={profile.avatar_url}
                 color={profile.avatar_color}
+                frame={profile.equipped_frame}
                 size="xl"
               />
               {isOwnProfile && (
@@ -129,9 +130,16 @@ export function PublicProfilePage() {
               )}
             </div>
             <div>
-              <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-                {profile.full_name}
-              </h1>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
+                  {profile.full_name}
+                </h1>
+                {profile.equipped_flair && (
+                  <span className="rounded-full border border-violet-400/30 bg-violet-500/15 px-2.5 py-0.5 text-xs font-semibold text-violet-200">
+                    {profile.equipped_flair}
+                  </span>
+                )}
+              </div>
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                 <span className="rounded-full border border-blue-500/30 bg-blue-500/15 px-2.5 py-0.5 font-medium text-blue-300">
                   {profile.target_exam}

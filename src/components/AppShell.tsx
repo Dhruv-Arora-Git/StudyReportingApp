@@ -82,6 +82,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 name={profile.full_name}
                 avatarUrl={profile.avatar_url}
                 color={profile.avatar_color}
+                frame={profile.equipped_frame}
                 size="sm"
               />
               <div className="min-w-0 flex-1">
@@ -143,6 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 name={profile.full_name}
                 avatarUrl={profile.avatar_url}
                 color={profile.avatar_color}
+                frame={profile.equipped_frame}
                 size="xs"
               />
             </Link>

@@ -35,11 +35,13 @@ import {
   adminSetUserActive,
   adminUpdateAchievementRule,
   adminUpdateSettings,
+  adminUpdateShopItem,
   adminUpdateStudent,
   deleteStudyReport,
   fetchAchievementsCatalog,
   fetchAppSettings,
   fetchLeaderboard,
+  fetchShopItems,
   updateStudyReport,
 } from '../lib/api';
 import {
@@ -56,6 +58,7 @@ import type {
   AdminAuditLog,
   AdminComplianceRow,
   AppSettings,
+  ShopItem,
   PrepCategory,
   Profile,
   SickDay,
@@ -87,6 +90,7 @@ export function AdminDashboardPage() {
   >([]);
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [shopItems, setShopItems] = useState<ShopItem[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
 
   // Student Edit Modal
@@ -115,7 +119,7 @@ export function AdminDashboardPage() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [u, comp, rep, sd, tx, set, ach, logs] = await Promise.all([
+      const [u, comp, rep, sd, tx, set, ach, logs, shop] = await Promise.all([
         adminFetchAllProfiles(),
         adminGetComplianceSummary(complianceDate),
         adminFetchAllReports(150),
@@ -124,6 +128,7 @@ export function AdminDashboardPage() {
         fetchAppSettings(),
         fetchAchievementsCatalog(),
         adminFetchAuditLogs(80),
+        fetchShopItems().catch(() => [] as ShopItem[]),
       ]);
       setUsers(u);
       setCompliance(comp);
@@ -133,6 +138,7 @@ export function AdminDashboardPage() {
       setSettings(set);
       setAchievements(ach);
       setAuditLogs(logs);
+      setShopItems(shop);
       if (!adjUserId && u.length > 0) {
         const firstApproved = u.find((x) => x.status === 'approved') ?? u[0];
         setAdjUserId(firstApproved.id);
@@ -744,6 +750,111 @@ export function AdminDashboardPage() {
                   ))}
                 </div>
               </div>
+
+              {shopItems.length > 0 && (
+                <div className="rounded-2xl border border-white/[0.08] bg-[#121722] p-6 lg:col-span-2">
+                  <h2 className="font-display text-base font-bold text-white">Shop &amp; Perks Catalog</h2>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Configure SPARKS cost, monthly purchase caps, and availability for perks and cosmetics.
+                  </p>
+                  <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {shopItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex flex-col justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 p-3.5 text-xs"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="font-semibold text-white">
+                              {item.name}{' '}
+                              <span className="text-[11px] uppercase text-slate-400">({item.category})</span>
+                            </p>
+                            <p className="mt-0.5 text-slate-400">{item.description}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const updated = await adminUpdateShopItem({
+                                  itemId: item.id,
+                                  cost: item.cost,
+                                  monthlyLimit: item.monthly_limit,
+                                  isActive: !item.is_active,
+                                });
+                                setShopItems((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+                                pushToast({ title: `${item.name} ${updated.is_active ? 'enabled' : 'disabled'}`, variant: 'success' });
+                              } catch (err) {
+                                pushToast({ title: 'Update failed', message: err instanceof Error ? err.message : 'Error', variant: 'error' });
+                              }
+                            }}
+                            className={`shrink-0 rounded-lg px-2.5 py-1 font-semibold ${
+                              item.is_active
+                                ? 'bg-emerald-500/15 text-emerald-300'
+                                : 'bg-white/[0.06] text-slate-400'
+                            }`}
+                          >
+                            {item.is_active ? 'Active' : 'Disabled'}
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.06]">
+                          <label className="flex items-center gap-1.5 text-slate-400">
+                            <span>Cost:</span>
+                            <input
+                              type="number"
+                              min={1}
+                              value={item.cost}
+                              onChange={(e) => {
+                                const val = Number(e.target.value) || 1;
+                                setShopItems((prev) =>
+                                  prev.map((x) => (x.id === item.id ? { ...x, cost: val } : x))
+                                );
+                              }}
+                              className="w-20 rounded-lg border border-white/10 bg-[#121722] px-2 py-1 font-mono-num text-white"
+                            />
+                          </label>
+                          <label className="flex items-center gap-1.5 text-slate-400">
+                            <span>Mo. limit:</span>
+                            <input
+                              type="number"
+                              min={1}
+                              placeholder="None"
+                              value={item.monthly_limit ?? ''}
+                              onChange={(e) => {
+                                const val = e.target.value === '' ? null : Math.max(1, Number(e.target.value));
+                                setShopItems((prev) =>
+                                  prev.map((x) => (x.id === item.id ? { ...x, monthly_limit: val } : x))
+                                );
+                              }}
+                              className="w-16 rounded-lg border border-white/10 bg-[#121722] px-2 py-1 font-mono-num text-white"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const updated = await adminUpdateShopItem({
+                                  itemId: item.id,
+                                  cost: item.cost,
+                                  monthlyLimit: item.monthly_limit,
+                                  isActive: item.is_active,
+                                });
+                                setShopItems((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+                                pushToast({ title: `Saved ${item.name}`, variant: 'success' });
+                              } catch (err) {
+                                pushToast({ title: 'Save failed', message: err instanceof Error ? err.message : 'Error', variant: 'error' });
+                              }
+                            }}
+                            className="ml-auto rounded-lg bg-blue-500 px-3 py-1 font-semibold text-white hover:bg-blue-400"
+                          >
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -834,6 +945,111 @@ export function AdminDashboardPage() {
                   ))}
                 </div>
               </div>
+
+              {shopItems.length > 0 && (
+                <div className="rounded-2xl border border-white/[0.08] bg-[#121722] p-6 lg:col-span-2">
+                  <h2 className="font-display text-base font-bold text-white">Shop &amp; Perks Catalog</h2>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Configure SPARKS cost, monthly purchase caps, and availability for perks and cosmetics.
+                  </p>
+                  <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {shopItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex flex-col justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 p-3.5 text-xs"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="font-semibold text-white">
+                              {item.name}{' '}
+                              <span className="text-[11px] uppercase text-slate-400">({item.category})</span>
+                            </p>
+                            <p className="mt-0.5 text-slate-400">{item.description}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const updated = await adminUpdateShopItem({
+                                  itemId: item.id,
+                                  cost: item.cost,
+                                  monthlyLimit: item.monthly_limit,
+                                  isActive: !item.is_active,
+                                });
+                                setShopItems((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+                                pushToast({ title: `${item.name} ${updated.is_active ? 'enabled' : 'disabled'}`, variant: 'success' });
+                              } catch (err) {
+                                pushToast({ title: 'Update failed', message: err instanceof Error ? err.message : 'Error', variant: 'error' });
+                              }
+                            }}
+                            className={`shrink-0 rounded-lg px-2.5 py-1 font-semibold ${
+                              item.is_active
+                                ? 'bg-emerald-500/15 text-emerald-300'
+                                : 'bg-white/[0.06] text-slate-400'
+                            }`}
+                          >
+                            {item.is_active ? 'Active' : 'Disabled'}
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.06]">
+                          <label className="flex items-center gap-1.5 text-slate-400">
+                            <span>Cost:</span>
+                            <input
+                              type="number"
+                              min={1}
+                              value={item.cost}
+                              onChange={(e) => {
+                                const val = Number(e.target.value) || 1;
+                                setShopItems((prev) =>
+                                  prev.map((x) => (x.id === item.id ? { ...x, cost: val } : x))
+                                );
+                              }}
+                              className="w-20 rounded-lg border border-white/10 bg-[#121722] px-2 py-1 font-mono-num text-white"
+                            />
+                          </label>
+                          <label className="flex items-center gap-1.5 text-slate-400">
+                            <span>Mo. limit:</span>
+                            <input
+                              type="number"
+                              min={1}
+                              placeholder="None"
+                              value={item.monthly_limit ?? ''}
+                              onChange={(e) => {
+                                const val = e.target.value === '' ? null : Math.max(1, Number(e.target.value));
+                                setShopItems((prev) =>
+                                  prev.map((x) => (x.id === item.id ? { ...x, monthly_limit: val } : x))
+                                );
+                              }}
+                              className="w-16 rounded-lg border border-white/10 bg-[#121722] px-2 py-1 font-mono-num text-white"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const updated = await adminUpdateShopItem({
+                                  itemId: item.id,
+                                  cost: item.cost,
+                                  monthlyLimit: item.monthly_limit,
+                                  isActive: item.is_active,
+                                });
+                                setShopItems((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+                                pushToast({ title: `Saved ${item.name}`, variant: 'success' });
+                              } catch (err) {
+                                pushToast({ title: 'Save failed', message: err instanceof Error ? err.message : 'Error', variant: 'error' });
+                              }
+                            }}
+                            className="ml-auto rounded-lg bg-blue-500 px-3 py-1 font-semibold text-white hover:bg-blue-400"
+                          >
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -906,6 +1122,111 @@ export function AdminDashboardPage() {
                   ))}
                 </div>
               </div>
+
+              {shopItems.length > 0 && (
+                <div className="rounded-2xl border border-white/[0.08] bg-[#121722] p-6 lg:col-span-2">
+                  <h2 className="font-display text-base font-bold text-white">Shop &amp; Perks Catalog</h2>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Configure SPARKS cost, monthly purchase caps, and availability for perks and cosmetics.
+                  </p>
+                  <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {shopItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex flex-col justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 p-3.5 text-xs"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="font-semibold text-white">
+                              {item.name}{' '}
+                              <span className="text-[11px] uppercase text-slate-400">({item.category})</span>
+                            </p>
+                            <p className="mt-0.5 text-slate-400">{item.description}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const updated = await adminUpdateShopItem({
+                                  itemId: item.id,
+                                  cost: item.cost,
+                                  monthlyLimit: item.monthly_limit,
+                                  isActive: !item.is_active,
+                                });
+                                setShopItems((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+                                pushToast({ title: `${item.name} ${updated.is_active ? 'enabled' : 'disabled'}`, variant: 'success' });
+                              } catch (err) {
+                                pushToast({ title: 'Update failed', message: err instanceof Error ? err.message : 'Error', variant: 'error' });
+                              }
+                            }}
+                            className={`shrink-0 rounded-lg px-2.5 py-1 font-semibold ${
+                              item.is_active
+                                ? 'bg-emerald-500/15 text-emerald-300'
+                                : 'bg-white/[0.06] text-slate-400'
+                            }`}
+                          >
+                            {item.is_active ? 'Active' : 'Disabled'}
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.06]">
+                          <label className="flex items-center gap-1.5 text-slate-400">
+                            <span>Cost:</span>
+                            <input
+                              type="number"
+                              min={1}
+                              value={item.cost}
+                              onChange={(e) => {
+                                const val = Number(e.target.value) || 1;
+                                setShopItems((prev) =>
+                                  prev.map((x) => (x.id === item.id ? { ...x, cost: val } : x))
+                                );
+                              }}
+                              className="w-20 rounded-lg border border-white/10 bg-[#121722] px-2 py-1 font-mono-num text-white"
+                            />
+                          </label>
+                          <label className="flex items-center gap-1.5 text-slate-400">
+                            <span>Mo. limit:</span>
+                            <input
+                              type="number"
+                              min={1}
+                              placeholder="None"
+                              value={item.monthly_limit ?? ''}
+                              onChange={(e) => {
+                                const val = e.target.value === '' ? null : Math.max(1, Number(e.target.value));
+                                setShopItems((prev) =>
+                                  prev.map((x) => (x.id === item.id ? { ...x, monthly_limit: val } : x))
+                                );
+                              }}
+                              className="w-16 rounded-lg border border-white/10 bg-[#121722] px-2 py-1 font-mono-num text-white"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const updated = await adminUpdateShopItem({
+                                  itemId: item.id,
+                                  cost: item.cost,
+                                  monthlyLimit: item.monthly_limit,
+                                  isActive: item.is_active,
+                                });
+                                setShopItems((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+                                pushToast({ title: `Saved ${item.name}`, variant: 'success' });
+                              } catch (err) {
+                                pushToast({ title: 'Save failed', message: err instanceof Error ? err.message : 'Error', variant: 'error' });
+                              }
+                            }}
+                            className="ml-auto rounded-lg bg-blue-500 px-3 py-1 font-semibold text-white hover:bg-blue-400"
+                          >
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

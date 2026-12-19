@@ -56,10 +56,18 @@ export function getPresetForUser(name: string, avatarUrl?: string | null): Avata
   return AVATAR_PRESETS[idx];
 }
 
+export const AVATAR_FRAME_CLASSES: Record<string, string> = {
+  frame_electric: 'ring-2 ring-blue-400 shadow-[0_0_12px_rgba(96,165,250,0.55)]',
+  frame_mint: 'ring-2 ring-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.55)]',
+  frame_amber: 'ring-2 ring-amber-400 shadow-[0_0_14px_rgba(251,191,36,0.55)]',
+  frame_violet: 'ring-2 ring-violet-400 shadow-[0_0_14px_rgba(167,139,250,0.6)]',
+};
+
 interface AvatarProps {
   name: string;
   avatarUrl?: string | null;
   color?: string;
+  frame?: string | null;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
 }
@@ -72,15 +80,16 @@ const SIZE_MAP = {
   xl: { box: 'h-20 w-20', icon: 'h-9 w-9' },
 };
 
-export function Avatar({ name, avatarUrl, size = 'md', className = '' }: AvatarProps) {
+export function Avatar({ name, avatarUrl, frame, size = 'md', className = '' }: AvatarProps) {
   const { box, icon } = SIZE_MAP[size];
+  const frameRing = (frame && AVATAR_FRAME_CLASSES[frame]) || 'ring-1 ring-white/20';
 
   if (avatarUrl && !avatarUrl.startsWith('icon:')) {
     return (
       <img
         src={avatarUrl}
         alt={name}
-        className={`${box} shrink-0 rounded-full object-cover ring-1 ring-white/15 ${className}`}
+        className={`${box} shrink-0 rounded-full object-cover ${frameRing} ${className}`}
       />
     );
   }
@@ -93,7 +102,7 @@ export function Avatar({ name, avatarUrl, size = 'md', className = '' }: AvatarP
       style={{
         background: `linear-gradient(135deg, ${preset.from}, ${preset.to})`,
       }}
-      className={`${box} flex shrink-0 items-center justify-center rounded-full text-white ring-1 ring-white/20 shadow-inner ${className}`}
+      className={`${box} flex shrink-0 items-center justify-center rounded-full text-white ${frameRing} shadow-inner ${className}`}
       aria-label={name}
       title={name}
     >
