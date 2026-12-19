@@ -59,6 +59,18 @@ const mockShopItems: ShopItem[] = [
     sort_order: 40,
     updated_at: '2026-12-19T00:00:00Z',
   },
+  {
+    id: 'flair_custom',
+    name: 'Leaderboard Status Flair',
+    description: 'Unlock once to set a short tag.',
+    category: 'flair',
+    cost: 300,
+    monthly_limit: null,
+    is_active: true,
+    metadata: {},
+    sort_order: 80,
+    updated_at: '2026-12-19T00:00:00Z',
+  },
 ];
 
 describe('SparksShopSection', () => {
@@ -99,6 +111,8 @@ describe('SparksShopSection', () => {
 
     expect(screen.getByText('Owned: 0')).toBeInTheDocument();
     expect(screen.getByText('2 left this mo')).toBeInTheDocument();
+    expect(screen.getByText('Leaderboard Preview')).toBeInTheDocument();
+    expect(screen.getByText('Mock Slayer')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Buy for 250 SPARKS' }));
     await waitFor(() => {
@@ -111,11 +125,42 @@ describe('SparksShopSection', () => {
     });
   });
 
-  it('redeems a personal reward and displays the Reward Claimed ticket', async () => {
+  it('allows adding a treat from Quick Templates and redeeming a personal reward', async () => {
+    const createSpy = vi.spyOn(api, 'createPersonalReward').mockResolvedValue({
+      id: 'pr-new',
+      user_id: 'u1',
+      title: 'Watch a movie or 2 episodes',
+      cost: 300,
+      times_redeemed: 0,
+      last_redeemed_at: null,
+      is_archived: false,
+      created_at: '2026-12-19T00:00:00Z',
+    });
     const redeemSpy = vi
       .spyOn(api, 'redeemPersonalReward')
       .mockResolvedValue({ reward_id: 'pr-1', title: 'Movie Night', cost: 300, new_balance: 200 });
     const onRefreshAll = vi.fn().mockResolvedValue(undefined);
+
+    const { rerender } = render(
+      <SparksShopSection
+        profile={mockProfile}
+        shopItems={mockShopItems}
+        inventory={[]}
+        perkUsages={[]}
+        personalRewards={[]}
+        activeSubTab="treats"
+        onRefreshAll={onRefreshAll}
+      />
+    );
+
+    expect(
+      screen.getByText('Your saved treats will appear here. Add one above or click a template to get started.')
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '+ Watch a movie or 2 episodes (300)' }));
+    await waitFor(() => {
+      expect(createSpy).toHaveBeenCalledWith('u1', 'Watch a movie or 2 episodes', 300);
+    });
 
     const rewards: PersonalReward[] = [
       {
@@ -130,7 +175,7 @@ describe('SparksShopSection', () => {
       },
     ];
 
-    render(
+    rerender(
       <SparksShopSection
         profile={mockProfile}
         shopItems={mockShopItems}
