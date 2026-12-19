@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   PlusCircle,
   Pencil,
@@ -11,6 +12,7 @@ import {
   AlertCircle,
   Sparkles,
   Save,
+  Lock,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
@@ -32,7 +34,6 @@ import {
   formatMinutesToHrMin,
   getCurrentTimeIst,
   getTodayIst,
-  shiftIstDate,
 } from '../lib/dateIst';
 import { StudyTimer } from '../components/StudyTimer';
 import type { AppSettings, SickDay, StudyReport } from '../types/database';
@@ -63,7 +64,6 @@ export function ReportsPage() {
   const [submitting, setSubmitting] = useState(false);
 
   // Sick day form state
-  const [sickDate, setSickDate] = useState(todayIst);
   const [sickReason, setSickReason] = useState('');
   const [submittingSick, setSubmittingSick] = useState(false);
 
@@ -122,8 +122,6 @@ export function ReportsPage() {
   const isTodaySick = sickDays.some((sd) => sd.sick_date === todayIst && sd.status === 'approved');
 
   const editWindowHours = settings?.report_edit_window_hours ?? 48;
-  const maxBackdateDays = settings?.max_backdate_days ?? 3;
-  const minAllowedDate = shiftIstDate(todayIst, -maxBackdateDays);
 
   const canEditOrDelete = (report: StudyReport) => {
     if (profile.role === 'admin') return true;
@@ -197,9 +195,10 @@ export function ReportsPage() {
         });
         pushToast({ title: 'Study report updated', variant: 'success' });
       } else {
+        const activeStudyDate = getTodayIst();
         await createStudyReport({
           user_id: profile.id,
-          study_date: studyDate,
+          study_date: activeStudyDate,
           duration_minutes: totalMinutesInput,
           subject: finalSubject,
           description: finalDescription,
@@ -207,7 +206,7 @@ export function ReportsPage() {
         });
         pushToast({
           title: 'Study session logged!',
-          message: `Added ${formatMinutesToHrMin(totalMinutesInput)} for ${formatIstDateLabel(studyDate)}.`,
+          message: `Added ${formatMinutesToHrMin(totalMinutesInput)} for ${formatIstDateLabel(activeStudyDate)}.`,
           variant: 'success',
         });
       }
@@ -266,18 +265,19 @@ export function ReportsPage() {
 
   const handleDeclareSickDay = async (e: React.FormEvent) => {
     e.preventDefault();
+    const activeSickDate = getTodayIst();
     setSubmittingSick(true);
     try {
       await declareSickDay({
         user_id: profile.id,
-        sick_date: sickDate,
+        sick_date: activeSickDate,
         reason: sickReason,
       });
       setSickReason('');
       await Promise.all([loadData(), refreshProfile()]);
       pushToast({
         title: 'Sick Day Recorded',
-        message: `Your streak is preserved for ${formatIstDateLabel(sickDate)} with no penalty.`,
+        message: `Your streak is preserved for ${formatIstDateLabel(activeSickDate)} with no penalty.`,
         variant: 'info',
       });
     } catch (err) {
@@ -400,19 +400,21 @@ export function ReportsPage() {
           <form onSubmit={handleSubmitReport} className="mt-4 space-y-4">
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               <div className="col-span-3 sm:col-span-1">
-                <label htmlFor="rep-date" className="block text-xs font-medium text-slate-300">
+                <span className="block text-xs font-medium text-slate-300">
                   Study Date (IST)
-                </label>
-                <input
-                  id="rep-date"
-                  type="date"
-                  required
-                  min={profile.role === 'admin' ? undefined : minAllowedDate}
-                  max={todayIst}
-                  value={studyDate}
-                  onChange={(e) => setStudyDate(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
-                />
+                </span>
+                <div
+                  className="mt-1.5 flex w-full items-center justify-between rounded-xl border border-white/[0.08] bg-[#0A0D14]/80 px-3 py-2 text-sm text-slate-200"
+                  aria-label="Locked study date"
+                >
+                  <span className="font-medium">
+                    {formatIstDateLabel(editingId ? studyDate : todayIst)}
+                  </span>
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                </div>
+                <p className="mt-1 text-[11px] text-slate-400">
+                  Locked to today&apos;s study day (resets 3:00 AM IST)
+                </p>
               </div>
 
               <div>
@@ -588,19 +590,20 @@ export function ReportsPage() {
 
             <form onSubmit={handleDeclareSickDay} className="mt-4 space-y-3">
               <div>
-                <label htmlFor="sick-date" className="block text-xs font-medium text-slate-300">
+                <span className="block text-xs font-medium text-slate-300">
                   Date (IST)
-                </label>
-                <input
-                  id="sick-date"
-                  type="date"
-                  required
-                  min={minAllowedDate}
-                  max={todayIst}
-                  value={sickDate}
-                  onChange={(e) => setSickDate(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
-                />
+                </span>
+                <div className="mt-1 flex w-full items-center justify-between rounded-xl border border-white/[0.08] bg-[#0A0D14]/80 px-3 py-2 text-sm text-slate-200">
+                  <span className="font-medium">{formatIstDateLabel(todayIst)}</span>
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-sky-300/80" />
+                </div>
+                <p className="mt-1.5 text-[11px] text-slate-400">
+                  Missed a past day? Use a Missed-Report Waiver in{' '}
+                  <Link to="/rewards" className="text-sky-300 underline hover:text-sky-200">
+                    Shop &amp; Perks
+                  </Link>
+                  .
+                </p>
               </div>
               <div>
                 <label htmlFor="sick-reason" className="block text-xs font-medium text-slate-300">

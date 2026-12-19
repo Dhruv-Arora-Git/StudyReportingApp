@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { getTodayIst } from './dateIst';
 import type {
   Achievement,
   AdminAuditLog,
@@ -93,6 +94,11 @@ export async function createStudyReport(payload: {
   notes?: string;
   session_time: string;
 }): Promise<StudyReport> {
+  if (payload.study_date !== getTodayIst()) {
+    throw new Error(
+      'Backdated and future study logs are not allowed. You can only log sessions for the current study day.'
+    );
+  }
   const { data, error } = await supabase
     .from('study_reports')
     .insert({
@@ -156,6 +162,11 @@ export async function declareSickDay(payload: {
   sick_date: string;
   reason?: string;
 }): Promise<SickDay> {
+  if (payload.sick_date !== getTodayIst()) {
+    throw new Error(
+      'Backdated and future sick days are not allowed. You can only declare a sick day for the current study day.'
+    );
+  }
   const { data, error } = await supabase
     .from('sick_days')
     .insert({

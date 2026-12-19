@@ -136,4 +136,35 @@ describe('ReportsPage', () => {
       expect(upsertSpy).toHaveBeenCalledWith('u1', expect.any(String), 'Scored 82% in mock');
     });
   });
+
+  it('locks study date and sick day date inputs and rejects backdated API calls', async () => {
+    const { container } = render(
+      <MemoryRouter>
+        <ReportsPage />
+      </MemoryRouter>
+    );
+
+    expect(container.querySelectorAll('input[type="date"]').length).toBe(0);
+    expect(screen.getByText(/Locked to today's study day \(resets 3:00 AM IST\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Missed a past day\? Use a Missed-Report Waiver in/i)).toBeInTheDocument();
+
+    await expect(
+      api.createStudyReport({
+        user_id: 'u1',
+        study_date: '2020-01-01',
+        duration_minutes: 60,
+        subject: 'Math',
+        description: 'Backdated',
+        session_time: '10:00:00',
+      })
+    ).rejects.toThrow(/Backdated and future study logs are not allowed/i);
+
+    await expect(
+      api.declareSickDay({
+        user_id: 'u1',
+        sick_date: '2020-01-01',
+        reason: 'Backdated',
+      })
+    ).rejects.toThrow(/Backdated and future sick days are not allowed/i);
+  });
 });
