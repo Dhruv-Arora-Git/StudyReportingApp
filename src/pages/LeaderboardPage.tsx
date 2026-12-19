@@ -692,7 +692,7 @@ export function LeaderboardPage() {
                             <span className={`font-mono-num text-sm sm:text-lg font-bold ${perf.textClass}`}>
                               {formatHours(periodHours)}
                             </span>
-                            <span className="font-mono-num text-[11px] text-slate-500">
+                            <span className="font-mono-num text-xs sm:text-sm font-medium text-slate-300">
                               / {formatHours(dailyTarget)}h
                             </span>
                           </div>
@@ -820,7 +820,7 @@ export function LeaderboardPage() {
                             <span className={`font-mono-num text-sm sm:text-base font-bold ${perf.textClass}`}>
                               {formatHours(periodHours)}
                             </span>
-                            <span className="font-mono-num text-[11px] sm:text-xs text-slate-500">
+                            <span className="font-mono-num text-xs sm:text-sm font-medium text-slate-300">
                               {' '}/ {formatHours(dailyTarget)}h
                             </span>
                             {isMissedYesterday ? (
