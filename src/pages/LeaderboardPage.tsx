@@ -191,8 +191,8 @@ export function LeaderboardPage() {
     return sorted.map((item, idx) => ({ ...item, rank: idx + 1 }));
   }, [entries, isSingleDayView, rankBy]);
 
-  const totalCohortHours = useMemo(
-    () => Math.round(entries.reduce((sum, e) => sum + Number(e.period_hours), 0) * 100) / 100,
+  const reportedCount = useMemo(
+    () => entries.filter((e) => Number(e.period_hours) > 0).length,
     [entries]
   );
 
@@ -433,10 +433,10 @@ export function LeaderboardPage() {
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <div className="hidden md:block rounded-xl border border-white/[0.08] bg-[#121722] px-3 py-2 text-sm">
-            <span className="text-slate-400">Cohort </span>
-            <span className="font-mono-num font-semibold text-white">
-              {formatHours(totalCohortHours)}h
+            <span className="font-mono-num font-semibold text-emerald-300">
+              {reportedCount}/{entries.length}
             </span>
+            <span className="text-slate-400"> {isSingleDayView ? 'reported' : 'active'}</span>
           </div>
           <button
             type="button"

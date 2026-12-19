@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Share2, X } from 'lucide-react';
 import { formatHours } from '../lib/dateIst';
 import type { LeaderboardEntry, LeaderboardMode } from '../types/database';
@@ -11,6 +11,45 @@ interface WeeklyRecapModalProps {
   mode: LeaderboardMode;
   entries: LeaderboardEntry[];
   fileSlug: string;
+}
+
+function sortByHours(list: LeaderboardEntry[]): LeaderboardEntry[] {
+  return [...list]
+    .sort((a, b) => {
+      const hrsDiff = Number(b.period_hours) - Number(a.period_hours);
+      if (hrsDiff !== 0) return hrsDiff;
+      const streakDiff = b.current_streak - a.current_streak;
+      if (streakDiff !== 0) return streakDiff;
+      const totalDiff = Number(b.total_study_hours) - Number(a.total_study_hours);
+      if (totalDiff !== 0) return totalDiff;
+      return a.full_name.localeCompare(b.full_name);
+    })
+    .map((item, idx) => ({ ...item, rank: idx + 1 }));
+}
+
+function sortByPct(list: LeaderboardEntry[]): LeaderboardEntry[] {
+  return [...list]
+    .sort((a, b) => {
+      const pctDiff = (b.completion_pct ?? 0) - (a.completion_pct ?? 0);
+      if (pctDiff !== 0) return pctDiff;
+      const hrsDiff = Number(b.period_hours) - Number(a.period_hours);
+      if (hrsDiff !== 0) return hrsDiff;
+      const streakDiff = b.current_streak - a.current_streak;
+      if (streakDiff !== 0) return streakDiff;
+      const totalDiff = Number(b.total_study_hours) - Number(a.total_study_hours);
+      if (totalDiff !== 0) return totalDiff;
+      return a.full_name.localeCompare(b.full_name);
+    })
+    .map((item, idx) => ({ ...item, rank: idx + 1 }));
+}
+
+function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let trimmed = text;
+  while (trimmed.length > 1 && ctx.measureText(`${trimmed}…`).width > maxWidth) {
+    trimmed = trimmed.slice(0, -1);
+  }
+  return `${trimmed}…`;
 }
 
 export function WeeklyRecapModal({
@@ -26,10 +65,35 @@ export function WeeklyRecapModal({
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [scope, setScope] = useState<'top3' | 'all'>('top3');
 
-  const totalHours = Math.round(entries.reduce((s, e) => s + Number(e.period_hours), 0) * 100) / 100;
-  const visibleEntries = scope === 'all' ? entries : entries.slice(0, 3);
-  const longestStreakEntry = [...entries].sort((a, b) => b.current_streak - a.current_streak)[0];
   const isSingleDay = mode === 'daily' || mode === 'yesterday';
+
+  const hoursRanked = useMemo(() => sortByHours(entries), [entries]);
+  const pctRanked = useMemo(() => sortByPct(entries), [entries]);
+
+  const reportedCount = useMemo(
+    () => entries.filter((e) => Number(e.period_hours) > 0).length,
+    [entries]
+  );
+  const hitTargetCount = useMemo(
+    () => entries.filter((e) => (e.completion_pct ?? 0) >= 100).length,
+    [entries]
+  );
+
+  const topHoursEntry = hoursRanked[0] && Number(hoursRanked[0].period_hours) > 0 ? hoursRanked[0] : null;
+  const topPctEntry = pctRanked[0] && (pctRanked[0].completion_pct ?? 0) > 0 ? pctRanked[0] : null;
+  const longestStreakEntry = useMemo(
+    () => [...entries].sort((a, b) => b.current_streak - a.current_streak)[0] ?? null,
+    [entries]
+  );
+
+  const visibleHours = useMemo(
+    () => (scope === 'all' ? hoursRanked : hoursRanked.slice(0, 3)),
+    [scope, hoursRanked]
+  );
+  const visiblePct = useMemo(
+    () => (scope === 'all' ? pctRanked : pctRanked.slice(0, 3)),
+    [scope, pctRanked]
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -38,12 +102,14 @@ export function WeeklyRecapModal({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const isCompactAll = scope === 'all' && visibleEntries.length > 3;
-    const rowHeight = isCompactAll ? 88 : 102;
-    const rowStep = isCompactAll ? 104 : 124;
+    const count = visibleHours.length;
+    const isCompactAll = scope === 'all' && count > 3;
+    const rowHeight = isSingleDay ? (isCompactAll ? 78 : 96) : isCompactAll ? 88 : 102;
+    const rowStep = isSingleDay ? (isCompactAll ? 92 : 114) : isCompactAll ? 104 : 124;
+    const listTopY = 532;
 
     const W = 1080;
-    const H = isCompactAll ? Math.max(1080, 570 + visibleEntries.length * rowStep + 130) : 1080;
+    const H = isCompactAll ? Math.max(1080, listTopY + count * rowStep + 110) : 1080;
     canvas.width = W;
     canvas.height = H;
 
@@ -61,7 +127,7 @@ export function WeeklyRecapModal({
     ctx.fillStyle = blueGlow;
     ctx.fillRect(0, 0, W, H);
 
-    const mintGlow = ctx.createRadialGradient(900, 960, 20, 900, 960, 480);
+    const mintGlow = ctx.createRadialGradient(900, H - 120, 20, 900, H - 120, 480);
     mintGlow.addColorStop(0, 'rgba(16, 185, 129, 0.12)');
     mintGlow.addColorStop(1, 'rgba(16, 185, 129, 0)');
     ctx.fillStyle = mintGlow;
@@ -77,68 +143,102 @@ export function WeeklyRecapModal({
     // Header pill
     ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
     ctx.beginPath();
-    ctx.roundRect(96, 100, 260, 48, 24);
+    ctx.roundRect(96, 92, 240, 44, 22);
     ctx.fill();
     ctx.fillStyle = '#60A5FA';
-    ctx.font = 'bold 22px Inter, system-ui, sans-serif';
-    ctx.fillText('STUDY LEAGUE', 132, 132);
+    ctx.font = 'bold 20px Inter, system-ui, sans-serif';
+    ctx.fillText('STUDY LEAGUE', 128, 121);
 
     // Title & Period Label
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 60px Plus Jakarta Sans, Inter, system-ui, sans-serif';
-    ctx.fillText(title, 96, 224);
+    ctx.font = 'bold 56px Plus Jakarta Sans, Inter, system-ui, sans-serif';
+    ctx.fillText(title, 96, 206);
 
     ctx.fillStyle = '#94A3B8';
-    ctx.font = '500 28px Inter, system-ui, sans-serif';
-    ctx.fillText(periodLabel, 96, 272);
+    ctx.font = '500 26px Inter, system-ui, sans-serif';
+    ctx.fillText(periodLabel, 96, 248);
 
-    // Group Total & Longest Streak KPI boxes
-    const drawBox = (x: number, y: number, w: number, h: number, label: string, val: string, accent: string) => {
+    // 3 KPI Summary Boxes
+    const drawKpiBox = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      label: string,
+      val: string,
+      sub: string,
+      accent: string
+    ) => {
       ctx.fillStyle = 'rgba(255,255,255,0.04)';
       ctx.strokeStyle = 'rgba(255,255,255,0.1)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(x, y, w, h, 24);
+      ctx.roundRect(x, y, w, h, 22);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = '#94A3B8';
-      ctx.font = '600 22px Inter, system-ui, sans-serif';
-      ctx.fillText(label, x + 32, y + 48);
+      ctx.font = '700 18px Inter, system-ui, sans-serif';
+      ctx.fillText(label, x + 26, y + 40);
 
       ctx.fillStyle = accent;
-      ctx.font = 'bold 48px JetBrains Mono, monospace';
-      ctx.fillText(val, x + 32, y + 112);
+      ctx.font = 'bold 40px JetBrains Mono, monospace';
+      ctx.fillText(val, x + 26, y + 92);
+
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '500 19px Inter, system-ui, sans-serif';
+      ctx.fillText(fitText(ctx, sub, w - 52), x + 26, y + 126);
     };
 
-    drawBox(96, 324, 424, 150, 'GROUP TOTAL HOURS', `${formatHours(totalHours)} hrs`, '#34D399');
-    drawBox(
-      560,
-      324,
-      424,
-      150,
-      'TOP ACTIVE STREAK',
-      longestStreakEntry ? `${longestStreakEntry.current_streak} days` : '0 days',
-      '#FBBF24'
+    const boxW = 280;
+    const boxH = 148;
+    const boxY = 292;
+
+    drawKpiBox(
+      96,
+      boxY,
+      boxW,
+      boxH,
+      isSingleDay ? 'REPORTED' : 'ACTIVE',
+      `${reportedCount} / ${entries.length}`,
+      isSingleDay ? `${hitTargetCount} hit 100% target` : `${entries.length} in group`,
+      '#34D399'
     );
 
-    if (longestStreakEntry) {
-      ctx.fillStyle = '#CBD5E1';
-      ctx.font = '500 20px Inter, system-ui, sans-serif';
-      ctx.fillText(longestStreakEntry.full_name, 592, 456);
-    }
+    drawKpiBox(
+      400,
+      boxY,
+      boxW,
+      boxH,
+      'TOP HOURS',
+      topHoursEntry ? `${formatHours(Number(topHoursEntry.period_hours))}h` : '0h',
+      topHoursEntry ? topHoursEntry.full_name : 'No reports yet',
+      '#60A5FA'
+    );
 
-    // Leaderboard Section
-    const scopeSuffix = scope === 'all' ? 'STANDINGS' : 'TOP 3';
-    const sectionHeading =
-      mode === 'daily'
-        ? `TODAY ${scopeSuffix}`
-        : mode === 'yesterday'
-          ? `YESTERDAY ${scopeSuffix}`
-          : `${mode.toUpperCase()} ${scopeSuffix}`;
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = '700 22px Inter, system-ui, sans-serif';
-    ctx.fillText(sectionHeading, 96, 540);
+    if (isSingleDay) {
+      drawKpiBox(
+        704,
+        boxY,
+        boxW,
+        boxH,
+        'TOP TARGET %',
+        topPctEntry ? `${topPctEntry.completion_pct ?? 0}%` : '0%',
+        topPctEntry ? topPctEntry.full_name : 'No reports yet',
+        '#FBBF24'
+      );
+    } else {
+      drawKpiBox(
+        704,
+        boxY,
+        boxW,
+        boxH,
+        'TOP STREAK',
+        longestStreakEntry ? `${longestStreakEntry.current_streak}d` : '0d',
+        longestStreakEntry ? longestStreakEntry.full_name : '—',
+        '#FBBF24'
+      );
+    }
 
     const tierStyles = [
       { bg: 'rgba(250, 204, 21, 0.1)', border: 'rgba(250, 204, 21, 0.45)', rankColor: '#FDE047' },
@@ -151,63 +251,141 @@ export function WeeklyRecapModal({
       rankColor: '#94A3B8',
     };
 
-    visibleEntries.forEach((entry, i) => {
-      const y = 570 + i * rowStep;
-      const st = i < 3 ? tierStyles[i] : neutralStyle;
-      const hrs = Number(entry.period_hours);
-      const isMissedYesterday = mode === 'yesterday' && hrs <= 0 && !entry.is_sick_today;
-
-      ctx.fillStyle = st.bg;
-      ctx.strokeStyle = st.border;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(96, y, W - 192, rowHeight, 22);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = st.rankColor;
-      ctx.font = isCompactAll ? 'bold 28px JetBrains Mono, monospace' : 'bold 34px JetBrains Mono, monospace';
-      ctx.fillText(`#${entry.rank}`, 128, y + (isCompactAll ? 54 : 62));
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = isCompactAll ? 'bold 28px Inter, system-ui, sans-serif' : 'bold 32px Inter, system-ui, sans-serif';
-      ctx.fillText(entry.full_name.slice(0, 21), 216, y + (isCompactAll ? 46 : 54));
+    if (isSingleDay) {
+      const colW = 428;
+      const leftX = 96;
+      const rightX = 556;
+      const scopeTag = scope === 'all' ? 'ALL' : 'TOP 3';
 
       ctx.fillStyle = '#94A3B8';
-      ctx.font = isCompactAll ? '500 20px Inter, system-ui, sans-serif' : '500 22px Inter, system-ui, sans-serif';
-      ctx.fillText(`${entry.target_exam} · ${entry.current_streak}d streak`, 216, y + (isCompactAll ? 74 : 86));
+      ctx.font = '700 20px Inter, system-ui, sans-serif';
+      ctx.fillText(`BY HOURS · ${scopeTag}`, leftX, 504);
+      ctx.fillText(`BY TARGET % · ${scopeTag}`, rightX, 504);
 
-      const hrsText =
-        isSingleDay && entry.daily_target_hours
-          ? `${formatHours(hrs)}/${formatHours(Number(entry.daily_target_hours))}h`
-          : `${formatHours(hrs)} hrs`;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = isCompactAll ? 'bold 28px JetBrains Mono, monospace' : 'bold 32px JetBrains Mono, monospace';
-      const metrics = ctx.measureText(hrsText);
-      ctx.fillText(hrsText, W - 128 - metrics.width, y + (isCompactAll ? 46 : 56));
+      const drawColumn = (
+        list: LeaderboardEntry[],
+        colX: number,
+        metricMode: 'hours' | 'pct'
+      ) => {
+        list.forEach((entry, i) => {
+          const y = listTopY + i * rowStep;
+          const st = i < 3 ? tierStyles[i] : neutralStyle;
+          const hrs = Number(entry.period_hours);
+          const isMissedYesterday = mode === 'yesterday' && hrs <= 0 && !entry.is_sick_today;
 
-      if (isMissedYesterday) {
-        const missedText = 'No report';
-        ctx.fillStyle = '#FB7185';
-        ctx.font = isCompactAll ? '600 19px Inter, system-ui, sans-serif' : '600 21px Inter, system-ui, sans-serif';
-        const missedMetrics = ctx.measureText(missedText);
-        ctx.fillText(missedText, W - 128 - missedMetrics.width, y + (isCompactAll ? 74 : 86));
-      } else if (isSingleDay && entry.completion_pct != null) {
-        const pctText = `${entry.completion_pct}%`;
-        ctx.fillStyle = '#34D399';
-        ctx.font = isCompactAll ? '600 20px JetBrains Mono, monospace' : '600 22px JetBrains Mono, monospace';
-        const pctMetrics = ctx.measureText(pctText);
-        ctx.fillText(pctText, W - 128 - pctMetrics.width, y + (isCompactAll ? 74 : 86));
-      }
-    });
+          ctx.fillStyle = st.bg;
+          ctx.strokeStyle = st.border;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(colX, y, colW, rowHeight, 18);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = st.rankColor;
+          ctx.font = isCompactAll ? 'bold 22px JetBrains Mono, monospace' : 'bold 25px JetBrains Mono, monospace';
+          ctx.fillText(`#${entry.rank}`, colX + 18, y + (isCompactAll ? 46 : 56));
+
+          const metricText = isMissedYesterday
+            ? 'No report'
+            : metricMode === 'hours'
+              ? entry.daily_target_hours
+                ? `${formatHours(hrs)}/${formatHours(Number(entry.daily_target_hours))}h`
+                : `${formatHours(hrs)}h`
+              : `${entry.completion_pct ?? 0}%`;
+
+          ctx.font = isMissedYesterday
+            ? isCompactAll
+              ? '600 18px Inter, system-ui, sans-serif'
+              : '600 20px Inter, system-ui, sans-serif'
+            : isCompactAll
+              ? 'bold 21px JetBrains Mono, monospace'
+              : 'bold 24px JetBrains Mono, monospace';
+          ctx.fillStyle = isMissedYesterday
+            ? '#FB7185'
+            : metricMode === 'pct' && (entry.completion_pct ?? 0) >= 100
+              ? '#34D399'
+              : '#FFFFFF';
+          const metricMetrics = ctx.measureText(metricText);
+          ctx.fillText(metricText, colX + colW - 18 - metricMetrics.width, y + (isCompactAll ? 46 : 56));
+
+          const nameMaxW = colW - 76 - metricMetrics.width - 28;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = isCompactAll ? 'bold 21px Inter, system-ui, sans-serif' : 'bold 24px Inter, system-ui, sans-serif';
+          ctx.fillText(fitText(ctx, entry.full_name, nameMaxW), colX + 74, y + (isCompactAll ? 36 : 44));
+
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = isCompactAll ? '500 16px Inter, system-ui, sans-serif' : '500 18px Inter, system-ui, sans-serif';
+          ctx.fillText(
+            fitText(ctx, `${entry.target_exam} · ${entry.current_streak}d`, nameMaxW),
+            colX + 74,
+            y + (isCompactAll ? 60 : 72)
+          );
+        });
+      };
+
+      drawColumn(visibleHours, leftX, 'hours');
+      drawColumn(visiblePct, rightX, 'pct');
+    } else {
+      const scopeSuffix = scope === 'all' ? 'STANDINGS' : 'TOP 3';
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '700 22px Inter, system-ui, sans-serif';
+      ctx.fillText(`${mode.toUpperCase()} ${scopeSuffix}`, 96, 504);
+
+      visibleHours.forEach((entry, i) => {
+        const y = listTopY + i * rowStep;
+        const st = i < 3 ? tierStyles[i] : neutralStyle;
+        const hrs = Number(entry.period_hours);
+
+        ctx.fillStyle = st.bg;
+        ctx.strokeStyle = st.border;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(96, y, W - 192, rowHeight, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = st.rankColor;
+        ctx.font = isCompactAll ? 'bold 28px JetBrains Mono, monospace' : 'bold 34px JetBrains Mono, monospace';
+        ctx.fillText(`#${entry.rank}`, 128, y + (isCompactAll ? 54 : 62));
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = isCompactAll ? 'bold 28px Inter, system-ui, sans-serif' : 'bold 32px Inter, system-ui, sans-serif';
+        ctx.fillText(fitText(ctx, entry.full_name, 480), 216, y + (isCompactAll ? 46 : 54));
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = isCompactAll ? '500 20px Inter, system-ui, sans-serif' : '500 22px Inter, system-ui, sans-serif';
+        ctx.fillText(`${entry.target_exam} · ${entry.current_streak}d streak`, 216, y + (isCompactAll ? 74 : 86));
+
+        const hrsText = `${formatHours(hrs)} hrs`;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = isCompactAll ? 'bold 28px JetBrains Mono, monospace' : 'bold 32px JetBrains Mono, monospace';
+        const metrics = ctx.measureText(hrsText);
+        ctx.fillText(hrsText, W - 128 - metrics.width, y + (isCompactAll ? 54 : 62));
+      });
+    }
 
     // Footer
     ctx.fillStyle = '#64748B';
     ctx.font = '500 22px Inter, system-ui, sans-serif';
-    ctx.fillText('Consistency compounds. Keep showing up.', 96, H - 96);
+    ctx.fillText('Consistency compounds. Keep showing up.', 96, H - 84);
 
     setDataUrl(canvas.toDataURL('image/png'));
-  }, [open, title, periodLabel, mode, isSingleDay, totalHours, visibleEntries, longestStreakEntry, scope]);
+  }, [
+    open,
+    title,
+    periodLabel,
+    mode,
+    isSingleDay,
+    entries.length,
+    reportedCount,
+    hitTargetCount,
+    topHoursEntry,
+    topPctEntry,
+    longestStreakEntry,
+    visibleHours,
+    visiblePct,
+    scope,
+  ]);
 
   if (!open) return null;
 
@@ -229,7 +407,7 @@ export function WeeklyRecapModal({
       const file = new File([blob], exportFilename, { type: 'image/png' });
       await navigator.share({
         title: `Study League — ${title}`,
-        text: `${title} (${periodLabel}): ${formatHours(totalHours)} hrs total!`,
+        text: `${title} (${periodLabel}): ${reportedCount}/${entries.length} reported`,
         files: [file],
       });
     } catch {
