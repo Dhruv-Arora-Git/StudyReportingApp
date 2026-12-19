@@ -105,13 +105,13 @@ export function WeeklyRecapModal({
     const count = visibleHours.length;
     const isCompactAll = scope === 'all' && count > 3;
     const marginX = 72;
-    const innerW = 1080 - marginX * 2; // 936px
-    const rowHeight = isSingleDay ? (isCompactAll ? 100 : 124) : isCompactAll ? 104 : 124;
-    const rowStep = isSingleDay ? (isCompactAll ? 116 : 144) : isCompactAll ? 120 : 144;
-    const listTopY = 392;
+    const W = isSingleDay ? 1240 : 1080;
+    const innerW = W - marginX * 2;
+    const rowHeight = isSingleDay ? (isCompactAll ? 104 : 128) : isCompactAll ? 104 : 124;
+    const rowStep = isSingleDay ? (isCompactAll ? 120 : 148) : isCompactAll ? 120 : 144;
+    const listTopY = 400;
 
-    const W = 1080;
-    const H = Math.max(1080, listTopY + count * rowStep + 104);
+    const H = Math.max(1080, listTopY + count * rowStep + 112);
     canvas.width = W;
     canvas.height = H;
 
@@ -142,10 +142,26 @@ export function WeeklyRecapModal({
     ctx.roundRect(36, 36, W - 72, H - 72, 32);
     ctx.stroke();
 
-    // Compact Header: Title + Period on left, STUDY LEAGUE badge on right
+    // Compact Header: Title + Scope pill on left, STUDY LEAGUE badge on right
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 40px Plus Jakarta Sans, Inter, system-ui, sans-serif';
     ctx.fillText(title, marginX, 114);
+    const titleW = ctx.measureText(title).width;
+
+    const scopeLabel = scope === 'all' ? 'All' : 'Top 3';
+    ctx.font = '600 17px Inter, system-ui, sans-serif';
+    const scopeTextW = ctx.measureText(scopeLabel).width;
+    const scopePillW = scopeTextW + 28;
+    const scopePillX = marginX + titleW + 18;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(scopePillX, 84, scopePillW, 34, 17);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillText(scopeLabel, scopePillX + 14, 107);
 
     ctx.fillStyle = '#94A3B8';
     ctx.font = '500 22px Inter, system-ui, sans-serif';
@@ -256,16 +272,25 @@ export function WeeklyRecapModal({
     };
 
     if (isSingleDay) {
-      const colGap = 24;
+      const colGap = 48;
       const colW = (innerW - colGap) / 2;
       const leftX = marginX;
       const rightX = marginX + colW + colGap;
-      const scopeTag = scope === 'all' ? 'ALL' : 'TOP 3';
 
-      ctx.fillStyle = '#94A3B8';
-      ctx.font = '700 20px Inter, system-ui, sans-serif';
-      ctx.fillText(`BY HOURS · ${scopeTag}`, leftX, 364);
-      ctx.fillText(`BY TARGET % · ${scopeTag}`, rightX, 364);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = 'bold 26px Plus Jakarta Sans, Inter, system-ui, sans-serif';
+      ctx.fillText('By Hours', leftX, 372);
+      ctx.fillText('By Target %', rightX, 372);
+
+      // Subtle vertical divider between the two tables
+      const dividerX = marginX + colW + colGap / 2;
+      const dividerBottom = listTopY + count * rowStep - (rowStep - rowHeight);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(dividerX, 348);
+      ctx.lineTo(dividerX, dividerBottom);
+      ctx.stroke();
 
       const drawColumn = (
         list: LeaderboardEntry[],
@@ -331,10 +356,9 @@ export function WeeklyRecapModal({
       drawColumn(visibleHours, leftX, 'hours');
       drawColumn(visiblePct, rightX, 'pct');
     } else {
-      const scopeSuffix = scope === 'all' ? 'STANDINGS' : 'TOP 3';
-      ctx.fillStyle = '#94A3B8';
-      ctx.font = '700 22px Inter, system-ui, sans-serif';
-      ctx.fillText(`${mode.toUpperCase()} ${scopeSuffix}`, marginX, 364);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = 'bold 26px Plus Jakarta Sans, Inter, system-ui, sans-serif';
+      ctx.fillText('Standings', marginX, 372);
 
       visibleHours.forEach((entry, i) => {
         const y = listTopY + i * rowStep;
