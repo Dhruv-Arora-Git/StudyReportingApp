@@ -47,27 +47,27 @@ const CATEGORY_STYLE: Record<
   { ring: string; bg: string; text: string; glow: string }
 > = {
   hours: {
-    ring: 'border-sky-200',
-    bg: 'bg-sky-50',
-    text: 'text-sky-700',
+    ring: 'border-sky-400/35',
+    bg: 'bg-sky-500/15',
+    text: 'text-sky-300',
     glow: '',
   },
   streak: {
-    ring: 'border-amber-200',
-    bg: 'bg-amber-50',
-    text: 'text-amber-700',
+    ring: 'border-amber-400/35',
+    bg: 'bg-amber-500/15',
+    text: 'text-amber-300',
     glow: '',
   },
   performance: {
-    ring: 'border-emerald-200',
-    bg: 'bg-emerald-50',
-    text: 'text-emerald-700',
+    ring: 'border-emerald-400/35',
+    bg: 'bg-emerald-500/15',
+    text: 'text-emerald-300',
     glow: '',
   },
   special: {
-    ring: 'border-indigo-200',
-    bg: 'bg-indigo-50',
-    text: 'text-indigo-700',
+    ring: 'border-blue-400/40',
+    bg: 'bg-blue-500/15',
+    text: 'text-blue-300',
     glow: '',
   },
 };

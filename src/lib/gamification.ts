@@ -23,9 +23,9 @@ export function getPerformanceTheme(hours: number, targetHours: number): Perform
     return {
       tone: 'grey',
       label: 'No report',
-      textClass: 'text-zinc-500',
-      barClass: 'bg-zinc-300',
-      badgeClass: 'bg-zinc-100 text-zinc-600 border-zinc-200',
+      textClass: 'text-slate-400',
+      barClass: 'bg-slate-600',
+      badgeClass: 'bg-slate-800/80 text-slate-400 border-slate-700/70',
     };
   }
 
@@ -35,35 +35,35 @@ export function getPerformanceTheme(hours: number, targetHours: number): Perform
     return {
       tone: 'green',
       label: 'Target met',
-      textClass: 'text-emerald-700',
-      barClass: 'bg-emerald-500',
-      badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      textClass: 'text-emerald-400',
+      barClass: 'bg-emerald-400',
+      badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
     };
   }
   if (pct >= 75) {
     return {
       tone: 'blue',
       label: 'On track',
-      textClass: 'text-sky-700',
-      barClass: 'bg-sky-500',
-      badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+      textClass: 'text-sky-400',
+      barClass: 'bg-sky-400',
+      badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/35',
     };
   }
   if (pct >= 50) {
     return {
       tone: 'yellow',
       label: 'Streak safe',
-      textClass: 'text-amber-700',
-      barClass: 'bg-amber-500',
-      badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+      textClass: 'text-amber-300',
+      barClass: 'bg-amber-400',
+      badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
     };
   }
   return {
     tone: 'red',
     label: 'Below 50%',
-    textClass: 'text-rose-700',
+    textClass: 'text-rose-400',
     barClass: 'bg-rose-500',
-    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+    badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
   };
 }
 

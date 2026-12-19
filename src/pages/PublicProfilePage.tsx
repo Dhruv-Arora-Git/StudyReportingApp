@@ -58,7 +58,7 @@ export function PublicProfilePage() {
 
   if (errorMsg || !data) {
     return (
-      <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 p-8 text-center">
+      <div className="rounded-2xl border border-rose-500/35 bg-rose-500/100/10 p-8 text-center">
         <p className="text-sm text-rose-200">{errorMsg ?? 'Student profile not found.'}</p>
         <Link
           to="/leaderboard"
@@ -129,17 +129,17 @@ export function PublicProfilePage() {
               )}
             </div>
             <div>
-              <h1 className="font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
+              <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
                 {profile.full_name}
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-medium text-indigo-700">
+                <span className="rounded-full border border-blue-500/30 bg-blue-500/15 px-2.5 py-0.5 font-medium text-blue-300">
                   {profile.target_exam}
                 </span>
-                <span className="rounded-full border border-stone-200 bg-stone-100 px-2.5 py-0.5 text-zinc-700">
+                <span className="rounded-full border border-white/[0.08] bg-white/[0.06] px-2.5 py-0.5 text-slate-300">
                   {formatPrepCategory(profile.prep_category)}
                 </span>
-                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono-num text-emerald-700">
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono-num text-emerald-300">
                   Target: {formatHours(Number(profile.daily_target_hours))} hrs/day
                 </span>
               </div>
@@ -147,16 +147,16 @@ export function PublicProfilePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 text-center">
-              <p className="text-[10px] uppercase tracking-wider text-zinc-500">Today Rank</p>
+            <div className="rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 px-4 py-2.5 text-center">
+              <p className="text-[10px] uppercase tracking-wider text-slate-400">Today Rank</p>
               <p className="mt-0.5 font-mono-num text-xl font-bold text-amber-600 flex items-center justify-center gap-1">
                 <Trophy className="h-4 w-4" />
                 {current_rank ? `#${current_rank}` : '—'}
               </p>
             </div>
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-center">
-              <p className="text-[10px] uppercase tracking-wider text-amber-800/80">Balance</p>
-              <p className="mt-0.5 font-mono-num text-sm font-bold text-zinc-900 flex items-center justify-center gap-1">
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-center">
+              <p className="text-[10px] uppercase tracking-wider text-amber-200/80">Balance</p>
+              <p className="mt-0.5 font-mono-num text-sm font-bold text-white flex items-center justify-center gap-1">
                 <Sparkles className="h-3.5 w-3.5 text-amber-500" />
                 {formatSparks(profile.sparks_balance)}
               </p>
@@ -166,7 +166,7 @@ export function PublicProfilePage() {
 
         {isOwnProfile && pickingIcon && (
           <div className="mt-6 pt-5 border-t border-white/[0.08]">
-            <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
               Choose Your Profile Icon
             </p>
             <div className="mt-3 grid grid-cols-4 gap-2.5 sm:grid-cols-6 md:grid-cols-12">
@@ -182,7 +182,7 @@ export function PublicProfilePage() {
                     title={preset.label}
                     className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-all ${
                       selected
-                        ? 'border-emerald-400 bg-emerald-500/10'
+                        ? 'border-emerald-400 bg-emerald-500/150/10'
                         : 'border-white/[0.08] bg-zinc-900/60 hover:border-white/25'
                     }`}
                   >
@@ -204,37 +204,37 @@ export function PublicProfilePage() {
       {/* Stats Grid: Daily, Weekly, Monthly, Total & Streaks */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
         <div className="glass-card rounded-2xl p-4">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500">Today</p>
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">Today</p>
           <p className={`mt-1.5 font-mono-num text-xl font-bold ${todayTheme.textClass}`}>
             {formatHours(stats.today_hours)} / {formatHours(stats.today_target)}h
           </p>
         </div>
 
         <div className="glass-card rounded-2xl p-4">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500">This Week</p>
-          <p className="mt-1.5 font-mono-num text-xl font-bold text-zinc-900">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">This Week</p>
+          <p className="mt-1.5 font-mono-num text-xl font-bold text-white">
             {formatHours(stats.week_hours)} hrs
           </p>
         </div>
 
         <div className="glass-card rounded-2xl p-4">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500">This Month</p>
-          <p className="mt-1.5 font-mono-num text-xl font-bold text-zinc-900">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">This Month</p>
+          <p className="mt-1.5 font-mono-num text-xl font-bold text-white">
             {formatHours(stats.month_hours)} hrs
           </p>
         </div>
 
         <div className="glass-card rounded-2xl p-4">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400 flex items-center gap-1">
             <Clock className="h-3 w-3 text-emerald-600" /> All-Time
           </p>
-          <p className="mt-1.5 font-mono-num text-xl font-bold text-emerald-700">
+          <p className="mt-1.5 font-mono-num text-xl font-bold text-emerald-300">
             {formatHours(Number(profile.total_study_hours))} hrs
           </p>
         </div>
 
         <div className="glass-card rounded-2xl p-4">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400 flex items-center gap-1">
             <Flame className="h-3 w-3 text-amber-500" /> Current Streak
           </p>
           <p className="mt-1.5 font-mono-num text-xl font-bold text-amber-600">
@@ -243,8 +243,8 @@ export function PublicProfilePage() {
         </div>
 
         <div className="glass-card rounded-2xl p-4">
-          <p className="text-[11px] uppercase tracking-wider text-zinc-500">Longest Streak</p>
-          <p className="mt-1.5 font-mono-num text-xl font-bold text-zinc-900">
+          <p className="text-[11px] uppercase tracking-wider text-slate-400">Longest Streak</p>
+          <p className="mt-1.5 font-mono-num text-xl font-bold text-white">
             {profile.longest_streak} days
           </p>
         </div>
@@ -254,29 +254,29 @@ export function PublicProfilePage() {
       <div className="glass-card rounded-2xl p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Award className="h-5 w-5 text-indigo-600" />
-            <h2 className="font-display text-lg font-semibold text-zinc-900">
+            <Award className="h-5 w-5 text-blue-400" />
+            <h2 className="font-display text-lg font-semibold text-white">
               Earned Achievement Badges ({badges.length})
             </h2>
           </div>
         </div>
 
         {badges.length === 0 ? (
-          <p className="mt-4 text-xs text-zinc-500">No achievement badges earned yet.</p>
+          <p className="mt-4 text-xs text-slate-400">No achievement badges earned yet.</p>
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {badges.map((badge) => (
               <div
                 key={badge.id}
-                className="flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3.5"
+                className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 p-3.5"
               >
                 <BadgeGlyph iconKey={badge.icon_key} category={badge.category} size="md" />
                 <div className="min-w-0">
-                  <p className="font-display text-xs font-bold tracking-wide text-zinc-900">
+                  <p className="font-display text-xs font-bold tracking-wide text-white">
                     {badge.name}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-zinc-600">{badge.description}</p>
-                  <p className="mt-1 text-[10px] font-medium text-indigo-600">
+                  <p className="mt-0.5 text-[11px] text-slate-400">{badge.description}</p>
+                  <p className="mt-1 text-[10px] font-medium text-blue-400">
                     Earned {formatIstDateLabel(badge.earned_date)}
                   </p>
                 </div>
@@ -290,29 +290,29 @@ export function PublicProfilePage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="glass-card rounded-2xl p-6 lg:col-span-2">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-indigo-600" />
-            <h2 className="font-display text-lg font-semibold text-zinc-900">Recent Study Reports</h2>
+            <BookOpen className="h-5 w-5 text-blue-400" />
+            <h2 className="font-display text-lg font-semibold text-white">Recent Study Reports</h2>
           </div>
 
           {reports.length === 0 ? (
-            <p className="mt-4 text-xs text-zinc-500">No study sessions logged yet.</p>
+            <p className="mt-4 text-xs text-slate-400">No study sessions logged yet.</p>
           ) : (
-            <div className="mt-4 divide-y divide-stone-200 max-h-[480px] overflow-y-auto pr-1">
+            <div className="mt-4 divide-y divide-white/[0.06] max-h-[480px] overflow-y-auto pr-1">
               {reports.map((r) => (
                 <div key={r.id} className="py-3 first:pt-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-zinc-900">{r.subject}</span>
-                      <span className="rounded bg-stone-100 px-2 py-0.5 font-mono-num text-[11px] text-zinc-600">
+                      <span className="text-sm font-semibold text-white">{r.subject}</span>
+                      <span className="rounded bg-white/[0.06] px-2 py-0.5 font-mono-num text-[11px] text-slate-400">
                         {formatIstDateLabel(r.study_date)}
                       </span>
                     </div>
-                    <span className="font-mono-num text-xs font-semibold text-emerald-700">
+                    <span className="font-mono-num text-xs font-semibold text-emerald-300">
                       {formatMinutesToHrMin(r.duration_minutes)}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-zinc-600 whitespace-pre-line">{r.description}</p>
-                  {r.notes && <p className="mt-1 text-xs text-emerald-700">Achievement: {r.notes}</p>}
+                  <p className="mt-1 text-xs text-slate-400 whitespace-pre-line">{r.description}</p>
+                  {r.notes && <p className="mt-1 text-xs text-emerald-300">Achievement: {r.notes}</p>}
                 </div>
               ))}
             </div>
@@ -322,19 +322,19 @@ export function PublicProfilePage() {
         <div className="glass-card rounded-2xl p-6">
           <div className="flex items-center gap-2">
             <Thermometer className="h-5 w-5 text-sky-600" />
-            <h2 className="font-display text-lg font-semibold text-zinc-900">Approved Sick Days</h2>
+            <h2 className="font-display text-lg font-semibold text-white">Approved Sick Days</h2>
           </div>
           {sick_days.length === 0 ? (
-            <p className="mt-4 text-xs text-zinc-500">No sick days declared.</p>
+            <p className="mt-4 text-xs text-slate-400">No sick days declared.</p>
           ) : (
             <div className="mt-4 space-y-2">
               {sick_days.map((sd) => (
                 <div
                   key={sd.id}
-                  className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs"
+                  className="flex items-center justify-between rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs"
                 >
-                  <span className="font-medium text-sky-800">{formatIstDateLabel(sd.sick_date)}</span>
-                  <span className="text-[11px] text-sky-700">Streak Preserved</span>
+                  <span className="font-medium text-sky-200">{formatIstDateLabel(sd.sick_date)}</span>
+                  <span className="text-[11px] text-sky-300">Streak Preserved</span>
                 </div>
               ))}
             </div>

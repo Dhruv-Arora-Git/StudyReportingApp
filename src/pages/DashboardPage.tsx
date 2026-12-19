@@ -171,10 +171,10 @@ export function DashboardPage() {
       {/* Compact Header */}
       <div className="animate-fade-in-up flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm text-zinc-500">
+          <p className="text-sm text-slate-400">
             {formatIstDateLabel(todayIst)} · {profile.target_exam}
           </p>
-          <h1 className="mt-0.5 font-display text-3xl font-bold text-zinc-900">
+          <h1 className="mt-0.5 font-display text-3xl font-bold text-white">
             Hi, {profile.full_name.split(' ')[0]}
           </h1>
         </div>
@@ -183,14 +183,14 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={openProfileEditor}
-            className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-medium text-zinc-700 hover:bg-stone-50 transition-colors shadow-2xs"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-[#0A0D14]/70 transition-colors shadow-2xs"
           >
-            <Settings2 className="h-4 w-4 text-zinc-500" />
+            <Settings2 className="h-4 w-4 text-slate-400" />
             <span>Target</span>
           </button>
           <Link
             to="/reports"
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-blue-400 transition-all active:scale-[0.98]"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Log Study</span>
@@ -199,7 +199,7 @@ export function DashboardPage() {
       </div>
 
       {errorMsg && (
-        <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-4 text-sm text-rose-200">
+        <div className="rounded-xl border border-rose-500/35 bg-rose-500/100/10 p-4 text-sm text-rose-200">
           {errorMsg}
         </div>
       )}
@@ -212,9 +212,9 @@ export function DashboardPage() {
         >
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">Today</p>
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Today</p>
               {isSickToday ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-700">
+                <span className="inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-xs font-semibold text-sky-300">
                   <Thermometer className="h-3 w-3" /> Sick Day
                 </span>
               ) : (
@@ -227,12 +227,12 @@ export function DashboardPage() {
               <span className={`font-mono-num text-4xl font-bold ${theme.textClass}`}>
                 {formatHours(todayHours)}
               </span>
-              <span className="font-mono-num text-base text-zinc-500">
+              <span className="font-mono-num text-base text-slate-400">
                 / {formatHours(dailyTarget)} hrs
               </span>
             </div>
-            <p className="mt-2 text-xs text-zinc-500">
-              50% streak minimum: <span className="font-mono-num font-semibold text-zinc-800">{formatHours(dailyTarget * 0.5)}h</span>
+            <p className="mt-2 text-xs text-slate-400">
+              50% streak minimum: <span className="font-mono-num font-semibold text-slate-200">{formatHours(dailyTarget * 0.5)}h</span>
             </p>
           </div>
 
@@ -264,11 +264,11 @@ export function DashboardPage() {
           style={{ animationDelay: '80ms' }}
         >
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">Rank &amp; Streak</p>
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Rank &amp; Streak</p>
             <Trophy className="h-4 w-4 text-amber-500" />
           </div>
           <div className="mt-2 flex items-baseline gap-3">
-            <span className="font-mono-num text-3xl font-bold text-zinc-900">
+            <span className="font-mono-num text-3xl font-bold text-white">
               {loading ? '—' : currentRank ? `#${currentRank}` : '—'}
             </span>
             <span className="inline-flex items-center gap-1 font-mono-num text-sm font-semibold text-amber-600">
@@ -276,8 +276,8 @@ export function DashboardPage() {
               {profile.current_streak}d
             </span>
           </div>
-          <p className="mt-2 text-xs text-zinc-500">
-            Best streak: <span className="font-mono-num font-semibold text-zinc-800">{profile.longest_streak}d</span>
+          <p className="mt-2 text-xs text-slate-400">
+            Best streak: <span className="font-mono-num font-semibold text-slate-200">{profile.longest_streak}d</span>
           </p>
         </Link>
 
@@ -287,13 +287,13 @@ export function DashboardPage() {
           style={{ animationDelay: '120ms' }}
         >
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">All-Time Hours &amp; SPARKS</p>
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">All-Time Hours &amp; SPARKS</p>
             <Clock className="h-4 w-4 text-emerald-600" />
           </div>
-          <p className="mt-2 font-mono-num text-3xl font-bold text-zinc-900">
+          <p className="mt-2 font-mono-num text-3xl font-bold text-white">
             {formatHours(Number(profile.total_study_hours))}h
           </p>
-          <p className="mt-2 inline-flex items-center gap-1.5 font-mono-num text-xs font-semibold text-emerald-700">
+          <p className="mt-2 inline-flex items-center gap-1.5 font-mono-num text-xs font-semibold text-emerald-300">
             <Sparkles className="h-3.5 w-3.5 text-amber-500" />
             {formatSparks(profile.sparks_balance)}
           </p>
@@ -304,16 +304,16 @@ export function DashboardPage() {
       <div className="glass-card animate-fade-in-up rounded-2xl p-6" style={{ animationDelay: '160ms' }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-lg font-semibold text-zinc-900">This Week (Mon–Sun)</h2>
-            <p className="text-xs text-zinc-500">
+            <h2 className="font-display text-lg font-semibold text-white">This Week (Mon–Sun)</h2>
+            <p className="text-xs text-slate-400">
               {formatIstDateLabel(weekRange.start)} – {formatIstDateLabel(weekRange.end)} ·{' '}
-              <span className="font-mono-num font-semibold text-zinc-800">{formatHours(weekTotalHours)}h total</span>
+              <span className="font-mono-num font-semibold text-slate-200">{formatHours(weekTotalHours)}h total</span>
             </p>
           </div>
           {streakInfo.nextMilestone && (
-            <div className="text-xs text-zinc-500">
+            <div className="text-xs text-slate-400">
               Next milestone:{' '}
-              <span className="font-mono-num font-semibold text-amber-700">
+              <span className="font-mono-num font-semibold text-amber-300">
                 {profile.current_streak}/{streakInfo.nextMilestone}d
               </span>
             </div>
@@ -322,15 +322,15 @@ export function DashboardPage() {
 
         {loading ? (
           <div className="flex h-44 items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+            <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
           </div>
         ) : (
           <div className="mt-6 relative flex h-44 items-end justify-between gap-2 sm:gap-4 pt-6">
             <div
-              className="pointer-events-none absolute inset-x-0 border-t border-dashed border-stone-300"
+              className="pointer-events-none absolute inset-x-0 border-t border-dashed border-white/15"
               style={{ bottom: `${Math.min(100, (dailyTarget / maxBarHours) * 100)}%` }}
             >
-              <span className="absolute -top-5 right-0 text-xs font-mono-num text-zinc-500">
+              <span className="absolute -top-5 right-0 text-xs font-mono-num text-slate-400">
                 {formatHours(dailyTarget)}h
               </span>
             </div>
@@ -340,16 +340,16 @@ export function DashboardPage() {
               const barTheme = getPerformanceTheme(day.hours, dailyTarget);
               return (
                 <div key={day.date} className="flex flex-1 flex-col items-center gap-2 h-full justify-end">
-                  <span className="font-mono-num text-xs text-zinc-600">
+                  <span className="font-mono-num text-xs text-slate-400">
                     {day.isSick ? 'Sick' : day.hours > 0 ? `${formatHours(day.hours)}h` : '—'}
                   </span>
-                  <div className="relative flex w-full max-w-[44px] flex-1 items-end rounded-xl bg-stone-100 p-1 border border-stone-200/70">
+                  <div className="relative flex w-full max-w-[44px] flex-1 items-end rounded-xl bg-white/[0.06] p-1 border border-white/[0.06]">
                     {day.isSick ? (
                       <div className="w-full h-3 rounded-lg bg-sky-200" title="Sick Day" />
                     ) : (
                       <div
                         className={`animate-bar-grow w-full rounded-lg ${
-                          day.hours > 0 ? barTheme.barClass : 'bg-stone-200/80'
+                          day.hours > 0 ? barTheme.barClass : 'bg-white/[0.06]'
                         }`}
                         style={{
                           height: `${Math.max(day.hours > 0 ? 8 : 4, pctHeight)}%`,
@@ -358,7 +358,7 @@ export function DashboardPage() {
                       />
                     )}
                   </div>
-                  <span className={`text-xs font-medium ${day.isToday ? 'text-indigo-700 font-semibold' : 'text-zinc-500'}`}>
+                  <span className={`text-xs font-medium ${day.isToday ? 'text-blue-300 font-semibold' : 'text-slate-400'}`}>
                     {day.label}
                   </span>
                 </div>
@@ -366,15 +366,15 @@ export function DashboardPage() {
             })}
           </div>
         )}
-        <div className="mt-4 pt-3 border-t border-stone-200 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-600">
+        <div className="mt-4 pt-3 border-t border-white/[0.08] flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-amber-500" /> Yellow = 50% streak
+            <span className="h-2 w-2 rounded-full bg-amber-500/100" /> Yellow = 50% streak
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-sky-500" /> Blue = 75%+
+            <span className="h-2 w-2 rounded-full bg-sky-500/100" /> Blue = 75%+
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" /> Green = 100% target
+            <span className="h-2 w-2 rounded-full bg-emerald-500/150" /> Green = 100% target
           </span>
         </div>
       </div>
@@ -383,35 +383,35 @@ export function DashboardPage() {
       <div className="glass-card animate-fade-in-up rounded-2xl p-6" style={{ animationDelay: '200ms' }}>
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-display text-lg font-semibold text-zinc-900">Today&apos;s Sessions</h2>
-            <p className="text-xs text-zinc-500">
-              Combined: <span className="font-mono-num font-semibold text-zinc-800">{formatMinutesToHrMin(todayMinutes)}</span>
+            <h2 className="font-display text-lg font-semibold text-white">Today&apos;s Sessions</h2>
+            <p className="text-xs text-slate-400">
+              Combined: <span className="font-mono-num font-semibold text-slate-200">{formatMinutesToHrMin(todayMinutes)}</span>
             </p>
           </div>
-          <Link to="/reports" className="text-sm font-semibold text-indigo-600 hover:text-indigo-700">
+          <Link to="/reports" className="text-sm font-semibold text-blue-400 hover:text-blue-300">
             Manage →
           </Link>
         </div>
 
         {todayReports.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-dashed border-stone-300 bg-stone-50 p-6 text-center">
-            <Target className="mx-auto h-6 w-6 text-zinc-400" />
-            <p className="mt-2 text-sm text-zinc-500">No sessions logged today</p>
+          <div className="mt-4 rounded-xl border border-dashed border-white/15 bg-[#0A0D14]/70 p-6 text-center">
+            <Target className="mx-auto h-6 w-6 text-slate-500" />
+            <p className="mt-2 text-sm text-slate-400">No sessions logged today</p>
           </div>
         ) : (
-          <div className="mt-4 divide-y divide-stone-200">
+          <div className="mt-4 divide-y divide-white/[0.06]">
             {todayReports.map((r) => (
               <div key={r.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-base text-zinc-900">{r.subject}</span>
-                    <span className="rounded bg-stone-100 px-2 py-0.5 text-xs font-mono-num text-zinc-600">
+                    <span className="font-semibold text-base text-white">{r.subject}</span>
+                    <span className="rounded bg-white/[0.06] px-2 py-0.5 text-xs font-mono-num text-slate-400">
                       {r.session_time.slice(0, 5)} IST
                     </span>
                   </div>
-                  <p className="mt-0.5 text-sm text-zinc-600 line-clamp-2">{r.description}</p>
+                  <p className="mt-0.5 text-sm text-slate-400 line-clamp-2">{r.description}</p>
                 </div>
-                <span className="shrink-0 font-mono-num text-sm font-semibold text-emerald-700">
+                <span className="shrink-0 font-mono-num text-sm font-semibold text-emerald-300">
                   {formatMinutesToHrMin(r.duration_minutes)}
                 </span>
               </div>
@@ -424,35 +424,35 @@ export function DashboardPage() {
       {editingProfile && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
           <div className="glass-card animate-modal-pop w-full max-w-md rounded-2xl p-6">
-            <h3 className="font-display text-xl font-bold text-zinc-900">Update Study Target</h3>
-            <p className="mt-1 text-sm text-zinc-500">
+            <h3 className="font-display text-xl font-bold text-white">Update Study Target</h3>
+            <p className="mt-1 text-sm text-slate-400">
               Applies from today onward; historical completion percentages stay preserved.
             </p>
             <form onSubmit={handleSaveProfile} className="mt-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-zinc-700">Full Name</label>
+                <label className="block text-sm font-medium text-slate-300">Full Name</label>
                 <input
                   type="text"
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-zinc-700">Category</label>
+                  <label className="block text-sm font-medium text-slate-300">Category</label>
                   <select
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value as PrepCategory)}
-                    className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                   >
                     <option value="full_time">Full-time Preparation</option>
                     <option value="job_prep">Job + Preparation</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-zinc-700">Daily Target (hrs)</label>
+                  <label className="block text-sm font-medium text-slate-300">Daily Target (hrs)</label>
                   <input
                     type="number"
                     step="0.25"
@@ -461,32 +461,32 @@ export function DashboardPage() {
                     required
                     value={editTarget}
                     onChange={(e) => setEditTarget(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-mono-num text-zinc-900 focus:border-indigo-500 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3.5 py-2.5 text-sm font-mono-num text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-zinc-700">Target Examination</label>
+                <label className="block text-sm font-medium text-slate-300">Target Examination</label>
                 <input
                   type="text"
                   required
                   value={editExam}
                   onChange={(e) => setEditExam(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
               <div className="flex justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setEditingProfile(false)}
-                  className="rounded-xl border border-stone-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-stone-100"
+                  className="rounded-xl border border-white/[0.08] px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/[0.06]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-400 disabled:opacity-60"
                 >
                   {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>Save</span>

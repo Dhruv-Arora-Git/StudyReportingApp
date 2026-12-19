@@ -10,7 +10,7 @@ export function SetupNotice() {
     <div className="min-h-screen bg-[#070B14] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-xl rounded-2xl border border-amber-500/30 bg-[#0D1424] p-8 shadow-2xl">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/100/15 text-amber-300">
             <Database className="h-6 w-6" />
           </div>
           <div>
@@ -31,8 +31,8 @@ export function SetupNotice() {
 
 function FullscreenLoader() {
   return (
-    <div className="min-h-screen bg-[#F7F6F2] flex flex-col items-center justify-center gap-3 text-zinc-500">
-      <Loader2 className="h-7 w-7 animate-spin text-indigo-600" />
+    <div className="min-h-screen bg-[#0A0D14] flex flex-col items-center justify-center gap-3 text-slate-400">
+      <Loader2 className="h-7 w-7 animate-spin text-blue-400" />
       <p className="text-xs font-medium tracking-wide">Loading Study League...</p>
     </div>
   );

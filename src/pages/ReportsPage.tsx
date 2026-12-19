@@ -302,26 +302,26 @@ export function ReportsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl font-bold text-zinc-900 sm:text-4xl">Study Reporting</h1>
-          <p className="mt-1 text-sm text-zinc-600">
+          <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Study Reporting</h1>
+          <p className="mt-1 text-sm text-slate-400">
             Start the timer or log a quick session. Totals, SPARKS &amp; leaderboard update automatically.
           </p>
         </div>
-        <div className="flex items-center gap-2.5 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm shadow-2xs">
-          <Clock className="h-4 w-4 text-indigo-600" />
-          <span className="text-zinc-500">Today&apos;s Total:</span>
-          <span className="font-mono-num font-bold text-zinc-900">
+        <div className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#0A0D14] px-4 py-2.5 text-sm shadow-2xs">
+          <Clock className="h-4 w-4 text-blue-400" />
+          <span className="text-slate-400">Today&apos;s Total:</span>
+          <span className="font-mono-num font-bold text-white">
             {formatHours(todayTotalHours)} / {formatHours(Number(profile.daily_target_hours))} hrs
           </span>
         </div>
       </div>
 
       {isTodaySick && (
-        <div className="flex items-center gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
+        <div className="flex items-center gap-3 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4 text-sm text-sky-100">
           <Thermometer className="h-5 w-5 shrink-0 text-sky-600" />
           <div>
             <p className="font-semibold">Sick Day active for today ({formatIstDateLabel(todayIst)})</p>
-            <p className="text-xs text-sky-800">
+            <p className="text-xs text-sky-200">
               Your streak is preserved and you will not receive a missed-report penalty. Any study hours you log today still count toward your total and the leaderboard.
             </p>
           </div>
@@ -348,13 +348,13 @@ export function ReportsPage() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-emerald-600" />
-                <h2 className="font-display text-sm sm:text-base font-semibold text-zinc-900">
-                  Today&apos;s Achievements <span className="text-xs font-normal text-zinc-500">(optional)</span>
+                <h2 className="font-display text-sm sm:text-base font-semibold text-white">
+                  Today&apos;s Achievements <span className="text-xs font-normal text-slate-400">(optional)</span>
                 </h2>
               </div>
-              <span className="text-[11px] text-zinc-500">{formatIstDateLabel(todayIst)}</span>
+              <span className="text-[11px] text-slate-400">{formatIstDateLabel(todayIst)}</span>
             </div>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-slate-400">
               One editable summary for today — shown on the Today &amp; Yesterday leaderboard.
             </p>
             <input
@@ -363,14 +363,14 @@ export function ReportsPage() {
               value={dailyAchievementText}
               onChange={(e) => setDailyAchievementText(e.target.value)}
               placeholder="e.g. Finished Linear Algebra PYQs, scored 78% in mock test"
-              className="mt-3 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none"
+              className="mt-3 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
             />
           </div>
           <div className="mt-3 flex justify-end">
             <button
               type="submit"
               disabled={savingAchievement}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-100 disabled:opacity-60 transition-colors"
             >
               {savingAchievement ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
               <span>Save Achievements</span>
@@ -383,14 +383,14 @@ export function ReportsPage() {
         {/* Study Report Form */}
         <div className="glass-card animate-fade-in-up rounded-2xl p-6 lg:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-zinc-900">
+            <h2 className="font-display text-lg font-semibold text-white">
               {editingId ? 'Edit Study Session' : 'Log Study Session'}
             </h2>
             {editingId && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+                className="text-xs font-medium text-slate-400 hover:text-white"
               >
                 Cancel edit
               </button>
@@ -400,7 +400,7 @@ export function ReportsPage() {
           <form onSubmit={handleSubmitReport} className="mt-4 space-y-4">
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               <div className="col-span-3 sm:col-span-1">
-                <label htmlFor="rep-date" className="block text-xs font-medium text-zinc-700">
+                <label htmlFor="rep-date" className="block text-xs font-medium text-slate-300">
                   Study Date (IST)
                 </label>
                 <input
@@ -411,12 +411,12 @@ export function ReportsPage() {
                   max={todayIst}
                   value={studyDate}
                   onChange={(e) => setStudyDate(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="rep-hours" className="block text-xs font-medium text-zinc-700">
+                <label htmlFor="rep-hours" className="block text-xs font-medium text-slate-300">
                   Hours
                 </label>
                 <input
@@ -427,12 +427,12 @@ export function ReportsPage() {
                   required
                   value={hoursInput}
                   onChange={(e) => setHoursInput(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-mono-num text-zinc-900 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3 py-2 text-sm font-mono-num text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="rep-mins" className="block text-xs font-medium text-zinc-700">
+                <label htmlFor="rep-mins" className="block text-xs font-medium text-slate-300">
                   Minutes
                 </label>
                 <input
@@ -443,12 +443,12 @@ export function ReportsPage() {
                   required
                   value={minutesInput}
                   onChange={(e) => setMinutesInput(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-mono-num text-zinc-900 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3 py-2 text-sm font-mono-num text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="rep-time" className="block text-xs font-medium text-zinc-700">
+                <label htmlFor="rep-time" className="block text-xs font-medium text-slate-300">
                   Start Time (IST)
                 </label>
                 <input
@@ -457,15 +457,15 @@ export function ReportsPage() {
                   required
                   value={sessionTime}
                   onChange={(e) => setSessionTime(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-mono-num text-zinc-900 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3 py-2 text-sm font-mono-num text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Quick Duration Chips + Session Duration */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 px-3.5 py-2.5">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-zinc-500 mr-1">Quick add:</span>
+                <span className="text-xs text-slate-400 mr-1">Quick add:</span>
                 {[
                   { label: '+30m', mins: 30 },
                   { label: '+1h', mins: 60 },
@@ -475,7 +475,7 @@ export function ReportsPage() {
                     key={chip.label}
                     type="button"
                     onClick={() => addQuickMinutes(chip.mins)}
-                    className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-mono-num font-semibold text-zinc-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
+                    className="rounded-lg border border-white/[0.08] bg-[#0A0D14] px-2.5 py-1 text-xs font-mono-num font-semibold text-slate-300 hover:border-blue-400/50 hover:text-blue-300 transition-colors"
                   >
                     {chip.label}
                   </button>
@@ -487,20 +487,20 @@ export function ReportsPage() {
                       setHoursInput('0');
                       setMinutesInput('0');
                     }}
-                    className="ml-1 text-xs text-zinc-500 hover:text-zinc-800"
+                    className="ml-1 text-xs text-slate-400 hover:text-slate-200"
                   >
                     Clear
                   </button>
                 )}
               </div>
-              <span className="font-mono-num text-xs font-semibold text-indigo-700">
+              <span className="font-mono-num text-xs font-semibold text-blue-300">
                 {formatMinutesToHrMin(totalMinutesInput)}
               </span>
             </div>
 
             <div>
-              <label htmlFor="rep-subject" className="block text-xs font-medium text-zinc-700">
-                Subject / Topic <span className="text-zinc-400">(optional)</span>
+              <label htmlFor="rep-subject" className="block text-xs font-medium text-slate-300">
+                Subject / Topic <span className="text-slate-500">(optional)</span>
               </label>
               <input
                 id="rep-subject"
@@ -509,11 +509,11 @@ export function ReportsPage() {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="e.g. Engineering Mathematics — Linear Algebra"
-                className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
               />
               {savedSubjects.length > 0 && (
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] text-zinc-500">Recent:</span>
+                  <span className="text-[11px] text-slate-400">Recent:</span>
                   {savedSubjects.map((s) => (
                     <button
                       key={s}
@@ -521,8 +521,8 @@ export function ReportsPage() {
                       onClick={() => setSubject(s)}
                       className={`rounded-lg border px-2 py-0.5 text-[11px] transition-colors ${
                         subject === s
-                          ? 'border-indigo-300 bg-indigo-50 text-indigo-700 font-medium'
-                          : 'border-stone-200 bg-stone-50 text-zinc-700 hover:border-stone-300'
+                          ? 'border-blue-400/50 bg-blue-500/15 text-blue-300 font-medium'
+                          : 'border-white/[0.08] bg-[#0A0D14]/70 text-slate-300 hover:border-white/15'
                       }`}
                     >
                       {s}
@@ -533,8 +533,8 @@ export function ReportsPage() {
             </div>
 
             <div>
-              <label htmlFor="rep-desc" className="block text-xs font-medium text-zinc-700">
-                What Was Studied <span className="text-zinc-400">(optional)</span>
+              <label htmlFor="rep-desc" className="block text-xs font-medium text-slate-300">
+                What Was Studied <span className="text-slate-500">(optional)</span>
               </label>
               <textarea
                 id="rep-desc"
@@ -543,14 +543,14 @@ export function ReportsPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Topics covered, chapters solved, mock test review..."
-                className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 disabled:opacity-60 transition-all"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-blue-400 disabled:opacity-60 transition-all"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />}
               <span>{editingId ? 'Save Report Changes' : 'Submit Study Report'}</span>
@@ -562,16 +562,16 @@ export function ReportsPage() {
         <div className="glass-card animate-fade-in-up rounded-2xl p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-600">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-600">
                 <Thermometer className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="font-display text-base font-semibold text-zinc-900">Declare Sick Day</h2>
-                <p className="text-xs text-zinc-500">One declaration per date</p>
+                <h2 className="font-display text-base font-semibold text-white">Declare Sick Day</h2>
+                <p className="text-xs text-slate-400">One declaration per date</p>
               </div>
             </div>
 
-            <ul className="mt-4 space-y-1.5 text-xs text-zinc-600">
+            <ul className="mt-4 space-y-1.5 text-xs text-slate-400">
               <li className="flex items-start gap-1.5">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
                 <span>Preserves your current streak without resetting it.</span>
@@ -588,7 +588,7 @@ export function ReportsPage() {
 
             <form onSubmit={handleDeclareSickDay} className="mt-4 space-y-3">
               <div>
-                <label htmlFor="sick-date" className="block text-xs font-medium text-zinc-700">
+                <label htmlFor="sick-date" className="block text-xs font-medium text-slate-300">
                   Date (IST)
                 </label>
                 <input
@@ -599,11 +599,11 @@ export function ReportsPage() {
                   max={todayIst}
                   value={sickDate}
                   onChange={(e) => setSickDate(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-sky-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="sick-reason" className="block text-xs font-medium text-zinc-700">
+                <label htmlFor="sick-reason" className="block text-xs font-medium text-slate-300">
                   Reason (optional)
                 </label>
                 <input
@@ -613,13 +613,13 @@ export function ReportsPage() {
                   value={sickReason}
                   onChange={(e) => setSickReason(e.target.value)}
                   placeholder="Fever / medical rest"
-                  className="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-sky-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submittingSick}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-2.5 text-xs font-semibold text-sky-300 hover:bg-sky-100 disabled:opacity-60"
               >
                 {submittingSick && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>Mark as Sick Day</span>
@@ -628,17 +628,17 @@ export function ReportsPage() {
           </div>
 
           {sickDays.length > 0 && (
-            <div className="mt-5 pt-4 border-t border-stone-200">
-              <p className="text-xs font-semibold text-zinc-700">Recent Sick Days</p>
+            <div className="mt-5 pt-4 border-t border-white/[0.08]">
+              <p className="text-xs font-semibold text-slate-300">Recent Sick Days</p>
               <div className="mt-2 space-y-1.5 max-h-28 overflow-y-auto">
                 {sickDays.slice(0, 5).map((sd) => (
                   <div key={sd.id} className="flex items-center justify-between text-xs">
-                    <span className="text-zinc-600">{formatIstDateLabel(sd.sick_date)}</span>
+                    <span className="text-slate-400">{formatIstDateLabel(sd.sick_date)}</span>
                     <span
                       className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                         sd.status === 'approved'
-                          ? 'bg-sky-50 text-sky-700'
-                          : 'bg-rose-50 text-rose-700'
+                          ? 'bg-sky-500/10 text-sky-300'
+                          : 'bg-rose-500/10 text-rose-200'
                       }`}
                     >
                       {sd.status === 'approved' ? 'Approved' : 'Overridden'}
@@ -654,21 +654,21 @@ export function ReportsPage() {
       {/* Chronological Report History */}
       <div className="glass-card animate-fade-in-up rounded-2xl p-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="font-display text-lg font-semibold text-zinc-900">Report History</h2>
-          <p className="text-xs text-zinc-500">
+          <h2 className="font-display text-lg font-semibold text-white">Report History</h2>
+          <p className="text-xs text-slate-400">
             Edit/delete allowed within {editWindowHours} hours of submission
           </p>
         </div>
 
         {loading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+            <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
           </div>
         ) : sortedDates.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-dashed border-stone-300 p-8 text-center">
-            <Calendar className="mx-auto h-8 w-8 text-zinc-400" />
-            <p className="mt-2 text-sm text-zinc-700">No study reports submitted yet</p>
-            <p className="mt-1 text-xs text-zinc-500">Submit your first study session above to get started.</p>
+          <div className="mt-6 rounded-xl border border-dashed border-white/15 p-8 text-center">
+            <Calendar className="mx-auto h-8 w-8 text-slate-500" />
+            <p className="mt-2 text-sm text-slate-300">No study reports submitted yet</p>
+            <p className="mt-1 text-xs text-slate-400">Submit your first study session above to get started.</p>
           </div>
         ) : (
           <div className="mt-5 space-y-5">
@@ -677,41 +677,41 @@ export function ReportsPage() {
               const dayMins = dayList.reduce((acc, item) => acc + item.duration_minutes, 0);
 
               return (
-                <div key={dateStr} className="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200">
+                <div key={dateStr} className="rounded-xl border border-white/[0.08] bg-[#0A0D14]/60 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2">
-                      <span className="font-display text-sm font-semibold text-zinc-900">
+                      <span className="font-display text-sm font-semibold text-white">
                         {formatIstDateLabel(dateStr)}
                       </span>
                       {dateStr === todayIst && (
-                        <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                        <span className="rounded-full bg-blue-500/15 border border-blue-500/30 px-2 py-0.5 text-[10px] font-semibold text-blue-300">
                           TODAY
                         </span>
                       )}
                     </div>
-                    <span className="font-mono-num text-xs font-semibold text-emerald-700">
+                    <span className="font-mono-num text-xs font-semibold text-emerald-300">
                       Combined Total: {formatMinutesToHrMin(dayMins)}
                     </span>
                   </div>
 
-                  <div className="divide-y divide-stone-200">
+                  <div className="divide-y divide-white/[0.06]">
                     {dayList.map((rep) => {
                       const editable = canEditOrDelete(rep);
                       return (
                         <div key={rep.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start sm:justify-between">
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-sm font-semibold text-zinc-900">{rep.subject}</span>
-                              <span className="rounded bg-white border border-stone-200 px-1.5 py-0.5 font-mono-num text-[11px] text-indigo-700">
+                              <span className="text-sm font-semibold text-white">{rep.subject}</span>
+                              <span className="rounded bg-white border border-white/[0.08] px-1.5 py-0.5 font-mono-num text-[11px] text-blue-300">
                                 {formatMinutesToHrMin(rep.duration_minutes)}
                               </span>
-                              <span className="font-mono-num text-[11px] text-zinc-500">
+                              <span className="font-mono-num text-[11px] text-slate-400">
                                 @ {rep.session_time.slice(0, 5)} IST
                               </span>
                             </div>
-                            <p className="text-xs text-zinc-600 whitespace-pre-line">{rep.description}</p>
+                            <p className="text-xs text-slate-400 whitespace-pre-line">{rep.description}</p>
                             {rep.notes && (
-                              <p className="text-xs text-emerald-700">Achievement: {rep.notes}</p>
+                              <p className="text-xs text-emerald-300">Achievement: {rep.notes}</p>
                             )}
                           </div>
 
@@ -720,7 +720,7 @@ export function ReportsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleEditClick(rep)}
-                                className="rounded-lg border border-stone-200 bg-white p-1.5 text-zinc-600 hover:border-indigo-300 hover:text-indigo-700"
+                                className="rounded-lg border border-white/[0.08] bg-[#121722] p-1.5 text-slate-400 hover:border-blue-400/50 hover:text-blue-300"
                                 title="Edit report"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
@@ -728,7 +728,7 @@ export function ReportsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteClick(rep.id)}
-                                className="rounded-lg border border-stone-200 bg-white p-1.5 text-zinc-600 hover:border-rose-300 hover:text-rose-600"
+                                className="rounded-lg border border-white/[0.08] bg-[#121722] p-1.5 text-slate-400 hover:border-rose-300 hover:text-rose-400"
                                 title="Delete report"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />

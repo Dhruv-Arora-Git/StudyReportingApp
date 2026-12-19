@@ -51,16 +51,16 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#0A0D14] flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-md animate-fade-in-up">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/20">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500 text-white shadow-sm shadow-indigo-600/20">
             <Trophy className="h-6 w-6" />
           </div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-zinc-900">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-white">
             Study League
           </h1>
-          <p className="mt-1.5 text-sm text-zinc-600">
+          <p className="mt-1.5 text-sm text-slate-400">
             Private cohort study tracking, streaks &amp; live leaderboard
           </p>
         </div>
@@ -68,24 +68,24 @@ export function LoginPage() {
         <div className="glass-card rounded-2xl p-6 sm:p-8">
           {!forgotMode ? (
             <>
-              <h2 className="font-display text-lg font-semibold text-zinc-900">Sign in to your account</h2>
-              <p className="mt-1 text-xs text-zinc-500">
+              <h2 className="font-display text-lg font-semibold text-white">Sign in to your account</h2>
+              <p className="mt-1 text-xs text-slate-400">
                 Approved cohort members only. All study records sync in real time.
               </p>
 
               {errorMsg && (
-                <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+                <div className="mt-4 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
                   {errorMsg}
                 </div>
               )}
 
               <form onSubmit={handleLogin} className="mt-5 space-y-4">
                 <div>
-                  <label htmlFor="login-email" className="block text-xs font-medium text-zinc-700">
+                  <label htmlFor="login-email" className="block text-xs font-medium text-slate-300">
                     Email address
                   </label>
                   <div className="relative mt-1.5">
-                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                     <input
                       id="login-email"
                       type="email"
@@ -94,14 +94,14 @@ export function LoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-sm text-zinc-900 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] py-2.5 pl-10 pr-3 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between">
-                    <label htmlFor="login-password" className="block text-xs font-medium text-zinc-700">
+                    <label htmlFor="login-password" className="block text-xs font-medium text-slate-300">
                       Password
                     </label>
                     <button
@@ -111,13 +111,13 @@ export function LoginPage() {
                         setErrorMsg(null);
                         setResetSent(false);
                       }}
-                      className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                      className="text-xs font-medium text-blue-400 hover:text-blue-300"
                     >
                       Forgot password?
                     </button>
                   </div>
                   <div className="relative mt-1.5">
-                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                     <input
                       id="login-password"
                       type="password"
@@ -126,7 +126,7 @@ export function LoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-sm text-zinc-900 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] py-2.5 pl-10 pr-3 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -134,16 +134,16 @@ export function LoginPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 disabled:opacity-60 transition-all"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-blue-400 disabled:opacity-60 transition-all"
                 >
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                   <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
                 </button>
               </form>
 
-              <p className="mt-6 text-center text-xs text-zinc-500">
+              <p className="mt-6 text-center text-xs text-slate-400">
                 New to the study group?{' '}
-                <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-700">
+                <Link to="/register" className="font-semibold text-blue-400 hover:text-blue-300">
                   Request membership
                 </Link>
               </p>
@@ -151,27 +151,27 @@ export function LoginPage() {
           ) : (
             <>
               <div className="flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-indigo-600" />
-                <h2 className="font-display text-lg font-semibold text-zinc-900">Reset your password</h2>
+                <KeyRound className="h-5 w-5 text-blue-400" />
+                <h2 className="font-display text-lg font-semibold text-white">Reset your password</h2>
               </div>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-slate-400">
                 Enter your registered email and we will send you a secure reset link.
               </p>
 
               {errorMsg && (
-                <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+                <div className="mt-4 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
                   {errorMsg}
                 </div>
               )}
 
               {resetSent ? (
-                <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800">
+                <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/15 p-4 text-xs text-emerald-200">
                   Password reset instructions have been sent to <strong>{email}</strong>. Open the link in your email to set a new password.
                 </div>
               ) : (
                 <form onSubmit={handleForgot} className="mt-5 space-y-4">
                   <div>
-                    <label htmlFor="reset-email" className="block text-xs font-medium text-zinc-700">
+                    <label htmlFor="reset-email" className="block text-xs font-medium text-slate-300">
                       Email address
                     </label>
                     <input
@@ -181,13 +181,13 @@ export function LoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-400 disabled:opacity-60"
                   >
                     {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                     <span>Send Reset Link</span>
@@ -201,7 +201,7 @@ export function LoginPage() {
                   setForgotMode(false);
                   setErrorMsg(null);
                 }}
-                className="mt-5 w-full text-center text-xs font-medium text-zinc-500 hover:text-zinc-900"
+                className="mt-5 w-full text-center text-xs font-medium text-slate-400 hover:text-white"
               >
                 Back to sign in
               </button>

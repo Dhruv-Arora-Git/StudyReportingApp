@@ -43,10 +43,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       >
         {toasts.map((t) => {
           const styles = {
-            success: 'border-emerald-200 bg-white text-emerald-950',
-            error: 'border-rose-200 bg-white text-rose-950',
-            info: 'border-sky-200 bg-white text-sky-950',
-            badge: 'border-indigo-200 bg-indigo-50 text-indigo-950 animate-badge-pop',
+            success: 'border-emerald-500/35 bg-[#121722]/95 text-emerald-100',
+            error: 'border-rose-500/35 bg-[#121722]/95 text-rose-100',
+            info: 'border-blue-500/35 bg-[#121722]/95 text-blue-100',
+            badge: 'border-amber-400/45 bg-[#121722]/95 text-amber-100 animate-badge-pop',
           }[t.variant];
 
           const Icon = {
@@ -57,26 +57,26 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           }[t.variant];
 
           const iconColor = {
-            success: 'text-emerald-600',
-            error: 'text-rose-600',
-            info: 'text-sky-600',
-            badge: 'text-indigo-600',
+            success: 'text-emerald-400',
+            error: 'text-rose-400',
+            info: 'text-blue-400',
+            badge: 'text-amber-300',
           }[t.variant];
 
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg transition-all ${styles}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-2xl backdrop-blur-md transition-all ${styles}`}
             >
               <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${iconColor}`} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold leading-snug">{t.title}</p>
-                {t.message && <p className="mt-0.5 text-xs text-zinc-600">{t.message}</p>}
+                {t.message && <p className="mt-0.5 text-xs text-slate-300">{t.message}</p>}
               </div>
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                className="rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
                 aria-label="Dismiss notification"
               >
                 <X className="h-4 w-4" />

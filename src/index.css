@@ -2,10 +2,10 @@
 
 @layer base {
   :root {
-    color-scheme: light;
-    --bg-canvas: #f7f6f2;
-    --bg-card: #ffffff;
-    --bg-elevated: #fafaf8;
+    color-scheme: dark;
+    --bg-canvas: #0a0d14;
+    --bg-card: #121722;
+    --bg-elevated: #181f2e;
   }
 
   html {
@@ -16,10 +16,10 @@
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--bg-canvas);
     background-image:
-      radial-gradient(ellipse 75% 45% at 15% -10%, rgba(79, 70, 229, 0.06), transparent),
-      radial-gradient(ellipse 65% 40% at 88% 0%, rgba(16, 185, 129, 0.05), transparent);
+      radial-gradient(ellipse 70% 45% at 20% -10%, rgba(59, 130, 246, 0.1), transparent),
+      radial-gradient(ellipse 60% 40% at 85% 0%, rgba(16, 185, 129, 0.07), transparent);
     background-attachment: fixed;
-    color: #18181b;
+    color: #f1f5f9;
     font-size: 0.95rem;
     line-height: 1.55;
     overflow-x: hidden;
@@ -44,30 +44,28 @@
   }
 }
 
-/* Scholar Desk Crisp Editorial Card */
+/* Dark Slate Workspace Surface */
 .glass-card {
-  background-color: #ffffff;
-  border: 1px solid #e7e5df;
+  background-color: #121722;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
-    0 1px 2px rgba(24, 24, 27, 0.04),
-    0 6px 20px -12px rgba(24, 24, 27, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 10px 28px -12px rgba(0, 0, 0, 0.6);
 }
 
 .glass-card-interactive {
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 180ms ease,
-    box-shadow 180ms ease;
+    background-color 180ms ease;
 }
 
 .glass-card-interactive:hover {
-  transform: translateY(-1px);
-  border-color: #c7d2fe;
-  box-shadow:
-    0 4px 12px -4px rgba(79, 70, 229, 0.09),
-    0 12px 24px -12px rgba(24, 24, 27, 0.1);
+  transform: translateY(-2px);
+  background-color: #161d2b;
+  border-color: rgba(96, 165, 250, 0.28);
 }
 
-/* Modern Entrance & Micro-animations */
+/* Entrance & Micro-animations */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -99,43 +97,43 @@
   }
 }
 
-/* Refined Breathing Tints for Top 3 on Light Editorial Canvas */
+/* Breathing Tints for Top 3 */
 @keyframes breathe-gold {
   0%, 100% {
-    background-color: rgba(254, 243, 199, 0.45);
-    border-color: rgba(245, 158, 11, 0.38);
-    box-shadow: 0 2px 10px -4px rgba(245, 158, 11, 0.12);
+    background-color: rgba(250, 204, 21, 0.06);
+    border-color: rgba(250, 204, 21, 0.3);
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0);
   }
   50% {
-    background-color: rgba(254, 243, 199, 0.85);
-    border-color: rgba(217, 119, 6, 0.6);
-    box-shadow: 0 6px 22px -6px rgba(245, 158, 11, 0.25);
+    background-color: rgba(250, 204, 21, 0.14);
+    border-color: rgba(250, 204, 21, 0.58);
+    box-shadow: 0 0 24px -4px rgba(250, 204, 21, 0.24);
   }
 }
 
 @keyframes breathe-silver {
   0%, 100% {
-    background-color: rgba(244, 244, 245, 0.7);
-    border-color: rgba(161, 161, 170, 0.45);
-    box-shadow: 0 2px 10px -4px rgba(113, 113, 122, 0.1);
+    background-color: rgba(226, 232, 240, 0.05);
+    border-color: rgba(226, 232, 240, 0.24);
+    box-shadow: 0 0 0 0 rgba(226, 232, 240, 0);
   }
   50% {
-    background-color: rgba(228, 228, 231, 0.85);
-    border-color: rgba(113, 113, 122, 0.62);
-    box-shadow: 0 6px 20px -6px rgba(113, 113, 122, 0.2);
+    background-color: rgba(226, 232, 240, 0.11);
+    border-color: rgba(226, 232, 240, 0.46);
+    box-shadow: 0 0 22px -4px rgba(226, 232, 240, 0.18);
   }
 }
 
 @keyframes breathe-bronze {
   0%, 100% {
-    background-color: rgba(255, 237, 213, 0.45);
-    border-color: rgba(234, 88, 12, 0.34);
-    box-shadow: 0 2px 10px -4px rgba(234, 88, 12, 0.1);
+    background-color: rgba(234, 88, 12, 0.06);
+    border-color: rgba(251, 146, 60, 0.25);
+    box-shadow: 0 0 0 0 rgba(251, 146, 60, 0);
   }
   50% {
-    background-color: rgba(255, 237, 213, 0.85);
-    border-color: rgba(234, 88, 12, 0.56);
-    box-shadow: 0 6px 20px -6px rgba(234, 88, 12, 0.2);
+    background-color: rgba(234, 88, 12, 0.13);
+    border-color: rgba(251, 146, 60, 0.48);
+    box-shadow: 0 0 22px -4px rgba(251, 146, 60, 0.2);
   }
 }
 
@@ -194,7 +192,6 @@
   }
 }
 
-/* Clean Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -203,9 +200,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(24, 24, 27, 0.16);
+  background: rgba(148, 163, 184, 0.2);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(24, 24, 27, 0.28);
+  background: rgba(148, 163, 184, 0.35);
 }
