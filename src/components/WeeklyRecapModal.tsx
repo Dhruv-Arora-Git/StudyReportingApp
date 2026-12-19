@@ -109,7 +109,7 @@ export function WeeklyRecapModal({
     const innerW = W - marginX * 2;
     const rowHeight = isSingleDay ? (isCompactAll ? 104 : 128) : isCompactAll ? 104 : 124;
     const rowStep = isSingleDay ? (isCompactAll ? 120 : 148) : isCompactAll ? 120 : 144;
-    const listTopY = 400;
+    const listTopY = 384;
 
     const H = Math.max(1080, listTopY + count * rowStep + 112);
     canvas.width = W;
@@ -177,7 +177,7 @@ export function WeeklyRecapModal({
     ctx.font = 'bold 17px Inter, system-ui, sans-serif';
     ctx.fillText('STUDY LEAGUE', pillX + 26, 107);
 
-    // 3 Compact KPI Summary Boxes
+    // 3 Compact KPI Summary Boxes (value + name/detail side by side)
     const drawKpiBox = (
       x: number,
       y: number,
@@ -186,7 +186,9 @@ export function WeeklyRecapModal({
       label: string,
       val: string,
       sub: string,
-      accent: string
+      accent: string,
+      subFontSize = 23,
+      subColor = '#E2E8F0'
     ) => {
       ctx.fillStyle = 'rgba(255,255,255,0.04)';
       ctx.strokeStyle = 'rgba(255,255,255,0.1)';
@@ -197,22 +199,27 @@ export function WeeklyRecapModal({
       ctx.stroke();
 
       ctx.fillStyle = '#94A3B8';
-      ctx.font = '700 16px Inter, system-ui, sans-serif';
+      ctx.font = '700 15px Inter, system-ui, sans-serif';
       ctx.fillText(label, x + 22, y + 32);
 
       ctx.fillStyle = accent;
-      ctx.font = 'bold 34px JetBrains Mono, monospace';
-      ctx.fillText(val, x + 22, y + 74);
+      ctx.font = 'bold 32px JetBrains Mono, monospace';
+      ctx.fillText(val, x + 22, y + 76);
+      const valWidth = ctx.measureText(val).width;
 
-      ctx.fillStyle = '#CBD5E1';
-      ctx.font = '500 17px Inter, system-ui, sans-serif';
-      ctx.fillText(fitText(ctx, sub, w - 44), x + 22, y + 104);
+      const subX = x + 22 + valWidth + 14;
+      const maxSubW = x + w - 20 - subX;
+      if (maxSubW > 20) {
+        ctx.fillStyle = subColor;
+        ctx.font = `600 ${subFontSize}px Plus Jakarta Sans, Inter, system-ui, sans-serif`;
+        ctx.fillText(fitText(ctx, sub, maxSubW), subX, y + 75);
+      }
     };
 
     const kpiGap = 20;
     const boxW = (innerW - kpiGap * 2) / 3;
-    const boxH = 122;
-    const boxY = 184;
+    const boxH = 102;
+    const boxY = 182;
 
     drawKpiBox(
       marginX,
@@ -220,9 +227,11 @@ export function WeeklyRecapModal({
       boxW,
       boxH,
       isSingleDay ? 'REPORTED' : 'ACTIVE',
-      `${reportedCount} / ${entries.length}`,
+      `${reportedCount}/${entries.length}`,
       isSingleDay ? `${hitTargetCount} hit 100% target` : `${entries.length} in group`,
-      '#34D399'
+      '#34D399',
+      20,
+      '#CBD5E1'
     );
 
     drawKpiBox(
@@ -232,8 +241,10 @@ export function WeeklyRecapModal({
       boxH,
       'TOP HOURS',
       topHoursEntry ? `${formatHours(Number(topHoursEntry.period_hours))}h` : '0h',
-      topHoursEntry ? topHoursEntry.full_name : 'No reports yet',
-      '#60A5FA'
+      topHoursEntry ? topHoursEntry.full_name : 'No reports',
+      '#60A5FA',
+      23,
+      '#E2E8F0'
     );
 
     if (isSingleDay) {
@@ -244,8 +255,10 @@ export function WeeklyRecapModal({
         boxH,
         'TOP TARGET %',
         topPctEntry ? `${topPctEntry.completion_pct ?? 0}%` : '0%',
-        topPctEntry ? topPctEntry.full_name : 'No reports yet',
-        '#FBBF24'
+        topPctEntry ? topPctEntry.full_name : 'No reports',
+        '#FBBF24',
+        23,
+        '#E2E8F0'
       );
     } else {
       drawKpiBox(
@@ -256,7 +269,9 @@ export function WeeklyRecapModal({
         'TOP STREAK',
         longestStreakEntry ? `${longestStreakEntry.current_streak}d` : '0d',
         longestStreakEntry ? longestStreakEntry.full_name : '—',
-        '#FBBF24'
+        '#FBBF24',
+        22,
+        '#E2E8F0'
       );
     }
 
@@ -279,8 +294,8 @@ export function WeeklyRecapModal({
 
       ctx.fillStyle = '#E2E8F0';
       ctx.font = 'bold 26px Plus Jakarta Sans, Inter, system-ui, sans-serif';
-      ctx.fillText('By Hours', leftX, 372);
-      ctx.fillText('By Target %', rightX, 372);
+      ctx.fillText('By Hours', leftX, 354);
+      ctx.fillText('By Target %', rightX, 354);
 
       // Subtle vertical divider between the two tables
       const dividerX = marginX + colW + colGap / 2;
@@ -288,7 +303,7 @@ export function WeeklyRecapModal({
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(dividerX, 348);
+      ctx.moveTo(dividerX, 330);
       ctx.lineTo(dividerX, dividerBottom);
       ctx.stroke();
 
@@ -358,7 +373,7 @@ export function WeeklyRecapModal({
     } else {
       ctx.fillStyle = '#E2E8F0';
       ctx.font = 'bold 26px Plus Jakarta Sans, Inter, system-ui, sans-serif';
-      ctx.fillText('Standings', marginX, 372);
+      ctx.fillText('Standings', marginX, 354);
 
       visibleHours.forEach((entry, i) => {
         const y = listTopY + i * rowStep;
