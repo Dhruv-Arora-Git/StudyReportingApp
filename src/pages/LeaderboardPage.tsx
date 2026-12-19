@@ -298,7 +298,7 @@ export function LeaderboardPage() {
       <div className="animate-fade-in-up flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2 relative">
-            <h1 className="font-display text-xl sm:text-3xl font-bold text-white truncate">
+            <h1 className="font-display text-xl sm:text-3xl font-bold text-zinc-900 truncate">
               Leaderboard
             </h1>
             <button
@@ -306,29 +306,29 @@ export function LeaderboardPage() {
               onClick={() => setShowRankInfo((v) => !v)}
               onMouseEnter={() => setShowRankInfo(true)}
               onMouseLeave={() => setShowRankInfo(false)}
-              className="rounded-full p-1 text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-200 transition-colors"
+              className="rounded-full p-1 text-zinc-500 hover:bg-stone-200/70 hover:text-zinc-900 transition-colors"
               aria-label="How ranks and tie-breakers work"
             >
               <Info className="h-4 w-4" />
             </button>
             {showRankInfo && (
-              <div className="absolute left-0 top-full z-20 mt-2 w-72 rounded-xl border border-white/10 bg-zinc-900/95 p-3 text-xs text-zinc-300 shadow-2xl backdrop-blur-md">
-                <p className="font-semibold text-white">Ranking &amp; Tie-Breakers</p>
-                <p className="mt-1 leading-relaxed text-zinc-400">
+              <div className="absolute left-0 top-full z-20 mt-2 w-72 rounded-xl border border-stone-200 bg-white p-3.5 text-xs text-zinc-600 shadow-xl">
+                <p className="font-semibold text-zinc-900">Ranking &amp; Tie-Breakers</p>
+                <p className="mt-1 leading-relaxed">
                   Ranked by study hours (or % of daily target when toggled). Ties break by: 1) Current streak, 2) All-time hours, 3) Alphabetical order.
                 </p>
               </div>
             )}
           </div>
-          <p className="text-[11px] sm:text-sm text-zinc-400 truncate">
-            {periodLabel} <span className="hidden sm:inline text-zinc-500">· Resets 3:00 AM IST</span>
+          <p className="text-[11px] sm:text-sm text-zinc-600 truncate">
+            {periodLabel} <span className="hidden sm:inline text-zinc-400">· Resets 3:00 AM IST</span>
           </p>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div className="hidden md:block rounded-xl border border-white/[0.08] bg-[#111114] px-3 py-2 text-sm">
-            <span className="text-zinc-400">Total </span>
-            <span className="font-mono-num font-semibold text-white">
+          <div className="hidden md:block rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm shadow-2xs">
+            <span className="text-zinc-500">Total </span>
+            <span className="font-mono-num font-semibold text-zinc-900">
               {formatHours(totalCohortHours)}h
             </span>
           </div>
@@ -336,25 +336,25 @@ export function LeaderboardPage() {
             type="button"
             onClick={handleOpenWeeklyRecap}
             disabled={loadingRecap}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#111114] px-2.5 py-2 sm:px-3 sm:py-2.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2.5 py-2 sm:px-3 sm:py-2.5 text-xs font-semibold text-zinc-700 hover:bg-stone-50 transition-colors shadow-2xs"
             title="Shareable Weekly Recap Card"
           >
-            {loadingRecap ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5 text-emerald-400" />}
+            {loadingRecap ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5 text-indigo-600" />}
             <span className="hidden sm:inline">Weekly Recap</span>
           </button>
           <button
             type="button"
             onClick={() => loadLeaderboard(true)}
             disabled={refreshing}
-            className="rounded-xl border border-white/[0.08] bg-[#111114] p-2 sm:p-2.5 text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors"
+            className="rounded-xl border border-stone-200 bg-white p-2 sm:p-2.5 text-zinc-600 hover:bg-stone-50 hover:text-zinc-900 transition-colors shadow-2xs"
             title="Refresh rankings"
             aria-label="Refresh rankings"
           >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin text-emerald-400' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin text-indigo-600' : ''}`} />
           </button>
           <Link
             to="/reports"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-zinc-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 transition-all active:scale-[0.98]"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Log</span>
@@ -373,7 +373,7 @@ export function LeaderboardPage() {
       {/* Filter Bar */}
       <div className="glass-card animate-fade-in-up rounded-xl sm:rounded-2xl p-2 sm:p-3 space-y-2" style={{ animationDelay: '40ms' }}>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-1 rounded-lg sm:rounded-xl bg-zinc-950 p-1 border border-white/[0.06]">
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-1 rounded-lg sm:rounded-xl bg-stone-100 p-1 border border-stone-200">
             {MODE_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -381,8 +381,8 @@ export function LeaderboardPage() {
                 onClick={() => setMode(tab.id)}
                 className={`shrink-0 whitespace-nowrap rounded-md sm:rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs sm:text-sm font-medium transition-all duration-150 ${
                   mode === tab.id
-                    ? 'bg-emerald-500 text-zinc-950 shadow-sm font-semibold'
-                    : 'text-zinc-400 hover:text-zinc-100'
+                    ? 'bg-indigo-600 text-white shadow-xs font-semibold'
+                    : 'text-zinc-600 hover:text-zinc-900'
                 }`}
               >
                 {tab.label}
@@ -392,12 +392,12 @@ export function LeaderboardPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             {isSingleDayView && (
-              <div className="inline-flex rounded-lg bg-zinc-950 p-0.5 border border-white/[0.06] text-xs">
+              <div className="inline-flex rounded-lg bg-stone-100 p-0.5 border border-stone-200 text-xs">
                 <button
                   type="button"
                   onClick={() => setRankBy('hours')}
                   className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    rankBy === 'hours' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                    rankBy === 'hours' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
                   }`}
                 >
                   Total Hours
@@ -406,7 +406,7 @@ export function LeaderboardPage() {
                   type="button"
                   onClick={() => setRankBy('pct')}
                   className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    rankBy === 'pct' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                    rankBy === 'pct' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
                   }`}
                 >
                   % of Target
@@ -418,7 +418,7 @@ export function LeaderboardPage() {
               value={category}
               onChange={(e) => setCategory(e.target.value as LeaderboardCategory)}
               aria-label="Filter by preparation category"
-              className="rounded-lg sm:rounded-xl border border-white/[0.08] bg-zinc-950 px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-medium text-zinc-200 focus:border-emerald-500/50 focus:outline-none"
+              className="rounded-lg sm:rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-medium text-zinc-800 focus:border-indigo-500 focus:outline-none"
             >
               <option value="all">All Students</option>
               <option value="full_time">Full-time Preparation</option>
@@ -428,14 +428,14 @@ export function LeaderboardPage() {
         </div>
 
         {mode === 'custom' && (
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.06]">
-            <Calendar className="h-4 w-4 text-zinc-400" />
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-200">
+            <Calendar className="h-4 w-4 text-zinc-500" />
             <input
               type="date"
               value={customStart}
               max={customEnd}
               onChange={(e) => setCustomStart(e.target.value)}
-              className="rounded-lg border border-white/10 bg-zinc-950 px-2.5 py-1 text-xs sm:text-sm text-white focus:border-white/30 focus:outline-none"
+              className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs sm:text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none"
               aria-label="Start date"
             />
             <span className="text-xs text-zinc-500">to</span>
@@ -445,7 +445,7 @@ export function LeaderboardPage() {
               min={customStart}
               max={todayIst}
               onChange={(e) => setCustomEnd(e.target.value)}
-              className="rounded-lg border border-white/10 bg-zinc-950 px-2.5 py-1 text-xs sm:text-sm text-white focus:border-white/30 focus:outline-none"
+              className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs sm:text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none"
               aria-label="End date"
             />
           </div>
@@ -491,12 +491,12 @@ export function LeaderboardPage() {
                   : 'glass-card glass-card-interactive';
 
             const rankColor = isTop1
-              ? 'text-amber-300 border-amber-400/40 bg-amber-500/10'
+              ? 'text-amber-700 border-amber-300 bg-amber-50'
               : isTop2
-                ? 'text-zinc-200 border-zinc-300/35 bg-zinc-400/10'
+                ? 'text-zinc-700 border-zinc-300 bg-zinc-100'
                 : isTop3
-                  ? 'text-orange-300 border-orange-400/35 bg-orange-500/10'
-                  : 'text-zinc-400 border-white/[0.08] bg-zinc-900';
+                  ? 'text-orange-700 border-orange-300 bg-orange-50'
+                  : 'text-zinc-500 border-stone-200 bg-stone-50';
 
             const isMe = profile?.id === entry.user_id;
             const isExpanded = expandedUserId === entry.user_id;
@@ -526,7 +526,7 @@ export function LeaderboardPage() {
                 key={entry.user_id}
                 style={{ animationDelay: `${Math.min(idx * 30, 210)}ms` }}
                 className={`animate-fade-in-up rounded-xl sm:rounded-2xl border px-3 py-2.5 sm:px-5 sm:py-3.5 transition-all duration-200 ${rowClass} ${
-                  isMe ? 'ring-1 ring-white/25' : ''
+                  isMe ? 'ring-1 ring-indigo-300' : ''
                 }`}
               >
                 <div
@@ -564,26 +564,26 @@ export function LeaderboardPage() {
 
                     <div className="min-w-0 flex-1 sm:flex-initial sm:min-w-[170px]">
                       <div className="flex items-center gap-1.5">
-                        <span className="truncate font-display text-sm sm:text-base font-semibold text-white">
+                        <span className="truncate font-display text-sm sm:text-base font-semibold text-zinc-900">
                           {entry.full_name}
                         </span>
                         {isMe && (
-                          <span className="shrink-0 rounded bg-white/10 px-1 py-0.5 text-[10px] font-semibold text-zinc-200">
+                          <span className="shrink-0 rounded bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
                             YOU
                           </span>
                         )}
                         {isSingleDayView && entry.is_sick_today && (
-                          <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">
+                          <span className="shrink-0 inline-flex items-center gap-0.5 rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-medium text-sky-700">
                             <Thermometer className="h-2.5 w-2.5" />
                             <span className="hidden sm:inline">Sick</span>
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-zinc-400 truncate">
+                      <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-zinc-500 truncate">
                         <span className="truncate">{entry.target_exam}</span>
-                        <span className="sm:hidden text-zinc-600">·</span>
-                        <span className="sm:hidden inline-flex items-center gap-0.5 font-mono-num text-amber-300 shrink-0">
-                          <Flame className="h-3 w-3 text-amber-400" />
+                        <span className="sm:hidden text-zinc-300">·</span>
+                        <span className="sm:hidden inline-flex items-center gap-0.5 font-mono-num text-amber-700 shrink-0">
+                          <Flame className="h-3 w-3 text-amber-500" />
                           {entry.current_streak}d
                         </span>
                       </div>
@@ -599,10 +599,10 @@ export function LeaderboardPage() {
 
                   <div className="flex items-center gap-3 sm:gap-4 shrink-0">
                     <div
-                      className="hidden sm:flex items-center gap-1.5 text-sm font-semibold text-amber-300"
+                      className="hidden sm:flex items-center gap-1.5 text-sm font-semibold text-amber-700"
                       title="Current study streak"
                     >
-                      <Flame className="h-4 w-4 text-amber-400" />
+                      <Flame className="h-4 w-4 text-amber-500" />
                       <span className="font-mono-num">
                         {entry.current_streak} {entry.current_streak === 1 ? 'day' : 'days'}
                       </span>
@@ -619,7 +619,7 @@ export function LeaderboardPage() {
                           </span>
                         </div>
                         <div className="mt-1 flex items-center justify-end gap-1.5 sm:gap-2">
-                          <div className="h-1 sm:h-1.5 w-12 sm:w-20 overflow-hidden rounded-full bg-zinc-800">
+                          <div className="h-1 sm:h-1.5 w-12 sm:w-20 overflow-hidden rounded-full bg-stone-200">
                             <div
                               className={`h-full rounded-full transition-all duration-700 ease-out ${perf.barClass}`}
                               style={{ width: `${Math.min(100, entry.completion_pct ?? 0)}%` }}
@@ -632,13 +632,13 @@ export function LeaderboardPage() {
                       </div>
                     ) : (
                       <div className="text-right min-w-[68px] sm:min-w-[115px]">
-                        <span className="font-mono-num text-sm sm:text-base font-bold text-white">
+                        <span className="font-mono-num text-sm sm:text-base font-bold text-zinc-900">
                           {formatHours(periodHours)} hrs
                         </span>
                       </div>
                     )}
 
-                    <span className="text-zinc-500">
+                    <span className="text-zinc-400">
                       {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                     </span>
                   </div>
@@ -659,9 +659,9 @@ export function LeaderboardPage() {
                         {entry.day_achievements.map((ach, i) => (
                           <span
                             key={i}
-                            className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/[0.08] px-2 py-0.5 text-[11px] text-emerald-200 max-w-full truncate"
+                            className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-800 max-w-full truncate"
                           >
-                            <Sparkles className="h-3 w-3 shrink-0 text-emerald-400" />
+                            <Sparkles className="h-3 w-3 shrink-0 text-emerald-600" />
                             <span className="truncate">{ach}</span>
                           </span>
                         ))}
@@ -680,14 +680,14 @@ export function LeaderboardPage() {
 
                 {/* Expanded Drawer: Subjects logged, Reactions, Profile Link */}
                 {isExpanded && (
-                  <div className="mt-3 pt-3 border-t border-white/[0.08] space-y-3 text-xs">
+                  <div className="mt-3 pt-3 border-t border-stone-200 space-y-3 text-xs">
                     {isSingleDayView && (
                       <div>
-                        <p className="font-semibold text-zinc-300 mb-1.5">
+                        <p className="font-semibold text-zinc-700 mb-1.5">
                           Logged Sessions ({formatIstDateLabel(activeDayDate)})
                         </p>
                         {loadingDetailsFor === entry.user_id ? (
-                          <div className="flex items-center gap-2 text-zinc-400 py-1">
+                          <div className="flex items-center gap-2 text-zinc-500 py-1">
                             <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading sessions...
                           </div>
                         ) : userReports.length === 0 ? (
@@ -697,10 +697,10 @@ export function LeaderboardPage() {
                             {userReports.map((rep) => (
                               <div
                                 key={rep.id}
-                                className="flex items-center justify-between gap-2 rounded-lg bg-black/25 px-2.5 py-1.5"
+                                className="flex items-center justify-between gap-2 rounded-lg bg-stone-100 px-2.5 py-1.5"
                               >
-                                <span className="text-zinc-200 truncate">{rep.subject}</span>
-                                <span className="font-mono-num text-emerald-300 shrink-0">
+                                <span className="text-zinc-800 truncate">{rep.subject}</span>
+                                <span className="font-mono-num font-semibold text-emerald-700 shrink-0">
                                   {formatMinutesToHrMin(rep.duration_minutes)}
                                 </span>
                               </div>
@@ -721,8 +721,8 @@ export function LeaderboardPage() {
                             }}
                             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                               myFire
-                                ? 'border-amber-400/50 bg-amber-500/20 text-amber-200'
-                                : 'border-white/10 bg-zinc-900 text-zinc-300 hover:border-white/25'
+                                ? 'border-amber-300 bg-amber-50 text-amber-800'
+                                : 'border-stone-200 bg-white text-zinc-600 hover:border-stone-300'
                             }`}
                           >
                             <span>🔥</span>
@@ -736,8 +736,8 @@ export function LeaderboardPage() {
                             }}
                             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                               myClap
-                                ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                                : 'border-white/10 bg-zinc-900 text-zinc-300 hover:border-white/25'
+                                ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                                : 'border-stone-200 bg-white text-zinc-600 hover:border-stone-300'
                             }`}
                           >
                             <span>👏</span>
@@ -753,7 +753,7 @@ export function LeaderboardPage() {
                       <Link
                         to={`/students/${entry.user_id}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 font-semibold text-emerald-400 hover:text-emerald-300"
+                        className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-700"
                       >
                         <span>View Full Profile</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />

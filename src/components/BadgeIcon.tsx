@@ -47,28 +47,28 @@ const CATEGORY_STYLE: Record<
   { ring: string; bg: string; text: string; glow: string }
 > = {
   hours: {
-    ring: 'border-sky-400/35',
-    bg: 'bg-sky-500/15',
-    text: 'text-sky-300',
-    glow: 'shadow-sky-500/15',
+    ring: 'border-sky-200',
+    bg: 'bg-sky-50',
+    text: 'text-sky-700',
+    glow: '',
   },
   streak: {
-    ring: 'border-amber-400/35',
-    bg: 'bg-amber-500/15',
-    text: 'text-amber-300',
-    glow: 'shadow-amber-500/15',
+    ring: 'border-amber-200',
+    bg: 'bg-amber-50',
+    text: 'text-amber-700',
+    glow: '',
   },
   performance: {
-    ring: 'border-emerald-400/35',
-    bg: 'bg-emerald-500/15',
-    text: 'text-emerald-300',
-    glow: 'shadow-emerald-500/15',
+    ring: 'border-emerald-200',
+    bg: 'bg-emerald-50',
+    text: 'text-emerald-700',
+    glow: '',
   },
   special: {
-    ring: 'border-violet-400/40',
-    bg: 'bg-violet-500/15',
-    text: 'text-violet-300',
-    glow: 'shadow-violet-500/20',
+    ring: 'border-indigo-200',
+    bg: 'bg-indigo-50',
+    text: 'text-indigo-700',
+    glow: '',
   },
 };
 

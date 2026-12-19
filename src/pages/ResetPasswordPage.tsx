@@ -39,25 +39,25 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070B14] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0D1424] p-8 shadow-2xl">
+    <div className="min-h-screen bg-[#F7F6F2] flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-8 shadow-lg">
         <div className="flex items-center gap-2.5">
-          <KeyRound className="h-5 w-5 text-violet-400" />
-          <h1 className="font-display text-xl font-bold text-white">Set New Password</h1>
+          <KeyRound className="h-5 w-5 text-indigo-600" />
+          <h1 className="font-display text-xl font-bold text-zinc-900">Set New Password</h1>
         </div>
-        <p className="mt-1.5 text-xs text-slate-400">
+        <p className="mt-1.5 text-xs text-zinc-500">
           Choose a strong password for your Study League account.
         </p>
 
         {errorMsg && (
-          <div className="mt-4 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
             {errorMsg}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label htmlFor="new-pw" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="new-pw" className="block text-xs font-medium text-zinc-700">
               New Password
             </label>
             <input
@@ -67,11 +67,11 @@ export function ResetPasswordPage() {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none"
             />
           </div>
           <div>
-            <label htmlFor="confirm-pw" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="confirm-pw" className="block text-xs font-medium text-zinc-700">
               Confirm Password
             </label>
             <input
@@ -81,13 +81,13 @@ export function ResetPasswordPage() {
               minLength={6}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none"
             />
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>Update Password</span>

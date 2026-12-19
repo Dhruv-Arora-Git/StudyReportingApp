@@ -146,22 +146,22 @@ export function StudyTimer({ onApplyDuration }: StudyTimerProps) {
     <div className="glass-card rounded-2xl p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
             <Timer className="h-5 w-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-display text-sm sm:text-base font-semibold text-white">
+              <h2 className="font-display text-sm sm:text-base font-semibold text-zinc-900">
                 Live Study Timer
               </h2>
               {state.running && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Running
                 </span>
               )}
             </div>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-zinc-500">
               Auto-fills Hours, Minutes &amp; Start Time when you stop
             </p>
           </div>
@@ -169,12 +169,12 @@ export function StudyTimer({ onApplyDuration }: StudyTimerProps) {
 
         {/* Mode Switch */}
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg bg-zinc-950 p-1 border border-white/[0.06] text-xs">
+          <div className="inline-flex rounded-lg bg-stone-100 p-1 border border-stone-200 text-xs">
             <button
               type="button"
               onClick={() => setState((p) => ({ ...p, mode: 'stopwatch' }))}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                state.mode === 'stopwatch' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                state.mode === 'stopwatch' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
               }`}
             >
               Stopwatch
@@ -183,7 +183,7 @@ export function StudyTimer({ onApplyDuration }: StudyTimerProps) {
               type="button"
               onClick={() => setState((p) => ({ ...p, mode: 'pomodoro' }))}
               className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                state.mode === 'pomodoro' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                state.mode === 'pomodoro' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-600 hover:text-zinc-900'
               }`}
             >
               Pomodoro
@@ -191,7 +191,7 @@ export function StudyTimer({ onApplyDuration }: StudyTimerProps) {
           </div>
 
           {state.mode === 'pomodoro' && (
-            <div className="inline-flex rounded-lg bg-zinc-950 p-1 border border-white/[0.06] text-xs">
+            <div className="inline-flex rounded-lg bg-stone-100 p-1 border border-stone-200 text-xs">
               {([25, 50] as const).map((m) => (
                 <button
                   key={m}
@@ -199,7 +199,7 @@ export function StudyTimer({ onApplyDuration }: StudyTimerProps) {
                   disabled={state.running}
                   onClick={() => setState((p) => ({ ...p, pomodoroMinutes: m }))}
                   className={`rounded-md px-2 py-1 font-mono-num font-medium transition-colors disabled:opacity-60 ${
-                    state.pomodoroMinutes === m ? 'bg-emerald-500/20 text-emerald-300' : 'text-zinc-400'
+                    state.pomodoroMinutes === m ? 'bg-indigo-600 text-white' : 'text-zinc-600'
                   }`}
                 >
                   {m}m
@@ -211,8 +211,8 @@ export function StudyTimer({ onApplyDuration }: StudyTimerProps) {
       </div>
 
       {/* Clock & Controls */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-zinc-950/70 px-4 py-3">
-        <span className="font-mono-num text-2xl sm:text-3xl font-bold tracking-tight text-white">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3">
+        <span className="font-mono-num text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950">
           {formatClock(displayMs)}
         </span>
 
@@ -221,7 +221,7 @@ export function StudyTimer({ onApplyDuration }: StudyTimerProps) {
             <button
               type="button"
               onClick={handleStart}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors"
             >
               <Play className="h-3.5 w-3.5" />
               <span>{elapsedMs > 0 ? 'Resume' : 'Start'}</span>
@@ -230,7 +230,7 @@ export function StudyTimer({ onApplyDuration }: StudyTimerProps) {
             <button
               type="button"
               onClick={handlePause}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition-colors"
             >
               <Pause className="h-3.5 w-3.5" />
               <span>Pause</span>
@@ -242,7 +242,7 @@ export function StudyTimer({ onApplyDuration }: StudyTimerProps) {
               <button
                 type="button"
                 onClick={handleUseAndStop}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-zinc-200 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors"
               >
                 <Square className="h-3.5 w-3.5" />
                 <span>Use &amp; Stop</span>
@@ -250,7 +250,7 @@ export function StudyTimer({ onApplyDuration }: StudyTimerProps) {
               <button
                 type="button"
                 onClick={handleReset}
-                className="rounded-xl border border-white/10 p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors"
+                className="rounded-xl border border-stone-200 bg-white p-2 text-zinc-500 hover:bg-stone-100 hover:text-zinc-900 transition-colors"
                 title="Reset timer"
                 aria-label="Reset timer"
               >

@@ -31,8 +31,8 @@ export function SetupNotice() {
 
 function FullscreenLoader() {
   return (
-    <div className="min-h-screen bg-[#070B14] flex flex-col items-center justify-center gap-3 text-slate-400">
-      <Loader2 className="h-7 w-7 animate-spin text-violet-400" />
+    <div className="min-h-screen bg-[#F7F6F2] flex flex-col items-center justify-center gap-3 text-zinc-500">
+      <Loader2 className="h-7 w-7 animate-spin text-indigo-600" />
       <p className="text-xs font-medium tracking-wide">Loading Study League...</p>
     </div>
   );

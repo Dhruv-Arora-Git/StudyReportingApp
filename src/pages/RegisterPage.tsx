@@ -84,21 +84,21 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090B] flex flex-col justify-center px-4 py-10 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#F7F6F2] flex flex-col justify-center px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-lg animate-fade-in-up">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-zinc-950 shadow-lg shadow-emerald-500/20">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/20">
             <Trophy className="h-5 w-5" />
           </div>
-          <h1 className="font-display text-3xl font-bold text-white">Join Study League</h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <h1 className="font-display text-3xl font-bold text-zinc-900">Join Study League</h1>
+          <p className="mt-1 text-sm text-zinc-600">
             New registrations start as PENDING until approved by the group administrator.
           </p>
         </div>
 
-        <div className="glass-card rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div className="glass-card rounded-2xl p-6 sm:p-8">
           {errorMsg && (
-            <div className="mb-4 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
               {errorMsg}
             </div>
           )}
@@ -106,7 +106,7 @@ export function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label htmlFor="reg-name" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="reg-name" className="block text-xs font-medium text-zinc-700">
                   Full Name
                 </label>
                 <input
@@ -116,12 +116,12 @@ export function RegisterPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Rahul Sharma"
-                  className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
-                <label htmlFor="reg-email" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="reg-email" className="block text-xs font-medium text-zinc-700">
                   Email Address
                 </label>
                 <input
@@ -131,12 +131,12 @@ export function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="rahul@example.com"
-                  className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
-                <label htmlFor="reg-password" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="reg-password" className="block text-xs font-medium text-zinc-700">
                   Password
                 </label>
                 <input
@@ -147,19 +147,19 @@ export function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min. 6 characters"
-                  className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
-                <label htmlFor="reg-category" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="reg-category" className="block text-xs font-medium text-zinc-700">
                   Preparation Category
                 </label>
                 <select
                   id="reg-category"
                   value={prepCategory}
                   onChange={(e) => setPrepCategory(e.target.value as PrepCategory)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-zinc-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 >
                   <option value="full_time">Full-time Preparation</option>
                   <option value="job_prep">Job + Preparation</option>
@@ -167,7 +167,7 @@ export function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="reg-target" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="reg-target" className="block text-xs font-medium text-zinc-700">
                   Daily Study Target (hours)
                 </label>
                 <input
@@ -180,12 +180,12 @@ export function RegisterPage() {
                   value={dailyTargetHours}
                   onChange={(e) => setDailyTargetHours(e.target.value)}
                   placeholder="8.5"
-                  className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 py-2.5 text-sm font-mono-num text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-mono-num text-zinc-900 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="reg-exam" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="reg-exam" className="block text-xs font-medium text-zinc-700">
                   Target Examination
                 </label>
                 <input
@@ -195,7 +195,7 @@ export function RegisterPage() {
                   value={targetExam}
                   onChange={(e) => setTargetExam(e.target.value)}
                   placeholder="e.g. AAI ATC, GATE, SSC CGL, UPSC"
-                  className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-[#070B14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -203,16 +203,16 @@ export function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-zinc-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 disabled:opacity-60 transition-all"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 disabled:opacity-60 transition-all"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
               <span>{submitting ? 'Creating account...' : 'Submit Registration'}</span>
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-slate-400">
+          <p className="mt-6 text-center text-xs text-zinc-500">
             Already registered?{' '}
-            <Link to="/login" className="font-semibold text-violet-300 hover:text-violet-200">
+            <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-700">
               Sign in
             </Link>
           </p>
