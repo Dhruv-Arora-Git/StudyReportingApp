@@ -557,77 +557,110 @@ export function SparksShopSection({
 
         {/* Leaderboard Status Flair */}
         {flairItem && (
-          <div className="glass-card rounded-2xl p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Tag className="h-5 w-5 text-violet-400" />
-                <h2 className="font-display text-lg font-semibold text-white">Leaderboard Status Flair</h2>
-              </div>
-              <span className="font-mono-num text-xs font-semibold text-amber-300">
-                {flairUnlocked ? 'Unlocked' : `${flairItem.cost} SPARKS`}
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-slate-400">{flairItem.description}</p>
-
-            {!flairUnlocked ? (
-              <button
-                type="button"
-                disabled={profile.sparks_balance < flairItem.cost || busyId === flairItem.id}
-                onClick={() => handleBuy(flairItem)}
-                className="mt-4 w-full rounded-xl bg-violet-500/20 border border-violet-400/35 px-4 py-2.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/30 disabled:opacity-40"
-              >
-                {busyId === flairItem.id ? 'Unlocking...' : `Unlock Status Flair (${flairItem.cost} SPARKS)`}
-              </button>
-            ) : (
-              <div className="mt-4 space-y-3">
-                <div className="flex flex-wrap gap-1.5">
-                  {FLAIR_PRESETS.map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setFlairInput(preset)}
-                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                        flairInput === preset
-                          ? 'border-violet-400/50 bg-violet-500/20 text-violet-200'
-                          : 'border-white/10 bg-white/[0.03] text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      {preset}
-                    </button>
-                  ))}
-                </div>
-
+          <div className="glass-card flex flex-col justify-between gap-4 rounded-2xl p-5 sm:p-6">
+            <div>
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={flairInput}
-                    onChange={(e) => setFlairInput(e.target.value)}
-                    maxLength={18}
-                    placeholder="Custom tag (max 18 chars)"
-                    className="flex-1 rounded-xl border border-white/10 bg-[#0A0D14] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    disabled={busyId === 'equip:flair' || flairInput.trim().length < 2}
-                    onClick={() => handleEquipFlair(flairInput)}
-                    className="inline-flex items-center gap-1 rounded-xl bg-violet-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-violet-400 disabled:opacity-40"
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                    <span>Save</span>
-                  </button>
-                  {profile.equipped_flair && (
+                  <Tag className="h-5 w-5 text-violet-400" />
+                  <h2 className="font-display text-lg font-semibold text-white">Leaderboard Status Flair</h2>
+                </div>
+                <span className="font-mono-num text-xs font-semibold text-amber-300">
+                  {flairUnlocked ? 'Unlocked' : `${flairItem.cost} SPARKS`}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-slate-400">{flairItem.description}</p>
+
+              {!flairUnlocked ? (
+                <button
+                  type="button"
+                  disabled={profile.sparks_balance < flairItem.cost || busyId === flairItem.id}
+                  onClick={() => handleBuy(flairItem)}
+                  className="mt-4 w-full rounded-xl bg-violet-500/20 border border-violet-400/35 px-4 py-2.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/30 disabled:opacity-40"
+                >
+                  {busyId === flairItem.id ? 'Unlocking...' : `Unlock Status Flair (${flairItem.cost} SPARKS)`}
+                </button>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {FLAIR_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setFlairInput(preset)}
+                        className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                          flairInput === preset
+                            ? 'border-violet-400/50 bg-violet-500/20 text-violet-200'
+                            : 'border-white/10 bg-white/[0.03] text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={flairInput}
+                      onChange={(e) => setFlairInput(e.target.value)}
+                      maxLength={18}
+                      placeholder="Custom tag (max 18 chars)"
+                      className="flex-1 rounded-xl border border-white/10 bg-[#0A0D14] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
+                    />
                     <button
                       type="button"
-                      disabled={busyId === 'equip:flair'}
-                      onClick={() => handleEquipFlair(null)}
-                      className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5"
+                      disabled={busyId === 'equip:flair' || flairInput.trim().length < 2}
+                      onClick={() => handleEquipFlair(flairInput)}
+                      className="inline-flex items-center gap-1 rounded-xl bg-violet-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-violet-400 disabled:opacity-40"
                     >
-                      Clear
+                      <Check className="h-3.5 w-3.5" />
+                      <span>Save</span>
                     </button>
-                  )}
+                    {profile.equipped_flair && (
+                      <button
+                        type="button"
+                        disabled={busyId === 'equip:flair'}
+                        onClick={() => handleEquipFlair(null)}
+                        className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Live Leaderboard Preview */}
+            <div className="rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 p-3.5">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Leaderboard Preview
+              </p>
+              <div className="mt-2.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="font-mono-num text-xs font-bold text-slate-400">#1</span>
+                  <Avatar
+                    name={profile.full_name}
+                    avatarUrl={profile.avatar_url}
+                    frame={profile.equipped_frame}
+                    size="sm"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate font-display text-sm font-semibold text-white">
+                        {profile.full_name}
+                      </span>
+                      <span className="shrink-0 rounded-full border border-violet-400/30 bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold text-violet-200">
+                        {flairInput.trim() || profile.equipped_flair || 'Mock Slayer'}
+                      </span>
+                    </div>
+                    <p className="truncate text-[11px] text-slate-400">
+                      {profile.target_exam} · 🔥 {profile.current_streak}d
+                    </p>
+                  </div>
                 </div>
               </div>
-            )}
+            </div>
           </div>
         )}
       </div>

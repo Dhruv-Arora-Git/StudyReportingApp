@@ -128,7 +128,7 @@ VALUES
     'Streak Freeze',
     'Protect your streak on a planned off-day without declaring a Sick Day.',
     'perk',
-    250,
+    180,
     2,
     '{"icon": "snowflake"}'::jsonb,
     10
@@ -146,10 +146,10 @@ VALUES
   (
     'penalty_waiver',
     'Missed-Report Waiver',
-    'Erases a recent -20 SPARKS missed-report penalty AND restores your streak for that missed day.',
+    'Emergency rescue: erases a recent -20 SPARKS missed-report penalty AND restores your streak for that missed day.',
     'perk',
-    100,
-    2,
+    300,
+    1,
     '{"icon": "shield"}'::jsonb,
     30
   ),
@@ -206,7 +206,14 @@ VALUES
 ON CONFLICT (id) DO NOTHING;
 
 UPDATE public.shop_items
-SET description = 'Erases a recent -20 SPARKS missed-report penalty AND restores your streak for that missed day.'
+SET cost = 180,
+    monthly_limit = 2
+WHERE id = 'streak_freeze';
+
+UPDATE public.shop_items
+SET cost = 300,
+    monthly_limit = 1,
+    description = 'Emergency rescue: erases a recent -20 SPARKS missed-report penalty AND restores your streak for that missed day.'
 WHERE id = 'penalty_waiver';
 
 UPDATE public.shop_items SET name = 'Electric Blue' WHERE id = 'frame_electric';
