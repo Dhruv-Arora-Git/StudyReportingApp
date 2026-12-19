@@ -166,6 +166,26 @@ export interface AdminComplianceRow {
   compliance_status: 'sick_day' | 'missing' | 'target_met' | 'streak_safe' | 'below_threshold';
 }
 
+export interface DailyAchievement {
+  id: string;
+  user_id: string;
+  study_date: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ReactionType = 'fire' | 'clap';
+
+export interface StudyReaction {
+  id: string;
+  reactor_id: string;
+  target_user_id: string;
+  reaction_date: string;
+  reaction_type: ReactionType;
+  created_at: string;
+}
+
 export interface AdminAuditLog {
   id: string;
   admin_id: string | null;

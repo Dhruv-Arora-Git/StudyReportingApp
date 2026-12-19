@@ -1,0 +1,246 @@
+import { useEffect, useRef, useState } from 'react';
+import { Download, Share2, X } from 'lucide-react';
+import { formatHours, formatIstDateLabel } from '../lib/dateIst';
+import type { LeaderboardEntry } from '../types/database';
+
+interface WeeklyRecapModalProps {
+  open: boolean;
+  onClose: () => void;
+  weekStart: string;
+  weekEnd: string;
+  entries: LeaderboardEntry[];
+}
+
+export function WeeklyRecapModal({
+  open,
+  onClose,
+  weekStart,
+  weekEnd,
+  entries,
+}: WeeklyRecapModalProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [dataUrl, setDataUrl] = useState<string | null>(null);
+
+  const totalHours = Math.round(entries.reduce((s, e) => s + Number(e.period_hours), 0) * 100) / 100;
+  const top3 = entries.slice(0, 3);
+  const longestStreakEntry = [...entries].sort((a, b) => b.current_streak - a.current_streak)[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const W = 1080;
+    const H = 1080;
+    canvas.width = W;
+    canvas.height = H;
+
+    // Background
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#0B0D12');
+    bgGrad.addColorStop(1, '#121722');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle Mint & Amber ambient glows
+    const mintGlow = ctx.createRadialGradient(180, 120, 20, 180, 120, 520);
+    mintGlow.addColorStop(0, 'rgba(16, 185, 129, 0.16)');
+    mintGlow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+    ctx.fillStyle = mintGlow;
+    ctx.fillRect(0, 0, W, H);
+
+    const amberGlow = ctx.createRadialGradient(900, 960, 20, 900, 960, 480);
+    amberGlow.addColorStop(0, 'rgba(245, 158, 11, 0.12)');
+    amberGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    ctx.fillStyle = amberGlow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer card border
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(48, 48, W - 96, H - 96, 36);
+    ctx.stroke();
+
+    // Header pill
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+    ctx.beginPath();
+    ctx.roundRect(96, 100, 260, 48, 24);
+    ctx.fill();
+    ctx.fillStyle = '#34D399';
+    ctx.font = 'bold 22px Inter, system-ui, sans-serif';
+    ctx.fillText('STUDY LEAGUE', 132, 132);
+
+    // Title & Week Range
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 62px Plus Jakarta Sans, Inter, system-ui, sans-serif';
+    ctx.fillText('Weekly Recap', 96, 224);
+
+    ctx.fillStyle = '#A1A1AA';
+    ctx.font = '500 28px Inter, system-ui, sans-serif';
+    ctx.fillText(`${formatIstDateLabel(weekStart)} – ${formatIstDateLabel(weekEnd)}`, 96, 272);
+
+    // Group Total & Longest Streak KPI boxes
+    const drawBox = (x: number, y: number, w: number, h: number, label: string, val: string, accent: string) => {
+      ctx.fillStyle = 'rgba(255,255,255,0.04)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#A1A1AA';
+      ctx.font = '600 22px Inter, system-ui, sans-serif';
+      ctx.fillText(label, x + 32, y + 48);
+
+      ctx.fillStyle = accent;
+      ctx.font = 'bold 48px JetBrains Mono, monospace';
+      ctx.fillText(val, x + 32, y + 112);
+    };
+
+    drawBox(96, 324, 424, 150, 'GROUP TOTAL HOURS', `${formatHours(totalHours)} hrs`, '#34D399');
+    drawBox(
+      560,
+      324,
+      424,
+      150,
+      'TOP ACTIVE STREAK',
+      longestStreakEntry ? `${longestStreakEntry.current_streak} days` : '0 days',
+      '#FBBF24'
+    );
+
+    if (longestStreakEntry) {
+      ctx.fillStyle = '#D4D4D8';
+      ctx.font = '500 20px Inter, system-ui, sans-serif';
+      ctx.fillText(longestStreakEntry.full_name, 592, 456);
+    }
+
+    // Top 3 Leaderboard Section
+    ctx.fillStyle = '#A1A1AA';
+    ctx.font = '700 22px Inter, system-ui, sans-serif';
+    ctx.fillText('WEEKLY TOP 3', 96, 540);
+
+    const tierStyles = [
+      { bg: 'rgba(250, 204, 21, 0.1)', border: 'rgba(250, 204, 21, 0.45)', rankColor: '#FDE047' },
+      { bg: 'rgba(226, 232, 240, 0.08)', border: 'rgba(226, 232, 240, 0.35)', rankColor: '#E2E8F0' },
+      { bg: 'rgba(251, 146, 60, 0.09)', border: 'rgba(251, 146, 60, 0.35)', rankColor: '#FDBA74' },
+    ];
+
+    top3.forEach((entry, i) => {
+      const y = 570 + i * 124;
+      const st = tierStyles[i] ?? tierStyles[2];
+
+      ctx.fillStyle = st.bg;
+      ctx.strokeStyle = st.border;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(96, y, W - 192, 102, 22);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = st.rankColor;
+      ctx.font = 'bold 34px JetBrains Mono, monospace';
+      ctx.fillText(`#${entry.rank}`, 128, y + 62);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 32px Inter, system-ui, sans-serif';
+      ctx.fillText(entry.full_name.slice(0, 22), 216, y + 54);
+
+      ctx.fillStyle = '#A1A1AA';
+      ctx.font = '500 22px Inter, system-ui, sans-serif';
+      ctx.fillText(`${entry.target_exam} · ${entry.current_streak}d streak`, 216, y + 86);
+
+      const hrsText = `${formatHours(Number(entry.period_hours))} hrs`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 34px JetBrains Mono, monospace';
+      const metrics = ctx.measureText(hrsText);
+      ctx.fillText(hrsText, W - 128 - metrics.width, y + 62);
+    });
+
+    // Footer
+    ctx.fillStyle = '#71717A';
+    ctx.font = '500 22px Inter, system-ui, sans-serif';
+    ctx.fillText('Consistency compounds. Keep showing up.', 96, H - 96);
+
+    setDataUrl(canvas.toDataURL('image/png'));
+  }, [open, weekStart, weekEnd, totalHours, top3, longestStreakEntry]);
+
+  if (!open) return null;
+
+  const handleDownload = () => {
+    if (!dataUrl) return;
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = `study-league-weekly-recap-${weekEnd}.png`;
+    link.click();
+  };
+
+  const handleShare = async () => {
+    if (!dataUrl || !navigator.share) return;
+    try {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], `study-league-recap-${weekEnd}.png`, { type: 'image/png' });
+      await navigator.share({
+        title: 'Study League Weekly Recap',
+        text: `Weekly Recap (${formatIstDateLabel(weekStart)} – ${formatIstDateLabel(weekEnd)}): ${formatHours(totalHours)} hrs total!`,
+        files: [file],
+      });
+    } catch {
+      // user cancelled or unsupported
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+      <div className="glass-card animate-modal-pop w-full max-w-lg rounded-2xl p-5 sm:p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-display text-lg font-bold text-white">Weekly Recap Card</h3>
+            <p className="text-xs text-zinc-400">Ready to drop into your WhatsApp study group</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white"
+            aria-label="Close recap"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <canvas ref={canvasRef} className="hidden" />
+
+        {dataUrl && (
+          <div className="mt-4 overflow-hidden rounded-xl border border-white/10">
+            <img src={dataUrl} alt="Weekly Recap Preview" className="w-full h-auto block" />
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-2.5">
+          {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+            <button
+              type="button"
+              onClick={handleShare}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800"
+            >
+              <Share2 className="h-4 w-4 text-emerald-400" />
+              <span>Share</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleDownload}
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400"
+          >
+            <Download className="h-4 w-4" />
+            <span>Download PNG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

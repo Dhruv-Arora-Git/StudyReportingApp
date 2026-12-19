@@ -4,6 +4,7 @@ import type {
   AdminAuditLog,
   AdminComplianceRow,
   AppSettings,
+  DailyAchievement,
   EarnedBadge,
   LeaderboardCategory,
   LeaderboardEntry,
@@ -11,8 +12,10 @@ import type {
   PrepCategory,
   Profile,
   PublicProfileData,
+  ReactionType,
   SickDay,
   SparksTransaction,
+  StudyReaction,
   StudyReport,
 } from '../types/database';
 
@@ -225,6 +228,99 @@ export async function fetchMySparksTransactions(userId: string, limit = 100): Pr
     .order('created_at', { ascending: false })
     .limit(limit);
   return throwIfError<SparksTransaction[]>(data as SparksTransaction[], error) ?? [];
+}
+
+// ============================================================================
+// Daily Achievements, Peer Details & Reactions
+// ============================================================================
+
+export async function fetchDailyAchievement(
+  userId: string,
+  studyDate: string
+): Promise<DailyAchievement | null> {
+  const { data, error } = await supabase
+    .from('daily_achievements')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('study_date', studyDate)
+    .maybeSingle();
+  if (error) {
+    // Graceful fallback if 005 migration hasn't been applied yet
+    return null;
+  }
+  return (data as DailyAchievement | null) ?? null;
+}
+
+export async function upsertDailyAchievement(
+  userId: string,
+  studyDate: string,
+  content: string
+): Promise<DailyAchievement> {
+  const { data, error } = await supabase
+    .from('daily_achievements')
+    .upsert(
+      {
+        user_id: userId,
+        study_date: studyDate,
+        content: content.trim(),
+      },
+      { onConflict: 'user_id,study_date' }
+    )
+    .select('*')
+    .single();
+  return throwIfError<DailyAchievement>(data as DailyAchievement, error);
+}
+
+export async function fetchDayStudyReportsForUser(
+  userId: string,
+  studyDate: string
+): Promise<StudyReport[]> {
+  const { data, error } = await supabase
+    .from('study_reports')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('study_date', studyDate)
+    .order('created_at', { ascending: true });
+  return throwIfError<StudyReport[]>(data as StudyReport[], error) ?? [];
+}
+
+export async function fetchReactionsForDate(reactionDate: string): Promise<StudyReaction[]> {
+  const { data, error } = await supabase
+    .from('study_reactions')
+    .select('*')
+    .eq('reaction_date', reactionDate);
+  if (error) {
+    // Graceful fallback if 005 migration hasn't been applied yet
+    return [];
+  }
+  return (data as StudyReaction[]) ?? [];
+}
+
+export async function toggleStudyReaction(params: {
+  reactorId: string;
+  targetUserId: string;
+  reactionDate: string;
+  reactionType: ReactionType;
+  currentlyActive: boolean;
+}): Promise<void> {
+  if (params.currentlyActive) {
+    const { error } = await supabase
+      .from('study_reactions')
+      .delete()
+      .eq('reactor_id', params.reactorId)
+      .eq('target_user_id', params.targetUserId)
+      .eq('reaction_date', params.reactionDate)
+      .eq('reaction_type', params.reactionType);
+    if (error) throw new Error(error.message);
+  } else {
+    const { error } = await supabase.from('study_reactions').insert({
+      reactor_id: params.reactorId,
+      target_user_id: params.targetUserId,
+      reaction_date: params.reactionDate,
+      reaction_type: params.reactionType,
+    });
+    if (error) throw new Error(error.message);
+  }
 }
 
 // ============================================================================

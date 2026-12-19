@@ -1,0 +1,139 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { ReportsPage } from '../../pages/ReportsPage';
+import * as api from '../../lib/api';
+
+const pushToastMock = vi.fn();
+
+vi.mock('../../contexts/AuthContext', () => ({
+  useAuth: () => ({
+    profile: {
+      id: 'u1',
+      full_name: 'Rahul Sharma',
+      role: 'student',
+      status: 'approved',
+      is_active: true,
+      daily_target_hours: 8,
+      sparks_balance: 100,
+      current_streak: 2,
+    },
+    refreshProfile: vi.fn(),
+  }),
+}));
+
+vi.mock('../../contexts/ToastContext', () => ({
+  useToast: () => ({ pushToast: pushToastMock }),
+}));
+
+describe('ReportsPage', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    vi.restoreAllMocks();
+    vi.spyOn(api, 'fetchMyReports').mockResolvedValue([
+      {
+        id: 'r1',
+        user_id: 'u1',
+        study_date: '2026-12-18',
+        duration_minutes: 60,
+        duration_hours: 1,
+        subject: 'Engineering Mathematics',
+        description: 'Linear Algebra',
+        notes: null,
+        session_time: '10:00:00',
+        created_at: '2026-12-18T04:30:00Z',
+        updated_at: '2026-12-18T04:30:00Z',
+      },
+    ]);
+    vi.spyOn(api, 'fetchMySickDays').mockResolvedValue([]);
+    vi.spyOn(api, 'fetchAppSettings').mockResolvedValue({
+      id: 1,
+      sparks_per_hour: 10,
+      sparks_per_report: 5,
+      sparks_daily_target_bonus: 20,
+      sparks_streak_7: 50,
+      sparks_streak_15: 100,
+      sparks_streak_30: 250,
+      sparks_streak_100: 500,
+      sparks_missed_penalty: 20,
+      report_edit_window_hours: 48,
+      max_backdate_days: 3,
+      updated_at: '2026-12-18T00:00:00Z',
+    });
+    vi.spyOn(api, 'fetchDailyAchievement').mockResolvedValue(null);
+    vi.spyOn(api, 'fetchUserEarnedBadges').mockResolvedValue([]);
+  });
+
+  it('defaults hours to 0, supports +1h chip, saved subject chips, and optional submission', async () => {
+    const createSpy = vi.spyOn(api, 'createStudyReport').mockResolvedValue({
+      id: 'r2',
+      user_id: 'u1',
+      study_date: '2026-12-19',
+      duration_minutes: 90,
+      duration_hours: 1.5,
+      subject: 'Engineering Mathematics',
+      description: 'Study session',
+      notes: null,
+      session_time: '12:00:00',
+      created_at: '2026-12-19T06:30:00Z',
+      updated_at: '2026-12-19T06:30:00Z',
+    });
+
+    render(
+      <MemoryRouter>
+        <ReportsPage />
+      </MemoryRouter>
+    );
+
+    const hoursInput = screen.getByLabelText('Hours') as HTMLInputElement;
+    expect(hoursInput.value).toBe('0');
+
+    // Quick duration chips: +1h and +30m = 90m
+    fireEvent.click(screen.getByRole('button', { name: '+1h' }));
+    fireEvent.click(screen.getByRole('button', { name: '+30m' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('1h 30m')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Engineering Mathematics' })).toBeInTheDocument();
+    });
+
+    // Click saved subject chip, leave description empty (optional)
+    fireEvent.click(screen.getByRole('button', { name: 'Engineering Mathematics' }));
+    fireEvent.click(screen.getByRole('button', { name: /Submit Study Report/i }));
+
+    await waitFor(() => {
+      expect(createSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          duration_minutes: 90,
+          subject: 'Engineering Mathematics',
+          description: 'Study session',
+        })
+      );
+    });
+  });
+
+  it('saves standalone Today Achievements independently', async () => {
+    const upsertSpy = vi.spyOn(api, 'upsertDailyAchievement').mockResolvedValue({
+      id: 'da1',
+      user_id: 'u1',
+      study_date: '2026-12-19',
+      content: 'Scored 82% in mock',
+      created_at: '2026-12-19T06:30:00Z',
+      updated_at: '2026-12-19T06:30:00Z',
+    });
+
+    render(
+      <MemoryRouter>
+        <ReportsPage />
+      </MemoryRouter>
+    );
+
+    const achInput = screen.getByPlaceholderText(/Finished Linear Algebra PYQs/i);
+    fireEvent.change(achInput, { target: { value: 'Scored 82% in mock' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Achievements/i }));
+
+    await waitFor(() => {
+      expect(upsertSpy).toHaveBeenCalledWith('u1', expect.any(String), 'Scored 82% in mock');
+    });
+  });
+});
