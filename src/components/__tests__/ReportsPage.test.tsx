@@ -167,4 +167,49 @@ describe('ReportsPage', () => {
       })
     ).rejects.toThrow(/Backdated and future sick days are not allowed/i);
   });
+
+  it('rejects minutes >= 60 and durations exceeding 18 hours', async () => {
+    const createSpy = vi.spyOn(api, 'createStudyReport');
+    render(
+      <MemoryRouter>
+        <ReportsPage />
+      </MemoryRouter>
+    );
+
+    const hoursInput = screen.getByLabelText('Hours') as HTMLInputElement;
+    const minsInput = screen.getByLabelText('Minutes') as HTMLInputElement;
+    const form = hoursInput.closest('form')!;
+
+    // Bypass HTML5 min/max via direct fireEvent.submit on form with minutes = 75
+    fireEvent.change(hoursInput, { target: { value: '1' } });
+    fireEvent.change(minsInput, { target: { value: '75' } });
+    fireEvent.submit(form);
+
+    await waitFor(() => {
+      expect(pushToastMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Invalid duration',
+          message: 'Hours must be 0–18 and Minutes must be 0–59.',
+          variant: 'error',
+        })
+      );
+      expect(createSpy).not.toHaveBeenCalled();
+    });
+
+    // Test 18h 15m (> 1080m)
+    fireEvent.change(hoursInput, { target: { value: '18' } });
+    fireEvent.change(minsInput, { target: { value: '15' } });
+    fireEvent.submit(form);
+
+    await waitFor(() => {
+      expect(pushToastMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Invalid duration',
+          message: 'Study duration must be between 1 minute and 18 hours (1080 minutes).',
+          variant: 'error',
+        })
+      );
+      expect(createSpy).not.toHaveBeenCalled();
+    });
+  });
 });

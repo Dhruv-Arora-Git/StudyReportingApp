@@ -168,10 +168,37 @@ export function ReportsPage() {
 
   const handleSubmitReport = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (totalMinutesInput <= 0 || totalMinutesInput > 1440) {
+    const hoursNum = Number(hoursInput);
+    const minsNum = Number(minutesInput);
+    if (
+      !Number.isInteger(hoursNum) ||
+      hoursNum < 0 ||
+      hoursNum > 18 ||
+      !Number.isInteger(minsNum) ||
+      minsNum < 0 ||
+      minsNum > 59
+    ) {
       pushToast({
         title: 'Invalid duration',
-        message: 'Study duration must be between 1 minute and 24 hours.',
+        message: 'Hours must be 0–18 and Minutes must be 0–59.',
+        variant: 'error',
+      });
+      return;
+    }
+
+    if (totalMinutesInput <= 0 || totalMinutesInput > 1080) {
+      pushToast({
+        title: 'Invalid duration',
+        message: 'Study duration must be between 1 minute and 18 hours (1080 minutes).',
+        variant: 'error',
+      });
+      return;
+    }
+
+    if (!editingId && todayTotalMinutes + totalMinutesInput > 1080) {
+      pushToast({
+        title: 'Daily limit reached',
+        message: 'Total study duration for today cannot exceed 18 hours (1080 minutes).',
         variant: 'error',
       });
       return;
@@ -425,7 +452,7 @@ export function ReportsPage() {
                   id="rep-hours"
                   type="number"
                   min="0"
-                  max="24"
+                  max="18"
                   required
                   value={hoursInput}
                   onChange={(e) => setHoursInput(e.target.value)}

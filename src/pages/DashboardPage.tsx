@@ -135,10 +135,11 @@ export function DashboardPage() {
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     const targetVal = Number(editTarget);
-    if (Number.isNaN(targetVal) || targetVal <= 0 || targetVal > 24) {
-      pushToast({ title: 'Invalid target', message: 'Enter between 0.25 and 24 hours.', variant: 'error' });
+    if (Number.isNaN(targetVal) || targetVal < 2 || targetVal > 18) {
+      pushToast({ title: 'Invalid target', message: 'Enter between 2 and 18 hours.', variant: 'error' });
       return;
     }
+    const targetChanged = Math.abs(targetVal - Number(profile.daily_target_hours)) > 0.001;
     setSavingProfile(true);
     try {
       await updateOwnProfile({
@@ -152,7 +153,9 @@ export function DashboardPage() {
       setEditingProfile(false);
       pushToast({
         title: 'Profile updated',
-        message: 'Your new daily target applies from today without altering historical records.',
+        message: targetChanged
+          ? 'New target takes effect tomorrow at 3:00 AM IST.'
+          : 'Your profile details have been saved.',
         variant: 'success',
       });
     } catch (err) {
@@ -452,17 +455,23 @@ export function DashboardPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-300">Daily Target (hrs)</label>
+                  <label htmlFor="dash-target" className="block text-sm font-medium text-slate-300">
+                    Daily Target (hrs)
+                  </label>
                   <input
+                    id="dash-target"
                     type="number"
                     step="0.25"
-                    min="0.25"
-                    max="24"
+                    min="2"
+                    max="18"
                     required
                     value={editTarget}
                     onChange={(e) => setEditTarget(e.target.value)}
                     className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-[#0A0D14] px-3.5 py-2.5 text-sm font-mono-num text-white focus:border-blue-500 focus:outline-none"
                   />
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Min 2h · Max 18h. Changes take effect tomorrow at 3:00 AM IST.
+                  </p>
                 </div>
               </div>
               <div>
