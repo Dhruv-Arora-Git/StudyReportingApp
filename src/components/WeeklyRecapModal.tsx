@@ -125,16 +125,18 @@ export function WeeklyRecapModal({
 
     const count = visibleHours.length;
     const isCompactAll = scope === 'all' && count > 3;
-    const marginX = 72;
-    const W = isSingleDay ? 1240 : 1080;
+    const marginX = 80;
+    const W = isSingleDay ? 1400 : 1200;
     const innerW = W - marginX * 2;
-    const rowHeight = isSingleDay ? (isCompactAll ? 104 : 128) : isCompactAll ? 104 : 124;
-    const rowStep = isSingleDay ? (isCompactAll ? 120 : 148) : isCompactAll ? 120 : 144;
-    const listTopY = 384;
+    const rowHeight = isSingleDay ? (isCompactAll ? 116 : 144) : isCompactAll ? 120 : 144;
+    const rowStep = isSingleDay ? (isCompactAll ? 134 : 166) : isCompactAll ? 138 : 166;
+    const listTopY = 428;
 
-    const H = Math.max(1080, listTopY + count * rowStep + 112);
-    canvas.width = W;
-    canvas.height = H;
+    const H = Math.max(1200, listTopY + count * rowStep + 120);
+    const SCALE = 2; // 2x HiDPI for crisp HD PNG output
+    canvas.width = W * SCALE;
+    canvas.height = H * SCALE;
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
 
     // Dark Slate Background
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -160,43 +162,43 @@ export function WeeklyRecapModal({
     ctx.strokeStyle = 'rgba(255,255,255,0.1)';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(36, 36, W - 72, H - 72, 32);
+    ctx.roundRect(40, 40, W - 80, H - 80, 36);
     ctx.stroke();
 
     // Compact Header: Title + Scope pill on left, STUDY LEAGUE badge on right
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 40px Plus Jakarta Sans, Inter, system-ui, sans-serif';
-    ctx.fillText(title, marginX, 114);
+    ctx.font = 'bold 46px Plus Jakarta Sans, Inter, system-ui, sans-serif';
+    ctx.fillText(title, marginX, 126);
     const titleW = ctx.measureText(title).width;
 
     const scopeLabel = scope === 'all' ? 'All' : 'Top 3';
-    ctx.font = '600 17px Inter, system-ui, sans-serif';
+    ctx.font = '600 20px Inter, system-ui, sans-serif';
     const scopeTextW = ctx.measureText(scopeLabel).width;
-    const scopePillW = scopeTextW + 28;
-    const scopePillX = marginX + titleW + 18;
+    const scopePillW = scopeTextW + 32;
+    const scopePillX = marginX + titleW + 20;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(scopePillX, 84, scopePillW, 34, 17);
+    ctx.roundRect(scopePillX, 92, scopePillW, 40, 20);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#CBD5E1';
-    ctx.fillText(scopeLabel, scopePillX + 14, 107);
+    ctx.fillText(scopeLabel, scopePillX + 16, 119);
 
     ctx.fillStyle = '#94A3B8';
-    ctx.font = '500 22px Inter, system-ui, sans-serif';
-    ctx.fillText(periodLabel, marginX, 148);
+    ctx.font = '500 25px Inter, system-ui, sans-serif';
+    ctx.fillText(periodLabel, marginX, 166);
 
-    const pillW = 200;
+    const pillW = 230;
     const pillX = W - marginX - pillW;
     ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
     ctx.beginPath();
-    ctx.roundRect(pillX, 82, pillW, 38, 19);
+    ctx.roundRect(pillX, 90, pillW, 44, 22);
     ctx.fill();
     ctx.fillStyle = '#60A5FA';
-    ctx.font = 'bold 17px Inter, system-ui, sans-serif';
-    ctx.fillText('STUDY LEAGUE', pillX + 26, 107);
+    ctx.font = 'bold 20px Inter, system-ui, sans-serif';
+    ctx.fillText('STUDY LEAGUE', pillX + 30, 119);
 
     // 3 Compact KPI Summary Boxes (value + 2-line name/detail side by side)
     const drawKpiBox = (
@@ -208,45 +210,45 @@ export function WeeklyRecapModal({
       val: string,
       sub: string,
       accent: string,
-      subFontSize = 21,
+      subFontSize = 24,
       subColor = '#E2E8F0'
     ) => {
       ctx.fillStyle = 'rgba(255,255,255,0.04)';
       ctx.strokeStyle = 'rgba(255,255,255,0.1)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(x, y, w, h, 20);
+      ctx.roundRect(x, y, w, h, 22);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = '#94A3B8';
-      ctx.font = '700 14px Inter, system-ui, sans-serif';
-      ctx.fillText(label, x + 22, y + 30);
+      ctx.font = '700 16px Inter, system-ui, sans-serif';
+      ctx.fillText(label, x + 26, y + 34);
 
       ctx.fillStyle = accent;
-      ctx.font = 'bold 34px JetBrains Mono, monospace';
-      ctx.fillText(val, x + 22, y + 80);
+      ctx.font = 'bold 40px JetBrains Mono, monospace';
+      ctx.fillText(val, x + 26, y + 92);
       const valWidth = ctx.measureText(val).width;
 
-      const subX = x + 22 + valWidth + 16;
-      const maxSubW = x + w - 20 - subX;
+      const subX = x + 26 + valWidth + 18;
+      const maxSubW = x + w - 22 - subX;
       if (maxSubW > 20) {
         ctx.fillStyle = subColor;
         ctx.font = `600 ${subFontSize}px Plus Jakarta Sans, Inter, system-ui, sans-serif`;
         const lines = splitTwoLines(ctx, sub, maxSubW);
         if (lines.length === 1) {
-          ctx.fillText(lines[0], subX, y + 78);
+          ctx.fillText(lines[0], subX, y + 90);
         } else {
-          ctx.fillText(lines[0], subX, y + 58);
-          ctx.fillText(lines[1], subX, y + 84);
+          ctx.fillText(lines[0], subX, y + 66);
+          ctx.fillText(lines[1], subX, y + 96);
         }
       }
     };
 
-    const kpiGap = 20;
+    const kpiGap = 24;
     const boxW = (innerW - kpiGap * 2) / 3;
-    const boxH = 106;
-    const boxY = 182;
+    const boxH = 122;
+    const boxY = 204;
 
     drawKpiBox(
       marginX,
@@ -257,7 +259,7 @@ export function WeeklyRecapModal({
       `${reportedCount}/${entries.length}`,
       isSingleDay ? `${hitTargetCount} hit target hours` : `${entries.length} in group`,
       '#34D399',
-      19,
+      22,
       '#CBD5E1'
     );
 
@@ -270,7 +272,7 @@ export function WeeklyRecapModal({
       topHoursEntry ? `${formatHours(Number(topHoursEntry.period_hours))}h` : '0h',
       topHoursEntry ? topHoursEntry.full_name : 'No reports',
       '#60A5FA',
-      22,
+      25,
       '#E2E8F0'
     );
 
@@ -284,7 +286,7 @@ export function WeeklyRecapModal({
         topPctEntry ? `${topPctEntry.completion_pct ?? 0}%` : '0%',
         topPctEntry ? topPctEntry.full_name : 'No reports',
         '#FBBF24',
-        22,
+        25,
         '#E2E8F0'
       );
     } else {
@@ -297,7 +299,7 @@ export function WeeklyRecapModal({
         longestStreakEntry ? `${longestStreakEntry.current_streak}d` : '0d',
         longestStreakEntry ? longestStreakEntry.full_name : '—',
         '#FBBF24',
-        21,
+        24,
         '#E2E8F0'
       );
     }
@@ -314,15 +316,15 @@ export function WeeklyRecapModal({
     };
 
     if (isSingleDay) {
-      const colGap = 48;
+      const colGap = 56;
       const colW = (innerW - colGap) / 2;
       const leftX = marginX;
       const rightX = marginX + colW + colGap;
 
       ctx.fillStyle = '#E2E8F0';
-      ctx.font = 'bold 26px Plus Jakarta Sans, Inter, system-ui, sans-serif';
-      ctx.fillText('By Hours', leftX, 354);
-      ctx.fillText('By Target %', rightX, 354);
+      ctx.font = 'bold 30px Plus Jakarta Sans, Inter, system-ui, sans-serif';
+      ctx.fillText('By Hours', leftX, 396);
+      ctx.fillText('By Target %', rightX, 396);
 
       // Subtle vertical divider between the two tables
       const dividerX = marginX + colW + colGap / 2;
@@ -330,7 +332,7 @@ export function WeeklyRecapModal({
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(dividerX, 330);
+      ctx.moveTo(dividerX, 368);
       ctx.lineTo(dividerX, dividerBottom);
       ctx.stroke();
 
@@ -349,13 +351,13 @@ export function WeeklyRecapModal({
           ctx.strokeStyle = st.border;
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.roundRect(colX, y, colW, rowHeight, 20);
+          ctx.roundRect(colX, y, colW, rowHeight, 22);
           ctx.fill();
           ctx.stroke();
 
           ctx.fillStyle = st.rankColor;
-          ctx.font = isCompactAll ? 'bold 26px JetBrains Mono, monospace' : 'bold 30px JetBrains Mono, monospace';
-          ctx.fillText(`#${entry.rank}`, colX + 20, y + (isCompactAll ? 58 : 70));
+          ctx.font = isCompactAll ? 'bold 30px JetBrains Mono, monospace' : 'bold 34px JetBrains Mono, monospace';
+          ctx.fillText(`#${entry.rank}`, colX + 24, y + (isCompactAll ? 68 : 82));
 
           const metricText = isMissedYesterday
             ? 'No report'
@@ -367,30 +369,30 @@ export function WeeklyRecapModal({
 
           ctx.font = isMissedYesterday
             ? isCompactAll
-              ? '600 20px Inter, system-ui, sans-serif'
-              : '600 22px Inter, system-ui, sans-serif'
+              ? '600 23px Inter, system-ui, sans-serif'
+              : '600 25px Inter, system-ui, sans-serif'
             : isCompactAll
-              ? 'bold 24px JetBrains Mono, monospace'
-              : 'bold 28px JetBrains Mono, monospace';
+              ? 'bold 28px JetBrains Mono, monospace'
+              : 'bold 32px JetBrains Mono, monospace';
           ctx.fillStyle = isMissedYesterday
             ? '#FB7185'
             : metricMode === 'pct' && (entry.completion_pct ?? 0) >= 100
               ? '#34D399'
               : '#FFFFFF';
           const metricMetrics = ctx.measureText(metricText);
-          ctx.fillText(metricText, colX + colW - 20 - metricMetrics.width, y + (isCompactAll ? 58 : 70));
+          ctx.fillText(metricText, colX + colW - 24 - metricMetrics.width, y + (isCompactAll ? 68 : 82));
 
-          const nameMaxW = colW - 84 - metricMetrics.width - 26;
+          const nameMaxW = colW - 96 - metricMetrics.width - 30;
           ctx.fillStyle = '#FFFFFF';
-          ctx.font = isCompactAll ? 'bold 25px Inter, system-ui, sans-serif' : 'bold 28px Inter, system-ui, sans-serif';
-          ctx.fillText(fitText(ctx, entry.full_name, nameMaxW), colX + 82, y + (isCompactAll ? 44 : 52));
+          ctx.font = isCompactAll ? 'bold 28px Inter, system-ui, sans-serif' : 'bold 32px Inter, system-ui, sans-serif';
+          ctx.fillText(fitText(ctx, entry.full_name, nameMaxW), colX + 96, y + (isCompactAll ? 52 : 62));
 
           ctx.fillStyle = '#94A3B8';
-          ctx.font = isCompactAll ? '500 18px Inter, system-ui, sans-serif' : '500 20px Inter, system-ui, sans-serif';
+          ctx.font = isCompactAll ? '500 21px Inter, system-ui, sans-serif' : '500 23px Inter, system-ui, sans-serif';
           ctx.fillText(
             fitText(ctx, `${entry.target_exam} · ${entry.current_streak}d`, nameMaxW),
-            colX + 82,
-            y + (isCompactAll ? 74 : 88)
+            colX + 96,
+            y + (isCompactAll ? 86 : 102)
           );
         });
       };
@@ -399,8 +401,8 @@ export function WeeklyRecapModal({
       drawColumn(visiblePct, rightX, 'pct');
     } else {
       ctx.fillStyle = '#E2E8F0';
-      ctx.font = 'bold 26px Plus Jakarta Sans, Inter, system-ui, sans-serif';
-      ctx.fillText('Standings', marginX, 354);
+      ctx.font = 'bold 30px Plus Jakarta Sans, Inter, system-ui, sans-serif';
+      ctx.fillText('Standings', marginX, 396);
 
       visibleHours.forEach((entry, i) => {
         const y = listTopY + i * rowStep;
@@ -411,34 +413,34 @@ export function WeeklyRecapModal({
         ctx.strokeStyle = st.border;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(marginX, y, innerW, rowHeight, 22);
+        ctx.roundRect(marginX, y, innerW, rowHeight, 24);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = st.rankColor;
-        ctx.font = isCompactAll ? 'bold 30px JetBrains Mono, monospace' : 'bold 34px JetBrains Mono, monospace';
-        ctx.fillText(`#${entry.rank}`, marginX + 28, y + (isCompactAll ? 62 : 72));
+        ctx.font = isCompactAll ? 'bold 34px JetBrains Mono, monospace' : 'bold 38px JetBrains Mono, monospace';
+        ctx.fillText(`#${entry.rank}`, marginX + 32, y + (isCompactAll ? 72 : 84));
 
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = isCompactAll ? 'bold 30px Inter, system-ui, sans-serif' : 'bold 34px Inter, system-ui, sans-serif';
-        ctx.fillText(fitText(ctx, entry.full_name, 520), marginX + 116, y + (isCompactAll ? 50 : 58));
+        ctx.font = isCompactAll ? 'bold 33px Inter, system-ui, sans-serif' : 'bold 36px Inter, system-ui, sans-serif';
+        ctx.fillText(fitText(ctx, entry.full_name, 580), marginX + 132, y + (isCompactAll ? 56 : 66));
 
         ctx.fillStyle = '#94A3B8';
-        ctx.font = isCompactAll ? '500 21px Inter, system-ui, sans-serif' : '500 23px Inter, system-ui, sans-serif';
-        ctx.fillText(`${entry.target_exam} · ${entry.current_streak}d streak`, marginX + 116, y + (isCompactAll ? 82 : 94));
+        ctx.font = isCompactAll ? '500 23px Inter, system-ui, sans-serif' : '500 25px Inter, system-ui, sans-serif';
+        ctx.fillText(`${entry.target_exam} · ${entry.current_streak}d streak`, marginX + 132, y + (isCompactAll ? 92 : 106));
 
         const hrsText = `${formatHours(hrs)} hrs`;
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = isCompactAll ? 'bold 30px JetBrains Mono, monospace' : 'bold 34px JetBrains Mono, monospace';
+        ctx.font = isCompactAll ? 'bold 33px JetBrains Mono, monospace' : 'bold 36px JetBrains Mono, monospace';
         const metrics = ctx.measureText(hrsText);
-        ctx.fillText(hrsText, W - marginX - 28 - metrics.width, y + (isCompactAll ? 62 : 72));
+        ctx.fillText(hrsText, W - marginX - 32 - metrics.width, y + (isCompactAll ? 72 : 84));
       });
     }
 
     // Footer
     ctx.fillStyle = '#64748B';
-    ctx.font = '500 20px Inter, system-ui, sans-serif';
-    ctx.fillText('Consistency compounds. Keep showing up.', marginX, H - 68);
+    ctx.font = '500 23px Inter, system-ui, sans-serif';
+    ctx.fillText('Consistency compounds. Keep showing up.', marginX, H - 72);
 
     setDataUrl(canvas.toDataURL('image/png'));
   }, [
@@ -488,7 +490,7 @@ export function WeeklyRecapModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-      <div className="glass-card animate-modal-pop w-full max-w-xl rounded-2xl p-5 sm:p-6">
+      <div className="glass-card animate-modal-pop w-full max-w-2xl rounded-2xl p-5 sm:p-6">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-display text-lg font-bold text-white">{title} Card</h3>
