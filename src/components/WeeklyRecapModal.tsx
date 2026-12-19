@@ -24,9 +24,10 @@ export function WeeklyRecapModal({
 }: WeeklyRecapModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
+  const [scope, setScope] = useState<'top3' | 'all'>('top3');
 
   const totalHours = Math.round(entries.reduce((s, e) => s + Number(e.period_hours), 0) * 100) / 100;
-  const top3 = entries.slice(0, 3);
+  const visibleEntries = scope === 'all' ? entries : entries.slice(0, 3);
   const longestStreakEntry = [...entries].sort((a, b) => b.current_streak - a.current_streak)[0];
   const isSingleDay = mode === 'daily' || mode === 'yesterday';
 
@@ -37,8 +38,12 @@ export function WeeklyRecapModal({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const isCompactAll = scope === 'all' && visibleEntries.length > 3;
+    const rowHeight = isCompactAll ? 88 : 102;
+    const rowStep = isCompactAll ? 104 : 124;
+
     const W = 1080;
-    const H = 1080;
+    const H = isCompactAll ? Math.max(1080, 570 + visibleEntries.length * rowStep + 130) : 1080;
     canvas.width = W;
     canvas.height = H;
 
@@ -123,13 +128,14 @@ export function WeeklyRecapModal({
       ctx.fillText(longestStreakEntry.full_name, 592, 456);
     }
 
-    // Top 3 Leaderboard Section
+    // Leaderboard Section
+    const scopeSuffix = scope === 'all' ? 'STANDINGS' : 'TOP 3';
     const sectionHeading =
       mode === 'daily'
-        ? 'TODAY TOP 3'
+        ? `TODAY ${scopeSuffix}`
         : mode === 'yesterday'
-          ? 'YESTERDAY TOP 3'
-          : `${mode.toUpperCase()} TOP 3`;
+          ? `YESTERDAY ${scopeSuffix}`
+          : `${mode.toUpperCase()} ${scopeSuffix}`;
     ctx.fillStyle = '#94A3B8';
     ctx.font = '700 22px Inter, system-ui, sans-serif';
     ctx.fillText(sectionHeading, 96, 540);
@@ -139,46 +145,59 @@ export function WeeklyRecapModal({
       { bg: 'rgba(226, 232, 240, 0.08)', border: 'rgba(226, 232, 240, 0.35)', rankColor: '#E2E8F0' },
       { bg: 'rgba(251, 146, 60, 0.09)', border: 'rgba(251, 146, 60, 0.35)', rankColor: '#FDBA74' },
     ];
+    const neutralStyle = {
+      bg: 'rgba(255, 255, 255, 0.035)',
+      border: 'rgba(255, 255, 255, 0.1)',
+      rankColor: '#94A3B8',
+    };
 
-    top3.forEach((entry, i) => {
-      const y = 570 + i * 124;
-      const st = tierStyles[i] ?? tierStyles[2];
+    visibleEntries.forEach((entry, i) => {
+      const y = 570 + i * rowStep;
+      const st = i < 3 ? tierStyles[i] : neutralStyle;
+      const hrs = Number(entry.period_hours);
+      const isMissedYesterday = mode === 'yesterday' && hrs <= 0 && !entry.is_sick_today;
 
       ctx.fillStyle = st.bg;
       ctx.strokeStyle = st.border;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(96, y, W - 192, 102, 22);
+      ctx.roundRect(96, y, W - 192, rowHeight, 22);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = st.rankColor;
-      ctx.font = 'bold 34px JetBrains Mono, monospace';
-      ctx.fillText(`#${entry.rank}`, 128, y + 62);
+      ctx.font = isCompactAll ? 'bold 28px JetBrains Mono, monospace' : 'bold 34px JetBrains Mono, monospace';
+      ctx.fillText(`#${entry.rank}`, 128, y + (isCompactAll ? 54 : 62));
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 32px Inter, system-ui, sans-serif';
-      ctx.fillText(entry.full_name.slice(0, 21), 216, y + 54);
+      ctx.font = isCompactAll ? 'bold 28px Inter, system-ui, sans-serif' : 'bold 32px Inter, system-ui, sans-serif';
+      ctx.fillText(entry.full_name.slice(0, 21), 216, y + (isCompactAll ? 46 : 54));
 
       ctx.fillStyle = '#94A3B8';
-      ctx.font = '500 22px Inter, system-ui, sans-serif';
-      ctx.fillText(`${entry.target_exam} · ${entry.current_streak}d streak`, 216, y + 86);
+      ctx.font = isCompactAll ? '500 20px Inter, system-ui, sans-serif' : '500 22px Inter, system-ui, sans-serif';
+      ctx.fillText(`${entry.target_exam} · ${entry.current_streak}d streak`, 216, y + (isCompactAll ? 74 : 86));
 
       const hrsText =
         isSingleDay && entry.daily_target_hours
-          ? `${formatHours(Number(entry.period_hours))}/${formatHours(Number(entry.daily_target_hours))}h`
-          : `${formatHours(Number(entry.period_hours))} hrs`;
+          ? `${formatHours(hrs)}/${formatHours(Number(entry.daily_target_hours))}h`
+          : `${formatHours(hrs)} hrs`;
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 32px JetBrains Mono, monospace';
+      ctx.font = isCompactAll ? 'bold 28px JetBrains Mono, monospace' : 'bold 32px JetBrains Mono, monospace';
       const metrics = ctx.measureText(hrsText);
-      ctx.fillText(hrsText, W - 128 - metrics.width, y + 56);
+      ctx.fillText(hrsText, W - 128 - metrics.width, y + (isCompactAll ? 46 : 56));
 
-      if (isSingleDay && entry.completion_pct != null) {
+      if (isMissedYesterday) {
+        const missedText = 'No report';
+        ctx.fillStyle = '#FB7185';
+        ctx.font = isCompactAll ? '600 19px Inter, system-ui, sans-serif' : '600 21px Inter, system-ui, sans-serif';
+        const missedMetrics = ctx.measureText(missedText);
+        ctx.fillText(missedText, W - 128 - missedMetrics.width, y + (isCompactAll ? 74 : 86));
+      } else if (isSingleDay && entry.completion_pct != null) {
         const pctText = `${entry.completion_pct}%`;
         ctx.fillStyle = '#34D399';
-        ctx.font = '600 22px JetBrains Mono, monospace';
+        ctx.font = isCompactAll ? '600 20px JetBrains Mono, monospace' : '600 22px JetBrains Mono, monospace';
         const pctMetrics = ctx.measureText(pctText);
-        ctx.fillText(pctText, W - 128 - pctMetrics.width, y + 86);
+        ctx.fillText(pctText, W - 128 - pctMetrics.width, y + (isCompactAll ? 74 : 86));
       }
     });
 
@@ -188,15 +207,17 @@ export function WeeklyRecapModal({
     ctx.fillText('Consistency compounds. Keep showing up.', 96, H - 96);
 
     setDataUrl(canvas.toDataURL('image/png'));
-  }, [open, title, periodLabel, mode, isSingleDay, totalHours, top3, longestStreakEntry]);
+  }, [open, title, periodLabel, mode, isSingleDay, totalHours, visibleEntries, longestStreakEntry, scope]);
 
   if (!open) return null;
+
+  const exportFilename = `study-league-${fileSlug}${scope === 'all' ? '-all' : ''}.png`;
 
   const handleDownload = () => {
     if (!dataUrl) return;
     const link = document.createElement('a');
     link.href = dataUrl;
-    link.download = `study-league-${fileSlug}.png`;
+    link.download = exportFilename;
     link.click();
   };
 
@@ -205,7 +226,7 @@ export function WeeklyRecapModal({
     try {
       const res = await fetch(dataUrl);
       const blob = await res.blob();
-      const file = new File([blob], `study-league-${fileSlug}.png`, { type: 'image/png' });
+      const file = new File([blob], exportFilename, { type: 'image/png' });
       await navigator.share({
         title: `Study League — ${title}`,
         text: `${title} (${periodLabel}): ${formatHours(totalHours)} hrs total!`,
@@ -234,10 +255,31 @@ export function WeeklyRecapModal({
           </button>
         </div>
 
+        <div className="mt-3 inline-flex rounded-xl border border-white/10 bg-[#0A0D14] p-1">
+          <button
+            type="button"
+            onClick={() => setScope('top3')}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              scope === 'top3' ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Top 3
+          </button>
+          <button
+            type="button"
+            onClick={() => setScope('all')}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              scope === 'all' ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Everyone ({entries.length})
+          </button>
+        </div>
+
         <canvas ref={canvasRef} className="hidden" />
 
         {dataUrl && (
-          <div className="mt-4 overflow-hidden rounded-xl border border-white/10">
+          <div className="mt-3 max-h-[60vh] overflow-y-auto rounded-xl border border-white/10">
             <img src={dataUrl} alt={`${title} Preview`} className="w-full h-auto block" />
           </div>
         )}
