@@ -52,6 +52,27 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number):
   return `${trimmed}…`;
 }
 
+function splitTwoLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const words = text.trim().split(/\s+/);
+  if (words.length <= 1) return [fitText(ctx, text, maxWidth)];
+
+  let bestIdx = 1;
+  let bestDiff = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const l1 = words.slice(0, i).join(' ');
+    const l2 = words.slice(i).join(' ');
+    const diff = Math.abs(ctx.measureText(l1).width - ctx.measureText(l2).width);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestIdx = i;
+    }
+  }
+  return [
+    fitText(ctx, words.slice(0, bestIdx).join(' '), maxWidth),
+    fitText(ctx, words.slice(bestIdx).join(' '), maxWidth),
+  ];
+}
+
 export function WeeklyRecapModal({
   open,
   onClose,
@@ -177,7 +198,7 @@ export function WeeklyRecapModal({
     ctx.font = 'bold 17px Inter, system-ui, sans-serif';
     ctx.fillText('STUDY LEAGUE', pillX + 26, 107);
 
-    // 3 Compact KPI Summary Boxes (value + name/detail side by side)
+    // 3 Compact KPI Summary Boxes (value + 2-line name/detail side by side)
     const drawKpiBox = (
       x: number,
       y: number,
@@ -187,7 +208,7 @@ export function WeeklyRecapModal({
       val: string,
       sub: string,
       accent: string,
-      subFontSize = 23,
+      subFontSize = 21,
       subColor = '#E2E8F0'
     ) => {
       ctx.fillStyle = 'rgba(255,255,255,0.04)';
@@ -199,26 +220,32 @@ export function WeeklyRecapModal({
       ctx.stroke();
 
       ctx.fillStyle = '#94A3B8';
-      ctx.font = '700 15px Inter, system-ui, sans-serif';
-      ctx.fillText(label, x + 22, y + 32);
+      ctx.font = '700 14px Inter, system-ui, sans-serif';
+      ctx.fillText(label, x + 22, y + 30);
 
       ctx.fillStyle = accent;
-      ctx.font = 'bold 32px JetBrains Mono, monospace';
-      ctx.fillText(val, x + 22, y + 76);
+      ctx.font = 'bold 34px JetBrains Mono, monospace';
+      ctx.fillText(val, x + 22, y + 80);
       const valWidth = ctx.measureText(val).width;
 
-      const subX = x + 22 + valWidth + 14;
+      const subX = x + 22 + valWidth + 16;
       const maxSubW = x + w - 20 - subX;
       if (maxSubW > 20) {
         ctx.fillStyle = subColor;
         ctx.font = `600 ${subFontSize}px Plus Jakarta Sans, Inter, system-ui, sans-serif`;
-        ctx.fillText(fitText(ctx, sub, maxSubW), subX, y + 75);
+        const lines = splitTwoLines(ctx, sub, maxSubW);
+        if (lines.length === 1) {
+          ctx.fillText(lines[0], subX, y + 78);
+        } else {
+          ctx.fillText(lines[0], subX, y + 58);
+          ctx.fillText(lines[1], subX, y + 84);
+        }
       }
     };
 
     const kpiGap = 20;
     const boxW = (innerW - kpiGap * 2) / 3;
-    const boxH = 102;
+    const boxH = 106;
     const boxY = 182;
 
     drawKpiBox(
@@ -228,9 +255,9 @@ export function WeeklyRecapModal({
       boxH,
       isSingleDay ? 'REPORTED' : 'ACTIVE',
       `${reportedCount}/${entries.length}`,
-      isSingleDay ? `${hitTargetCount} hit 100% target` : `${entries.length} in group`,
+      isSingleDay ? `${hitTargetCount} hit target hours` : `${entries.length} in group`,
       '#34D399',
-      20,
+      19,
       '#CBD5E1'
     );
 
@@ -243,7 +270,7 @@ export function WeeklyRecapModal({
       topHoursEntry ? `${formatHours(Number(topHoursEntry.period_hours))}h` : '0h',
       topHoursEntry ? topHoursEntry.full_name : 'No reports',
       '#60A5FA',
-      23,
+      22,
       '#E2E8F0'
     );
 
@@ -257,7 +284,7 @@ export function WeeklyRecapModal({
         topPctEntry ? `${topPctEntry.completion_pct ?? 0}%` : '0%',
         topPctEntry ? topPctEntry.full_name : 'No reports',
         '#FBBF24',
-        23,
+        22,
         '#E2E8F0'
       );
     } else {
@@ -270,7 +297,7 @@ export function WeeklyRecapModal({
         longestStreakEntry ? `${longestStreakEntry.current_streak}d` : '0d',
         longestStreakEntry ? longestStreakEntry.full_name : '—',
         '#FBBF24',
-        22,
+        21,
         '#E2E8F0'
       );
     }
