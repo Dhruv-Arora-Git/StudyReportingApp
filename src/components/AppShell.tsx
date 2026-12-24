@@ -9,6 +9,7 @@ import {
   LogOut,
   Flame,
   GraduationCap,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Avatar } from './Avatar';
@@ -27,6 +28,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: '/dashboard', label: 'Dashboard', mobileLabel: 'Home', icon: LayoutDashboard },
     { to: '/reports', label: 'Log Study', mobileLabel: 'Log', icon: PlusCircle },
     { to: '/sparks', label: 'Rewards & Badges', mobileLabel: 'Rewards', icon: Sparkles },
+    { to: '/guide', label: 'Rulebook', mobileLabel: 'Guide', icon: BookOpen },
   ];
 
   if (profile?.role === 'admin') {

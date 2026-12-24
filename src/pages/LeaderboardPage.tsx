@@ -8,7 +8,6 @@ import {
   Sparkles,
   Thermometer,
   RefreshCw,
-  Info,
   Share2,
   ChevronDown,
   ChevronUp,
@@ -72,7 +71,6 @@ export function LeaderboardPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [leaderFlash, setLeaderFlash] = useState<string | null>(null);
-  const [showRankInfo, setShowRankInfo] = useState(false);
 
   const [expandedUserId, setExpandedUserId] = useState<string | null>(null);
   const [dayReportsByUser, setDayReportsByUser] = useState<Record<string, StudyReport[]>>({});
@@ -408,29 +406,9 @@ export function LeaderboardPage() {
       {/* Header */}
       <div className="animate-fade-in-up flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 relative">
-            <h1 className="font-display text-xl sm:text-3xl font-bold text-white truncate">
-              Leaderboard
-            </h1>
-            <button
-              type="button"
-              onClick={() => setShowRankInfo((v) => !v)}
-              onMouseEnter={() => setShowRankInfo(true)}
-              onMouseLeave={() => setShowRankInfo(false)}
-              className="rounded-full p-1 text-slate-400 hover:bg-white/[0.06] hover:text-white transition-colors"
-              aria-label="How ranks and tie-breakers work"
-            >
-              <Info className="h-4 w-4" />
-            </button>
-            {showRankInfo && (
-              <div className="absolute left-0 top-full z-20 mt-2 w-72 rounded-xl border border-white/10 bg-[#121722] p-3.5 text-xs text-slate-300 shadow-2xl">
-                <p className="font-semibold text-white">Ranking &amp; Tie-Breakers</p>
-                <p className="mt-1 leading-relaxed text-slate-400">
-                  Ranked by study hours (or % of daily target when toggled). Ties break by: 1) Current streak, 2) All-time hours, 3) Alphabetical order.
-                </p>
-              </div>
-            )}
-          </div>
+          <h1 className="font-display text-xl sm:text-3xl font-bold text-white truncate">
+            Leaderboard
+          </h1>
           <p className="text-[11px] sm:text-sm text-slate-400 truncate">
             {periodLabel} <span className="hidden sm:inline text-slate-500">· Resets 3:00 AM IST</span>
           </p>

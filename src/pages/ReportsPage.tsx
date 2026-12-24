@@ -626,7 +626,7 @@ export function ReportsPage() {
                 </div>
                 <p className="mt-1.5 text-[11px] text-slate-400">
                   Missed a past day? Use a Missed-Report Waiver in{' '}
-                  <Link to="/rewards" className="text-sky-300 underline hover:text-sky-200">
+                  <Link to="/sparks" className="text-sky-300 underline hover:text-sky-200">
                     Shop &amp; Perks
                   </Link>
                   .

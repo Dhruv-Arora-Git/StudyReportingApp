@@ -17,6 +17,7 @@ import { ReportsPage } from './pages/ReportsPage';
 import { SparksAndBadgesPage } from './pages/SparksAndBadgesPage';
 import { PublicProfilePage } from './pages/PublicProfilePage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { GuidePage } from './pages/GuidePage';
 
 export function App() {
   return (
@@ -79,6 +80,14 @@ export function App() {
               element={
                 <RequireApproved>
                   <SparksAndBadgesPage />
+                </RequireApproved>
+              }
+            />
+            <Route
+              path="/guide"
+              element={
+                <RequireApproved>
+                  <GuidePage />
                 </RequireApproved>
               }
             />
