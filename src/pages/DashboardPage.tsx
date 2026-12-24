@@ -20,7 +20,7 @@ import {
   updateOwnProfile,
 } from '../lib/api';
 import {
-  formatHours,
+  formatHoursToHrMin,
   formatIstDateLabel,
   formatMinutesToHrMin,
   formatShortDayLabel,
@@ -231,18 +231,18 @@ export function DashboardPage() {
             </div>
             <div className="mt-2.5 flex items-baseline gap-2">
               <span className={`font-mono-num text-4xl font-bold ${theme.textClass}`}>
-                {formatHours(todayHours)}
+                {formatHoursToHrMin(todayHours)}
               </span>
               <span className="font-mono-num text-base text-slate-400">
-                / {formatHours(dailyTarget)} hrs
+                / {formatHoursToHrMin(dailyTarget)}
               </span>
             </div>
             <p className="mt-2 text-xs text-slate-400">
-              50% streak minimum: <span className="font-mono-num font-semibold text-slate-200">{formatHours(dailyTarget * 0.5)}h</span>
+              50% streak minimum: <span className="font-mono-num font-semibold text-slate-200">{formatHoursToHrMin(dailyTarget * 0.5)}</span>
             </p>
             {scheduledTarget && (
               <p className="mt-1.5 text-[11px] font-medium text-blue-300">
-                Scheduled: {formatHours(Number(scheduledTarget.daily_target_hours))}h starting{' '}
+                Scheduled: {formatHoursToHrMin(Number(scheduledTarget.daily_target_hours))} starting{' '}
                 {scheduledTarget.effective_from === shiftIstDate(todayIst, 1)
                   ? 'tomorrow'
                   : formatIstDateLabel(scheduledTarget.effective_from)}{' '}
@@ -306,7 +306,7 @@ export function DashboardPage() {
             <Clock className="h-4 w-4 text-emerald-600" />
           </div>
           <p className="mt-2 font-mono-num text-3xl font-bold text-white">
-            {formatHours(Number(profile.total_study_hours))}h
+            {formatHoursToHrMin(Number(profile.total_study_hours))}
           </p>
           <p className="mt-2 inline-flex items-center gap-1.5 font-mono-num text-xs font-semibold text-emerald-300">
             <Sparkles className="h-3.5 w-3.5 text-amber-500" />
@@ -322,9 +322,9 @@ export function DashboardPage() {
             <h2 className="font-display text-lg font-semibold text-white">Last 7 Days</h2>
             <p className="text-xs text-slate-400">
               {formatIstDateLabel(last7Range.start)} – {formatIstDateLabel(last7Range.end)} ·{' '}
-              <span className="font-mono-num font-semibold text-slate-200">{formatHours(weekTotalHours)}h total</span>
+              <span className="font-mono-num font-semibold text-slate-200">{formatHoursToHrMin(weekTotalHours)} total</span>
               {' | '}
-              <span className="font-mono-num font-semibold text-emerald-300">{formatHours(weekAvgHours)}h/day avg</span>
+              <span className="font-mono-num font-semibold text-emerald-300">{formatHoursToHrMin(weekAvgHours)}/day avg</span>
             </p>
           </div>
           {streakInfo.nextMilestone && (
@@ -348,7 +348,7 @@ export function DashboardPage() {
               style={{ bottom: `${Math.min(100, (dailyTarget / maxBarHours) * 100)}%` }}
             >
               <span className="absolute -top-5 right-0 text-xs font-mono-num text-slate-400">
-                {formatHours(dailyTarget)}h
+                {formatHoursToHrMin(dailyTarget)}
               </span>
             </div>
 
@@ -358,7 +358,7 @@ export function DashboardPage() {
               return (
                 <div key={day.date} className="flex flex-1 flex-col items-center gap-2 h-full justify-end">
                   <span className="font-mono-num text-xs text-slate-400">
-                    {day.isSick ? 'Sick' : day.hours > 0 ? `${formatHours(day.hours)}h` : '—'}
+                    {day.isSick ? 'Sick' : day.hours > 0 ? formatHoursToHrMin(day.hours) : '—'}
                   </span>
                   <div className="relative flex w-full max-w-[44px] flex-1 items-end rounded-xl bg-white/[0.06] p-1 border border-white/[0.06]">
                     {day.isSick ? (
@@ -488,7 +488,7 @@ export function DashboardPage() {
                   </p>
                   {scheduledTarget && (
                     <p className="mt-1 text-[11px] font-medium text-blue-300">
-                      Scheduled: {formatHours(Number(scheduledTarget.daily_target_hours))}h starting{' '}
+                      Scheduled: {formatHoursToHrMin(Number(scheduledTarget.daily_target_hours))} starting{' '}
                       {scheduledTarget.effective_from === shiftIstDate(todayIst, 1)
                         ? 'tomorrow'
                         : formatIstDateLabel(scheduledTarget.effective_from)}{' '}

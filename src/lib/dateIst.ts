@@ -142,3 +142,9 @@ export function formatMinutesToHrMin(totalMinutes: number): string {
   if (mins === 0) return `${hrs}h`;
   return `${hrs}h ${mins}m`;
 }
+
+export function formatHoursToHrMin(hours: number): string {
+  if (!Number.isFinite(hours) || hours <= 0) return '0h';
+  const totalMinutes = Math.round(hours * 60);
+  return formatMinutesToHrMin(totalMinutes);
+}

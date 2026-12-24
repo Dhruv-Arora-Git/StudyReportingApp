@@ -29,7 +29,7 @@ import {
   upsertDailyAchievement,
 } from '../lib/api';
 import {
-  formatHours,
+  formatHoursToHrMin,
   formatIstDateLabel,
   formatMinutesToHrMin,
   getCurrentTimeIst,
@@ -338,7 +338,7 @@ export function ReportsPage() {
           <Clock className="h-4 w-4 text-blue-400" />
           <span className="text-slate-400">Today&apos;s Total:</span>
           <span className="font-mono-num font-bold text-white">
-            {formatHours(todayTotalHours)} / {formatHours(Number(profile.daily_target_hours))} hrs
+            {formatHoursToHrMin(todayTotalHours)} / {formatHoursToHrMin(Number(profile.daily_target_hours))}
           </span>
         </div>
       </div>

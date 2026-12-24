@@ -137,8 +137,8 @@ describe('LeaderboardPage', () => {
 
     await waitFor(() => {
       expect(spy).toHaveBeenCalledWith(expect.objectContaining({ mode: 'weekly' }));
-      expect(screen.getAllByText('48.5h').length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText('6.93h/d').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('48h 30m').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('6h 56m/d').length).toBeGreaterThanOrEqual(1);
       expect(screen.queryByText('/ 9h')).not.toBeInTheDocument();
     });
   });

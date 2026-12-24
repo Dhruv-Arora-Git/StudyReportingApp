@@ -15,7 +15,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { fetchPublicProfile, updateOwnAvatarIcon } from '../lib/api';
-import { formatHours, formatIstDateLabel, formatMinutesToHrMin } from '../lib/dateIst';
+import { formatHoursToHrMin, formatIstDateLabel, formatMinutesToHrMin } from '../lib/dateIst';
 import { formatPrepCategory, formatSparks, getPerformanceTheme } from '../lib/gamification';
 import { AVATAR_PRESETS, Avatar, getPresetForUser } from '../components/Avatar';
 import { BadgeGlyph } from '../components/BadgeIcon';
@@ -148,7 +148,7 @@ export function PublicProfilePage() {
                   {formatPrepCategory(profile.prep_category)}
                 </span>
                 <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono-num text-emerald-300">
-                  Target: {formatHours(Number(stats.today_target || profile.daily_target_hours))} hrs/day
+                  Target: {formatHoursToHrMin(Number(stats.today_target || profile.daily_target_hours))}/day
                 </span>
               </div>
             </div>
@@ -214,21 +214,21 @@ export function PublicProfilePage() {
         <div className="glass-card rounded-2xl p-4">
           <p className="text-[11px] uppercase tracking-wider text-slate-400">Today</p>
           <p className={`mt-1.5 font-mono-num text-xl font-bold ${todayTheme.textClass}`}>
-            {formatHours(stats.today_hours)} / {formatHours(stats.today_target)}h
+            {formatHoursToHrMin(stats.today_hours)} / {formatHoursToHrMin(stats.today_target)}
           </p>
         </div>
 
         <div className="glass-card rounded-2xl p-4">
           <p className="text-[11px] uppercase tracking-wider text-slate-400">This Week</p>
           <p className="mt-1.5 font-mono-num text-xl font-bold text-white">
-            {formatHours(stats.week_hours)} hrs
+            {formatHoursToHrMin(stats.week_hours)}
           </p>
         </div>
 
         <div className="glass-card rounded-2xl p-4">
           <p className="text-[11px] uppercase tracking-wider text-slate-400">This Month</p>
           <p className="mt-1.5 font-mono-num text-xl font-bold text-white">
-            {formatHours(stats.month_hours)} hrs
+            {formatHoursToHrMin(stats.month_hours)}
           </p>
         </div>
 
@@ -237,7 +237,7 @@ export function PublicProfilePage() {
             <Clock className="h-3 w-3 text-emerald-600" /> All-Time
           </p>
           <p className="mt-1.5 font-mono-num text-xl font-bold text-emerald-300">
-            {formatHours(Number(profile.total_study_hours))} hrs
+            {formatHoursToHrMin(Number(profile.total_study_hours))}
           </p>
         </div>
 

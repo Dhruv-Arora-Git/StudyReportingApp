@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatHours,
+  formatHoursToHrMin,
   formatMinutesToHrMin,
   getMonthRangeIst,
   getTodayIst,
@@ -59,5 +60,11 @@ describe('dateIst (Asia/Kolkata timezone utilities)', () => {
     expect(formatHours(8.0)).toBe('8');
     expect(formatMinutesToHrMin(150)).toBe('2h 30m');
     expect(formatMinutesToHrMin(45)).toBe('45m');
+    expect(formatHoursToHrMin(7.08)).toBe('7h 5m');
+    expect(formatHoursToHrMin(7.25)).toBe('7h 15m');
+    expect(formatHoursToHrMin(5.67)).toBe('5h 40m');
+    expect(formatHoursToHrMin(8.5)).toBe('8h 30m');
+    expect(formatHoursToHrMin(6)).toBe('6h');
+    expect(formatHoursToHrMin(0)).toBe('0h');
   });
 });

@@ -24,7 +24,7 @@ import {
   toggleStudyReaction,
 } from '../lib/api';
 import {
-  formatHours,
+  formatHoursToHrMin,
   formatIstDateLabel,
   formatMinutesToHrMin,
   getMonthRangeIst,
@@ -386,7 +386,7 @@ export function LeaderboardPage() {
             </div>
           ) : (
             <span className="text-slate-500">
-              All-time: {formatHours(Number(entry.total_study_hours))} hrs · {entry.sparks_balance.toLocaleString('en-US')} SPARKS
+              All-time: {formatHoursToHrMin(Number(entry.total_study_hours))} · {entry.sparks_balance.toLocaleString('en-US')} SPARKS
             </span>
           )}
 
@@ -695,10 +695,10 @@ export function LeaderboardPage() {
                         <div className="text-right min-w-[74px]">
                           <div className="flex items-baseline justify-end gap-1">
                             <span className={`font-mono-num text-sm sm:text-lg font-bold ${perf.textClass}`}>
-                              {formatHours(periodHours)}
+                              {formatHoursToHrMin(periodHours)}
                             </span>
                             <span className="font-mono-num text-xs sm:text-sm font-medium text-slate-300">
-                              / {formatHours(dailyTarget)}h
+                              / {formatHoursToHrMin(dailyTarget)}
                             </span>
                           </div>
                           <div className="mt-1 flex items-center justify-end gap-1.5">
@@ -722,17 +722,17 @@ export function LeaderboardPage() {
                       ) : avgDaysCount ? (
                         <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2.5 py-1 font-mono-num">
                           <span className="text-xs sm:text-sm font-bold text-white">
-                            {formatHours(periodHours)}h
+                            {formatHoursToHrMin(periodHours)}
                           </span>
                           <span className="text-slate-600">|</span>
                           <span className="text-xs sm:text-sm font-semibold text-emerald-300">
-                            {formatHours(Math.round((periodHours / avgDaysCount) * 100) / 100)}h/d
+                            {formatHoursToHrMin(periodHours / avgDaysCount)}/d
                           </span>
                         </div>
                       ) : (
                         <div className="text-right">
                           <span className="font-mono-num text-sm sm:text-lg font-bold text-white">
-                            {formatHours(periodHours)} hrs
+                            {formatHoursToHrMin(periodHours)}
                           </span>
                         </div>
                       )}
@@ -833,10 +833,10 @@ export function LeaderboardPage() {
                         {isSingleDayView && perf ? (
                           <div className="text-right min-w-[74px] sm:min-w-[130px]">
                             <span className={`font-mono-num text-sm sm:text-base font-bold ${perf.textClass}`}>
-                              {formatHours(periodHours)}
+                              {formatHoursToHrMin(periodHours)}
                             </span>
                             <span className="font-mono-num text-xs sm:text-sm font-medium text-slate-300">
-                              {' '}/ {formatHours(dailyTarget)}h
+                              {' '}/ {formatHoursToHrMin(dailyTarget)}
                             </span>
                             {isMissedYesterday ? (
                               <span className="ml-1.5 text-[11px] font-medium text-rose-400/90">
@@ -851,16 +851,16 @@ export function LeaderboardPage() {
                         ) : avgDaysCount ? (
                           <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2.5 py-1 font-mono-num">
                             <span className="text-xs sm:text-sm font-bold text-white">
-                              {formatHours(periodHours)}h
+                              {formatHoursToHrMin(periodHours)}
                             </span>
                             <span className="text-slate-600">|</span>
                             <span className="text-xs sm:text-sm font-semibold text-emerald-300">
-                              {formatHours(Math.round((periodHours / avgDaysCount) * 100) / 100)}h/d
+                              {formatHoursToHrMin(periodHours / avgDaysCount)}/d
                             </span>
                           </div>
                         ) : (
                           <span className="font-mono-num text-sm sm:text-base font-bold text-white min-w-[70px] text-right">
-                            {formatHours(periodHours)} hrs
+                            {formatHoursToHrMin(periodHours)}
                           </span>
                         )}
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Share2, X } from 'lucide-react';
-import { formatHours, getTodayIst } from '../lib/dateIst';
+import { formatHoursToHrMin, getTodayIst } from '../lib/dateIst';
 import type { LeaderboardEntry, LeaderboardMode } from '../types/database';
 
 interface WeeklyRecapModalProps {
@@ -269,7 +269,7 @@ export function WeeklyRecapModal({
       boxW,
       boxH,
       'TOP HOURS',
-      topHoursEntry ? `${formatHours(Number(topHoursEntry.period_hours))}h` : '0h',
+      topHoursEntry ? formatHoursToHrMin(Number(topHoursEntry.period_hours)) : '0h',
       topHoursEntry ? topHoursEntry.full_name : 'No reports',
       '#60A5FA',
       25,
@@ -363,8 +363,8 @@ export function WeeklyRecapModal({
             ? 'No report'
             : metricMode === 'hours'
               ? entry.daily_target_hours
-                ? `${formatHours(hrs)}/${formatHours(Number(entry.daily_target_hours))}h`
-                : `${formatHours(hrs)}h`
+                ? `${formatHoursToHrMin(hrs)}/${formatHoursToHrMin(Number(entry.daily_target_hours))}`
+                : formatHoursToHrMin(hrs)
               : `${entry.completion_pct ?? 0}%`;
 
           ctx.font = isMissedYesterday
@@ -437,8 +437,8 @@ export function WeeklyRecapModal({
         ctx.fillText(`${entry.target_exam} · ${entry.current_streak}d streak`, marginX + 132, y + (isCompactAll ? 92 : 106));
 
         const hrsText = avgDays
-          ? `${formatHours(hrs)}h | ${formatHours(Math.round((hrs / avgDays) * 100) / 100)}h/d`
-          : `${formatHours(hrs)} hrs`;
+          ? `${formatHoursToHrMin(hrs)} | ${formatHoursToHrMin(hrs / avgDays)}/d`
+          : formatHoursToHrMin(hrs);
         ctx.fillStyle = '#FFFFFF';
         ctx.font = isCompactAll ? 'bold 30px JetBrains Mono, monospace' : 'bold 33px JetBrains Mono, monospace';
         const metrics = ctx.measureText(hrsText);
