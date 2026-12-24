@@ -228,7 +228,7 @@ export function GuidePage() {
                 <span className="font-semibold text-white">Today / Yesterday:</span> Shows hours vs daily target, % completion, and a subtle <span className="text-rose-400 font-medium">No report</span> indicator on Yesterday if someone missed logging.
               </li>
               <li>
-                <span className="font-semibold text-white">Last 7 Days / Monthly:</span> Rolling consistency windows showing <span className="text-emerald-300 font-medium">Total Hours | Avg/day</span>.
+                <span className="font-semibold text-white">Last 7 Days / Last 30 Days:</span> Rolling consistency windows showing <span className="text-emerald-300 font-medium">Total Hours | Avg/day</span>.
               </li>
               <li>
                 <span className="font-semibold text-white">Yearly / Custom:</span> Total accumulated hours in the selected period.

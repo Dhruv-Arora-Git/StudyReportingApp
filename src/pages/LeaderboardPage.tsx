@@ -26,7 +26,6 @@ import {
   formatHoursToHrMin,
   formatIstDateLabel,
   formatMinutesToHrMin,
-  getMonthRangeIst,
   getTodayIst,
   getYearRangeIst,
   shiftIstDate,
@@ -48,7 +47,7 @@ const MODE_TABS: { id: LeaderboardMode; label: string }[] = [
   { id: 'daily', label: 'Today' },
   { id: 'yesterday', label: 'Yesterday' },
   { id: 'weekly', label: 'Last 7 Days' },
-  { id: 'monthly', label: 'Monthly' },
+  { id: 'monthly', label: 'Last 30 Days' },
   { id: 'yearly', label: 'Yearly' },
   { id: 'custom', label: 'Custom' },
 ];
@@ -59,6 +58,7 @@ export function LeaderboardPage() {
   const todayIst = getTodayIst();
   const yesterdayIst = shiftIstDate(todayIst, -1);
   const last7Start = shiftIstDate(todayIst, -6);
+  const last30Start = shiftIstDate(todayIst, -29);
 
   const [mode, setMode] = useState<LeaderboardMode>('daily');
   const [category, setCategory] = useState<LeaderboardCategory>('all');
@@ -88,7 +88,7 @@ export function LeaderboardPage() {
     mode === 'weekly'
       ? 7
       : mode === 'monthly'
-        ? Math.max(1, Number(todayIst.slice(8, 10)) || 1)
+        ? 30
         : null;
 
   const periodLabel = useMemo(() => {
@@ -98,15 +98,14 @@ export function LeaderboardPage() {
       return `Last 7 Days · ${formatIstDateLabel(last7Start)} – ${formatIstDateLabel(todayIst)}`;
     }
     if (mode === 'monthly') {
-      const m = getMonthRangeIst(todayIst);
-      return `${formatIstDateLabel(m.start)} – ${formatIstDateLabel(m.end)}`;
+      return `Last 30 Days · ${formatIstDateLabel(last30Start)} – ${formatIstDateLabel(todayIst)}`;
     }
     if (mode === 'yearly') {
       const y = getYearRangeIst(todayIst);
       return `${formatIstDateLabel(y.start)} – ${formatIstDateLabel(y.end)}`;
     }
     return `${formatIstDateLabel(customStart)} – ${formatIstDateLabel(customEnd)}`;
-  }, [mode, todayIst, yesterdayIst, last7Start, customStart, customEnd]);
+  }, [mode, todayIst, yesterdayIst, last7Start, last30Start, customStart, customEnd]);
 
   const loadLeaderboard = useCallback(
     async (silent = false) => {
@@ -274,7 +273,7 @@ export function LeaderboardPage() {
     if (mode === 'daily') return 'Daily Recap';
     if (mode === 'yesterday') return 'Yesterday Recap';
     if (mode === 'weekly') return 'Last 7 Days Recap';
-    if (mode === 'monthly') return 'Monthly Recap';
+    if (mode === 'monthly') return 'Last 30 Days Recap';
     if (mode === 'yearly') return 'Yearly Recap';
     return 'Custom Recap';
   }, [mode]);

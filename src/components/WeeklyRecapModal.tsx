@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Share2, X } from 'lucide-react';
-import { formatHoursToHrMin, getTodayIst } from '../lib/dateIst';
+import { formatHoursToHrMin } from '../lib/dateIst';
 import type { LeaderboardEntry, LeaderboardMode } from '../types/database';
 
 interface WeeklyRecapModalProps {
@@ -422,7 +422,7 @@ export function WeeklyRecapModal({
         mode === 'weekly'
           ? 7
           : mode === 'monthly'
-            ? Math.max(1, Number(getTodayIst().slice(8, 10)) || 1)
+            ? 30
             : null;
 
       visibleHours.forEach((entry, i) => {
