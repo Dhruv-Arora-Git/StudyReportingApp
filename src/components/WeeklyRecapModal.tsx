@@ -126,7 +126,7 @@ export function WeeklyRecapModal({
     const count = visibleHours.length;
     const isCompactAll = scope === 'all' && count > 3;
     const marginX = 80;
-    const W = isSingleDay ? 1400 : 1200;
+    const W = 1400;
     const innerW = W - marginX * 2;
     const rowHeight = isSingleDay ? (isCompactAll ? 116 : 144) : isCompactAll ? 120 : 144;
     const rowStep = isSingleDay ? (isCompactAll ? 134 : 166) : isCompactAll ? 138 : 166;
@@ -226,7 +226,8 @@ export function WeeklyRecapModal({
       ctx.fillText(label, x + 26, y + 34);
 
       ctx.fillStyle = accent;
-      ctx.font = 'bold 40px JetBrains Mono, monospace';
+      const valFontSize = val.length >= 6 ? 34 : 40;
+      ctx.font = `bold ${valFontSize}px JetBrains Mono, monospace`;
       ctx.fillText(val, x + 26, y + 92);
       const valWidth = ctx.measureText(val).width;
 
