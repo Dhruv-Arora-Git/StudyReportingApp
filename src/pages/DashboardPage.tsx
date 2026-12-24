@@ -327,14 +327,22 @@ export function DashboardPage() {
               <span className="font-mono-num font-semibold text-emerald-300">{formatHoursToHrMin(weekAvgHours)}/day avg</span>
             </p>
           </div>
-          {streakInfo.nextMilestone && (
-            <div className="text-xs text-slate-400">
-              Next milestone:{' '}
-              <span className="font-mono-num font-semibold text-amber-300">
-                {profile.current_streak}/{streakInfo.nextMilestone}d
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+            <span>
+              Daily target:{' '}
+              <span className="font-mono-num font-semibold text-slate-200">
+                {formatHoursToHrMin(dailyTarget)}
               </span>
-            </div>
-          )}
+            </span>
+            {streakInfo.nextMilestone && (
+              <span>
+                · Next milestone:{' '}
+                <span className="font-mono-num font-semibold text-amber-300">
+                  {profile.current_streak}/{streakInfo.nextMilestone}d
+                </span>
+              </span>
+            )}
+          </div>
         </div>
 
         {loading ? (
@@ -342,38 +350,43 @@ export function DashboardPage() {
             <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
           </div>
         ) : (
-          <div className="mt-6 relative flex h-44 items-end justify-between gap-2 sm:gap-4 pt-6">
-            <div
-              className="pointer-events-none absolute inset-x-0 border-t border-dashed border-white/15"
-              style={{ bottom: `${Math.min(100, (dailyTarget / maxBarHours) * 100)}%` }}
-            >
-              <span className="absolute -top-5 right-0 text-xs font-mono-num text-slate-400">
-                {formatHoursToHrMin(dailyTarget)}
-              </span>
-            </div>
-
+          <div className="mt-6 flex h-44 items-end justify-between gap-2 sm:gap-4 pt-4">
             {weekDays.map((day, idx) => {
               const pctHeight = Math.min(100, Math.round((day.hours / maxBarHours) * 100));
               const barTheme = getPerformanceTheme(day.hours, dailyTarget);
               return (
                 <div key={day.date} className="flex flex-1 flex-col items-center gap-2 h-full justify-end">
-                  <span className="font-mono-num text-xs text-slate-400">
-                    {day.isSick ? 'Sick' : day.hours > 0 ? formatHoursToHrMin(day.hours) : '—'}
-                  </span>
-                  <div className="relative flex w-full max-w-[44px] flex-1 items-end rounded-xl bg-white/[0.06] p-1 border border-white/[0.06]">
-                    {day.isSick ? (
-                      <div className="w-full h-3 rounded-lg bg-sky-200" title="Sick Day" />
-                    ) : (
-                      <div
-                        className={`animate-bar-grow w-full rounded-lg ${
-                          day.hours > 0 ? barTheme.barClass : 'bg-white/[0.06]'
-                        }`}
-                        style={{
-                          height: `${Math.max(day.hours > 0 ? 8 : 4, pctHeight)}%`,
-                          animationDelay: `${idx * 50}ms`,
-                        }}
-                      />
+                  <div className="flex flex-col items-center gap-0.5 min-h-[20px] justify-end">
+                    {day.isSick && (
+                      <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                        Sick
+                      </span>
                     )}
+                    <span className="font-mono-num text-xs text-slate-300">
+                      {day.hours > 0 ? formatHoursToHrMin(day.hours) : day.isSick ? '0h' : '—'}
+                    </span>
+                  </div>
+                  <div
+                    className={`relative flex w-full max-w-[44px] flex-1 items-end rounded-xl p-1 border ${
+                      day.isSick
+                        ? 'border-sky-400/30 bg-sky-500/[0.08]'
+                        : 'border-white/[0.06] bg-white/[0.06]'
+                    }`}
+                    title={day.isSick ? `Sick Day · ${formatHoursToHrMin(day.hours)}` : undefined}
+                  >
+                    <div
+                      className={`animate-bar-grow w-full rounded-lg ${
+                        day.hours > 0
+                          ? barTheme.barClass
+                          : day.isSick
+                            ? 'bg-sky-300/50'
+                            : 'bg-white/[0.06]'
+                      }`}
+                      style={{
+                        height: `${Math.max(day.hours > 0 ? 8 : 4, pctHeight)}%`,
+                        animationDelay: `${idx * 50}ms`,
+                      }}
+                    />
                   </div>
                   <span className={`text-xs font-medium ${day.isToday ? 'text-blue-300 font-semibold' : 'text-slate-400'}`}>
                     {day.label}
