@@ -120,7 +120,7 @@ export function DashboardPage() {
   const openProfileEditor = () => {
     setEditName(profile.full_name);
     setEditCategory(profile.prep_category);
-    setEditTarget(String(profile.daily_target_hours));
+    setEditTarget(String(scheduledTarget ? scheduledTarget.daily_target_hours : profile.daily_target_hours));
     setEditExam(profile.target_exam);
     setEditingProfile(true);
   };
@@ -132,7 +132,10 @@ export function DashboardPage() {
       pushToast({ title: 'Invalid target', message: 'Enter between 2 and 18 hours.', variant: 'error' });
       return;
     }
-    const targetChanged = Math.abs(targetVal - Number(profile.daily_target_hours)) > 0.001;
+    const baselineTarget = Number(
+      scheduledTarget ? scheduledTarget.daily_target_hours : profile.daily_target_hours
+    );
+    const targetChanged = Math.abs(targetVal - baselineTarget) > 0.001;
     setSavingProfile(true);
     try {
       await updateOwnProfile({
@@ -367,9 +370,9 @@ export function DashboardPage() {
       {editingProfile && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
           <div className="glass-card animate-modal-pop w-full max-w-md rounded-2xl p-6">
-            <h3 className="font-display text-xl font-bold text-white">Update Study Target</h3>
+            <h3 className="font-display text-xl font-bold text-white">Update Profile &amp; Study Target</h3>
             <p className="mt-1 text-sm text-slate-400">
-              Applies from today onward; historical completion percentages stay preserved.
+              Profile details update immediately. Daily target changes take effect tomorrow at 3:00 AM IST.
             </p>
             <form onSubmit={handleSaveProfile} className="mt-4 space-y-4">
               <div>

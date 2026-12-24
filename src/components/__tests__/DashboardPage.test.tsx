@@ -89,9 +89,10 @@ describe('DashboardPage target change guardrails', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: /^Target$/i }));
-    expect(screen.getByText(/Changes take effect tomorrow at 3:00 AM IST/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Changes take effect tomorrow at 3:00 AM IST/i).length).toBeGreaterThanOrEqual(1);
 
     const targetInput = screen.getByLabelText('Daily Target (hrs)') as HTMLInputElement;
+    expect(targetInput.value).toBe('7');
     const modalForm = targetInput.closest('form')!;
 
     // Test < 2h rejection
