@@ -204,9 +204,9 @@ export function DashboardPage() {
       )}
 
       {/* 4 Clean KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div
-          className="glass-card glass-card-interactive animate-fade-in-up rounded-2xl p-5 sm:col-span-2 flex items-center justify-between gap-4"
+          className="glass-card glass-card-interactive animate-fade-in-up rounded-2xl p-4 sm:p-5 sm:col-span-2 flex items-center justify-between gap-3 sm:gap-4"
           style={{ animationDelay: '40ms' }}
         >
           <div className="min-w-0 flex-1">
@@ -223,10 +223,10 @@ export function DashboardPage() {
               )}
             </div>
             <div className="mt-2.5 flex items-baseline gap-2">
-              <span className={`font-mono-num text-4xl font-bold ${theme.textClass}`}>
+              <span className={`font-mono-num text-3xl sm:text-4xl font-bold ${theme.textClass}`}>
                 {formatHoursToHrMin(todayHours)}
               </span>
-              <span className="font-mono-num text-base text-slate-400">
+              <span className="font-mono-num text-sm sm:text-base text-slate-400">
                 / {formatHoursToHrMin(dailyTarget)}
               </span>
             </div>
@@ -244,8 +244,8 @@ export function DashboardPage() {
             )}
           </div>
 
-          <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
-            <svg className="h-24 w-24 -rotate-90" viewBox="0 0 96 96">
+          <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center">
+            <svg className="h-20 w-20 sm:h-24 sm:w-24 -rotate-90" viewBox="0 0 96 96">
               <circle cx="48" cy="48" r={ringRadius} fill="none" stroke="rgba(24,24,27,0.08)" strokeWidth="7" />
               <circle
                 cx="48"
@@ -326,7 +326,7 @@ export function DashboardPage() {
       />
 
       {/* Today's Sessions */}
-      <div className="glass-card animate-fade-in-up rounded-2xl p-6" style={{ animationDelay: '200ms' }}>
+      <div className="glass-card animate-fade-in-up rounded-2xl p-4 sm:p-6" style={{ animationDelay: '200ms' }}>
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-display text-lg font-semibold text-white">Today&apos;s Sessions</h2>

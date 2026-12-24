@@ -310,10 +310,10 @@ export function LeaderboardPage() {
             {entry.day_achievements.map((ach, i) => (
               <span
                 key={i}
-                className="inline-flex items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-200 max-w-full truncate"
+                className="inline-flex items-start gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] leading-snug text-emerald-200 max-w-full"
               >
-                <Sparkles className="h-3 w-3 shrink-0 text-emerald-400" />
-                <span className="truncate">{ach}</span>
+                <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-emerald-400" />
+                <span className="break-words">{ach}</span>
               </span>
             ))}
           </div>
@@ -406,10 +406,10 @@ export function LeaderboardPage() {
       {/* Header */}
       <div className="animate-fade-in-up flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-3xl font-bold text-white truncate">
+          <h1 className="font-display text-xl sm:text-3xl font-bold text-white">
             Leaderboard
           </h1>
-          <p className="text-[11px] sm:text-sm text-slate-400 truncate">
+          <p className="text-[11px] sm:text-sm text-slate-400 leading-snug">
             {periodLabel} <span className="hidden sm:inline text-slate-500">· Resets 3:00 AM IST</span>
           </p>
         </div>
@@ -461,14 +461,14 @@ export function LeaderboardPage() {
 
       {/* Filter Strip */}
       <div className="glass-card animate-fade-in-up rounded-xl sm:rounded-2xl p-2 sm:p-3 space-y-2" style={{ animationDelay: '40ms' }}>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-1 rounded-lg sm:rounded-xl bg-[#0A0D14] p-1 border border-white/[0.06]">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 rounded-lg sm:rounded-xl bg-[#0A0D14] p-1 border border-white/[0.06]">
             {MODE_TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setMode(tab.id)}
-                className={`shrink-0 whitespace-nowrap rounded-md sm:rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs sm:text-sm font-medium transition-all duration-150 ${
+                className={`whitespace-nowrap rounded-md sm:rounded-lg px-2 py-1.5 sm:px-3 sm:py-1.5 text-center text-xs sm:text-sm font-medium transition-all duration-150 ${
                   mode === tab.id
                     ? 'bg-blue-500 text-white shadow-sm font-semibold'
                     : 'text-slate-400 hover:text-slate-100'
@@ -589,7 +589,7 @@ export function LeaderboardPage() {
                 <div
                   key={entry.user_id}
                   style={{ animationDelay: `${idx * 45}ms` }}
-                  className={`animate-fade-in-up rounded-xl sm:rounded-2xl border p-3 sm:p-4 transition-all duration-200 ${rowClass} ${
+                  className={`animate-fade-in-up rounded-xl sm:rounded-2xl border p-2.5 sm:p-4 transition-all duration-200 ${rowClass} ${
                     isMe ? 'ring-1 ring-blue-400/40' : ''
                   }`}
                 >
@@ -603,10 +603,10 @@ export function LeaderboardPage() {
                         handleToggleExpand(entry.user_id);
                       }
                     }}
-                    className="cursor-pointer flex items-center justify-between gap-2.5 lg:flex-col lg:items-stretch lg:gap-3"
+                    className="cursor-pointer flex items-center justify-between gap-2 lg:flex-col lg:items-stretch lg:gap-3"
                   >
                     {/* Top row inside podium card */}
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                       <div
                         className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg border font-mono-num text-xs font-bold ${rankBadge}`}
                       >
@@ -628,8 +628,8 @@ export function LeaderboardPage() {
                       </Link>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <span className="truncate font-display text-sm sm:text-base font-bold text-white">
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                          <span className="font-display text-sm sm:text-base font-bold leading-snug text-white break-words">
                             {entry.full_name}
                           </span>
                           {entry.equipped_flair && (
@@ -652,9 +652,9 @@ export function LeaderboardPage() {
                             />
                           )}
                         </div>
-                        <p className="truncate text-[11px] sm:text-xs text-slate-400">
+                        <p className="mt-0.5 text-[11px] sm:text-xs leading-snug text-slate-400 break-words">
                           {entry.target_exam} ·{' '}
-                          <span className="text-amber-300 font-mono-num">🔥 {entry.current_streak}d</span>
+                          <span className="whitespace-nowrap text-amber-300 font-mono-num">🔥 {entry.current_streak}d</span>
                         </p>
                       </div>
                     </div>
@@ -698,12 +698,12 @@ export function LeaderboardPage() {
                           </div>
                         </div>
                       ) : avgDaysCount ? (
-                        <div className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2.5 py-1 font-mono-num">
-                          <span className="text-xs sm:text-sm font-bold text-white">
+                        <div className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 sm:gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2 py-1 sm:px-2.5 font-mono-num">
+                          <span className="text-[11px] sm:text-sm font-bold text-white">
                             {formatHoursToHrMin(periodHours)}
                           </span>
                           <span className="text-slate-600">|</span>
-                          <span className="text-xs sm:text-sm font-semibold text-emerald-300">
+                          <span className="text-[11px] sm:text-sm font-semibold text-emerald-300">
                             {formatHoursToHrMin(periodHours / avgDaysCount)}/d
                           </span>
                         </div>
@@ -737,7 +737,7 @@ export function LeaderboardPage() {
                 return (
                   <div
                     key={entry.user_id}
-                    className={`px-3.5 py-2.5 sm:px-5 sm:py-3 transition-colors hover:bg-white/[0.03] ${
+                    className={`px-3 py-2.5 sm:px-5 sm:py-3 transition-colors hover:bg-white/[0.03] ${
                       isMe ? 'bg-blue-500/[0.06]' : ''
                     }`}
                   >
@@ -751,10 +751,10 @@ export function LeaderboardPage() {
                           handleToggleExpand(entry.user_id);
                         }
                       }}
-                      className="cursor-pointer flex items-center justify-between gap-3"
+                      className="cursor-pointer flex items-center justify-between gap-2 sm:gap-3"
                     >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <span className="w-7 text-center font-mono-num text-xs sm:text-sm font-bold text-slate-400 shrink-0">
+                      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                        <span className="w-6 sm:w-7 text-center font-mono-num text-xs sm:text-sm font-bold text-slate-400 shrink-0">
                           #{entry.rank}
                         </span>
                         <Avatar
@@ -765,8 +765,8 @@ export function LeaderboardPage() {
                           size="sm"
                         />
                         <div className="min-w-0 flex-1 sm:flex-initial sm:min-w-[170px]">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate font-display text-sm sm:text-base font-semibold text-white">
+                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                            <span className="font-display text-sm sm:text-base font-semibold leading-snug text-white break-words">
                               {entry.full_name}
                             </span>
                             {entry.equipped_flair && (
@@ -789,8 +789,9 @@ export function LeaderboardPage() {
                               />
                             )}
                           </div>
-                          <p className="truncate text-[11px] sm:text-xs text-slate-400">
+                          <p className="mt-0.5 text-[11px] sm:text-xs leading-snug text-slate-400 break-words">
                             {entry.target_exam}
+                            <span className="sm:hidden text-amber-300 font-mono-num"> · 🔥 {entry.current_streak}d</span>
                           </p>
                         </div>
 
@@ -802,7 +803,7 @@ export function LeaderboardPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+                      <div className="flex items-center gap-1.5 sm:gap-5 shrink-0">
                         <span className="hidden sm:inline-flex items-center gap-1 font-mono-num text-xs font-semibold text-amber-300">
                           <Flame className="h-3.5 w-3.5 text-amber-400" />
                           {entry.current_streak}d
@@ -827,12 +828,12 @@ export function LeaderboardPage() {
                             )}
                           </div>
                         ) : avgDaysCount ? (
-                          <div className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2.5 py-1 font-mono-num">
-                            <span className="text-xs sm:text-sm font-bold text-white">
+                          <div className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 sm:gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2 py-1 sm:px-2.5 font-mono-num">
+                            <span className="text-[11px] sm:text-sm font-bold text-white">
                               {formatHoursToHrMin(periodHours)}
                             </span>
                             <span className="text-slate-600">|</span>
-                            <span className="text-xs sm:text-sm font-semibold text-emerald-300">
+                            <span className="text-[11px] sm:text-sm font-semibold text-emerald-300">
                               {formatHoursToHrMin(periodHours / avgDaysCount)}/d
                             </span>
                           </div>

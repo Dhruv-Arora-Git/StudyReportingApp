@@ -122,7 +122,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Mobile Top Bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/[0.07] bg-[#0D111A]/90 px-4 backdrop-blur-xl md:hidden">
+      <header className="sticky top-0 z-30 flex h-13 sm:h-14 items-center justify-between border-b border-white/[0.07] bg-[#0D111A]/90 px-3 sm:px-4 backdrop-blur-xl md:hidden">
         <Link to="/leaderboard" className="flex items-center gap-2 shrink-0">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500 text-white">
             <GraduationCap className="h-4 w-4" />
@@ -163,7 +163,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-5 sm:px-5 md:py-7 pb-24 md:pb-12 lg:px-6">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-2.5 py-4 sm:px-5 md:py-7 pb-24 md:pb-12 lg:px-6">
         {children}
       </main>
 

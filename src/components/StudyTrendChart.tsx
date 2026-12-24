@@ -116,29 +116,32 @@ export function StudyTrendChart({
   const hoveredDay = hoveredDate ? days.find((d) => d.date === hoveredDate) ?? null : null;
 
   return (
-    <div className="glass-card animate-fade-in-up rounded-2xl p-5 sm:p-6" style={{ animationDelay: '160ms' }}>
+    <div className="glass-card animate-fade-in-up rounded-2xl p-3.5 sm:p-6" style={{ animationDelay: '160ms' }}>
       {/* Header + Range Tabs */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="font-display text-lg font-semibold text-white">Study Consistency</h2>
-            <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono-num text-[11px] text-slate-300">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-base sm:text-lg font-semibold text-white">Study Consistency</h2>
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono-num text-[11px] text-slate-300 whitespace-nowrap">
               {targetHitDays}/{days.length}d target hit
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-400">
-            {formatIstDateLabel(startDate)} – {formatIstDateLabel(endDate)} ·{' '}
-            <span className="font-mono-num font-semibold text-slate-200">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-slate-400">
+            <span className="whitespace-nowrap">
+              {formatIstDateLabel(startDate)} – {formatIstDateLabel(endDate)}
+            </span>
+            <span className="text-slate-600">·</span>
+            <span className="font-mono-num font-semibold text-slate-200 whitespace-nowrap">
               {formatHoursToHrMin(totalHours)} total
             </span>
-            {' | '}
-            <span className="font-mono-num font-semibold text-emerald-300">
+            <span className="text-slate-600">|</span>
+            <span className="font-mono-num font-semibold text-emerald-300 whitespace-nowrap">
               {formatHoursToHrMin(avgHours)}/day avg
             </span>
             {nextMilestone && (
               <>
-                {' · '}
-                <span>
+                <span className="text-slate-600">·</span>
+                <span className="whitespace-nowrap">
                   Milestone:{' '}
                   <span className="font-mono-num font-semibold text-amber-300">
                     {currentStreak}/{nextMilestone}d
@@ -146,11 +149,11 @@ export function StudyTrendChart({
                 </span>
               </>
             )}
-          </p>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-white/[0.08] bg-[#0A0D14] p-1 text-xs">
+        <div className="flex items-center">
+          <div className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto rounded-xl border border-white/[0.08] bg-[#0A0D14] p-1 text-xs">
             {(
               [
                 { id: '7d', label: 'Last 7 Days' },
@@ -206,37 +209,40 @@ export function StudyTrendChart({
         </div>
       ) : (
         <div className="mt-5">
-          {/* Interactive Hover Readout */}
-          <div className="mb-2 flex h-5 items-center justify-between text-xs">
-            <span className="text-slate-500">
+          {/* Interactive Hover/Tap Readout */}
+          <div className="mb-2 flex min-h-[20px] flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+            <span className="text-slate-500 whitespace-nowrap">
               Daily target:{' '}
               <span className="font-mono-num font-semibold text-slate-300">
                 {formatHoursToHrMin(dailyTarget)}
               </span>
             </span>
             {hoveredDay ? (
-              <span className="font-mono-num text-slate-200">
+              <span className="font-mono-num text-slate-200 whitespace-nowrap">
                 {hoveredDay.fullLabel}:{' '}
                 <span className="font-bold text-white">{formatHoursToHrMin(hoveredDay.hours)}</span>{' '}
                 <span className="text-slate-400">({hoveredDay.pct}%)</span>
                 {hoveredDay.isSick && <span className="ml-1.5 text-sky-300">· Sick Day</span>}
               </span>
             ) : (
-              <span className="text-[11px] text-slate-500">Hover any bar for details</span>
+              <>
+                <span className="text-[11px] text-slate-500 sm:hidden">Tap any bar for details</span>
+                <span className="hidden text-[11px] text-slate-500 sm:inline">Hover any bar for details</span>
+              </>
             )}
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex gap-1.5 sm:gap-3">
             {/* Y-axis labels */}
-            <div className="flex h-48 flex-col justify-between py-0.5 text-right font-mono-num text-[10px] text-slate-500 shrink-0 w-7">
+            <div className="flex h-44 sm:h-48 flex-col justify-between py-0.5 text-right font-mono-num text-[10px] text-slate-500 shrink-0 w-5 sm:w-7">
               <span>{yMax}h</span>
               <span>{Math.round(yMax / 2)}h</span>
               <span>0h</span>
             </div>
 
             {/* Bars + Gridlines */}
-            <div className="relative flex-1">
-              <div className="relative flex h-48 items-end gap-1 sm:gap-2 border-b border-l border-white/[0.08] px-1 sm:px-2">
+            <div className="relative flex-1 min-w-0">
+              <div className="relative flex h-44 sm:h-48 items-end gap-1.5 sm:gap-2 border-b border-l border-white/[0.08] px-1 sm:px-2">
                 {/* Horizontal gridlines */}
                 <div className="pointer-events-none absolute inset-x-0 top-0 border-t border-white/[0.05]" />
                 <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-white/[0.05]" />
@@ -255,13 +261,14 @@ export function StudyTrendChart({
                   return (
                     <div
                       key={day.date}
+                      onClick={() => setHoveredDate((prev) => (prev === day.date ? null : day.date))}
                       onMouseEnter={() => setHoveredDate(day.date)}
                       onMouseLeave={() => setHoveredDate(null)}
-                      className="group relative flex h-full flex-1 flex-col items-center justify-end"
+                      className="group relative flex h-full flex-1 min-w-0 cursor-pointer flex-col items-center justify-end"
                     >
                       {!isDense && (
                         <span
-                          className={`mb-1 font-mono-num text-[11px] leading-none transition-opacity ${
+                          className={`mb-1 whitespace-nowrap font-mono-num text-[9.5px] sm:text-[11px] leading-none tracking-tight transition-opacity ${
                             day.hours > 0 ? 'text-slate-300' : 'text-slate-600'
                           }`}
                         >
@@ -290,7 +297,7 @@ export function StudyTrendChart({
               </div>
 
               {/* X-axis Labels */}
-              <div className="mt-2 flex items-center gap-1 sm:gap-2 px-1 sm:px-2">
+              <div className="mt-2 flex items-center gap-1.5 sm:gap-2 px-1 sm:px-2">
                 {days.map((day, idx) => {
                   const showTick =
                     !isDense ||
@@ -301,7 +308,7 @@ export function StudyTrendChart({
                   return (
                     <div key={day.date} className="flex flex-1 flex-col items-center min-w-0">
                       <span
-                        className={`text-[10px] sm:text-[11px] truncate ${
+                        className={`text-[10px] sm:text-[11px] whitespace-nowrap ${
                           day.isToday ? 'font-semibold text-blue-300' : 'text-slate-400'
                         }`}
                       >
@@ -322,7 +329,7 @@ export function StudyTrendChart({
       )}
 
       {/* Legend */}
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.08] pt-3 text-xs text-slate-400">
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1.5 border-t border-white/[0.08] pt-3 text-[11px] sm:text-xs text-slate-400">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-amber-500" /> Yellow = 50% streak
         </span>

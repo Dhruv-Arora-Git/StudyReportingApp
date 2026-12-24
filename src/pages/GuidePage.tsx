@@ -141,7 +141,7 @@ export function GuidePage() {
       {/* 1. Study Day & Logging */}
       <section
         id="study-day"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-5 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
       >
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
@@ -202,7 +202,7 @@ export function GuidePage() {
       {/* 2. Leaderboard & Tie-Breakers */}
       <section
         id="leaderboard"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-5 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
       >
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
@@ -291,7 +291,7 @@ export function GuidePage() {
       {/* 3. SPARKS Economy */}
       <section
         id="sparks"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-5 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
       >
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
@@ -353,7 +353,7 @@ export function GuidePage() {
       {/* 4. Streaks, Targets & Sick Days */}
       <section
         id="streaks"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-5 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
       >
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
@@ -405,7 +405,7 @@ export function GuidePage() {
       {/* 5. Shop, Perks, Cosmetics & My Treats */}
       <section
         id="shop"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-5 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
       >
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
@@ -495,7 +495,7 @@ export function GuidePage() {
       {/* 6. Achievement Badges */}
       <section
         id="badges"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-5 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -534,7 +534,7 @@ export function GuidePage() {
                     >
                       <BadgeGlyph iconKey={badge.icon_key} category={badge.category} size="sm" />
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-white truncate">{badge.name}</p>
+                        <p className="text-sm font-semibold leading-snug text-white break-words">{badge.name}</p>
                         <p className="mt-0.5 text-xs text-slate-400 leading-snug">
                           {badge.description}
                         </p>
