@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Share2, X } from 'lucide-react';
-import { formatHours } from '../lib/dateIst';
+import { formatHours, getTodayIst } from '../lib/dateIst';
 import type { LeaderboardEntry, LeaderboardMode } from '../types/database';
 
 interface WeeklyRecapModalProps {
@@ -404,6 +404,13 @@ export function WeeklyRecapModal({
       ctx.font = 'bold 30px Plus Jakarta Sans, Inter, system-ui, sans-serif';
       ctx.fillText('Standings', marginX, 396);
 
+      const avgDays =
+        mode === 'weekly'
+          ? 7
+          : mode === 'monthly'
+            ? Math.max(1, Number(getTodayIst().slice(8, 10)) || 1)
+            : null;
+
       visibleHours.forEach((entry, i) => {
         const y = listTopY + i * rowStep;
         const st = i < 3 ? tierStyles[i] : neutralStyle;
@@ -423,15 +430,17 @@ export function WeeklyRecapModal({
 
         ctx.fillStyle = '#FFFFFF';
         ctx.font = isCompactAll ? 'bold 33px Inter, system-ui, sans-serif' : 'bold 36px Inter, system-ui, sans-serif';
-        ctx.fillText(fitText(ctx, entry.full_name, 580), marginX + 132, y + (isCompactAll ? 56 : 66));
+        ctx.fillText(fitText(ctx, entry.full_name, 500), marginX + 132, y + (isCompactAll ? 56 : 66));
 
         ctx.fillStyle = '#94A3B8';
         ctx.font = isCompactAll ? '500 23px Inter, system-ui, sans-serif' : '500 25px Inter, system-ui, sans-serif';
         ctx.fillText(`${entry.target_exam} · ${entry.current_streak}d streak`, marginX + 132, y + (isCompactAll ? 92 : 106));
 
-        const hrsText = `${formatHours(hrs)} hrs`;
+        const hrsText = avgDays
+          ? `${formatHours(hrs)}h | ${formatHours(Math.round((hrs / avgDays) * 100) / 100)}h/d`
+          : `${formatHours(hrs)} hrs`;
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = isCompactAll ? 'bold 33px JetBrains Mono, monospace' : 'bold 36px JetBrains Mono, monospace';
+        ctx.font = isCompactAll ? 'bold 30px JetBrains Mono, monospace' : 'bold 33px JetBrains Mono, monospace';
         const metrics = ctx.measureText(hrsText);
         ctx.fillText(hrsText, W - marginX - 32 - metrics.width, y + (isCompactAll ? 72 : 84));
       });

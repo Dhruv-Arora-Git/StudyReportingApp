@@ -132,12 +132,13 @@ describe('LeaderboardPage', () => {
       expect(screen.getByText('View Full Profile')).toBeInTheDocument();
     });
 
-    // Switch to Weekly
-    fireEvent.click(screen.getByRole('button', { name: 'Weekly' }));
+    // Switch to Last 7 Days
+    fireEvent.click(screen.getByRole('button', { name: 'Last 7 Days' }));
 
     await waitFor(() => {
       expect(spy).toHaveBeenCalledWith(expect.objectContaining({ mode: 'weekly' }));
-      expect(screen.getAllByText('48.5 hrs').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('48.5h').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('6.93h/d').length).toBeGreaterThanOrEqual(1);
       expect(screen.queryByText('/ 9h')).not.toBeInTheDocument();
     });
   });

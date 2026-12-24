@@ -29,7 +29,6 @@ import {
   formatMinutesToHrMin,
   getMonthRangeIst,
   getTodayIst,
-  getWeekRangeIst,
   getYearRangeIst,
   shiftIstDate,
 } from '../lib/dateIst';
@@ -49,7 +48,7 @@ import type {
 const MODE_TABS: { id: LeaderboardMode; label: string }[] = [
   { id: 'daily', label: 'Today' },
   { id: 'yesterday', label: 'Yesterday' },
-  { id: 'weekly', label: 'Weekly' },
+  { id: 'weekly', label: 'Last 7 Days' },
   { id: 'monthly', label: 'Monthly' },
   { id: 'yearly', label: 'Yearly' },
   { id: 'custom', label: 'Custom' },
@@ -60,7 +59,7 @@ export function LeaderboardPage() {
   const { pushToast } = useToast();
   const todayIst = getTodayIst();
   const yesterdayIst = shiftIstDate(todayIst, -1);
-  const weekRange = useMemo(() => getWeekRangeIst(todayIst), [todayIst]);
+  const last7Start = shiftIstDate(todayIst, -6);
 
   const [mode, setMode] = useState<LeaderboardMode>('daily');
   const [category, setCategory] = useState<LeaderboardCategory>('all');
@@ -87,12 +86,18 @@ export function LeaderboardPage() {
 
   const isSingleDayView = mode === 'daily' || mode === 'yesterday';
   const activeDayDate = mode === 'yesterday' ? yesterdayIst : todayIst;
+  const avgDaysCount =
+    mode === 'weekly'
+      ? 7
+      : mode === 'monthly'
+        ? Math.max(1, Number(todayIst.slice(8, 10)) || 1)
+        : null;
 
   const periodLabel = useMemo(() => {
     if (mode === 'daily') return `Today · ${formatIstDateLabel(todayIst)}`;
     if (mode === 'yesterday') return `Yesterday · ${formatIstDateLabel(yesterdayIst)}`;
     if (mode === 'weekly') {
-      return `${formatIstDateLabel(weekRange.start)} – ${formatIstDateLabel(weekRange.end)}`;
+      return `Last 7 Days · ${formatIstDateLabel(last7Start)} – ${formatIstDateLabel(todayIst)}`;
     }
     if (mode === 'monthly') {
       const m = getMonthRangeIst(todayIst);
@@ -103,7 +108,7 @@ export function LeaderboardPage() {
       return `${formatIstDateLabel(y.start)} – ${formatIstDateLabel(y.end)}`;
     }
     return `${formatIstDateLabel(customStart)} – ${formatIstDateLabel(customEnd)}`;
-  }, [mode, todayIst, yesterdayIst, weekRange, customStart, customEnd]);
+  }, [mode, todayIst, yesterdayIst, last7Start, customStart, customEnd]);
 
   const loadLeaderboard = useCallback(
     async (silent = false) => {
@@ -270,7 +275,7 @@ export function LeaderboardPage() {
   const recapTitle = useMemo(() => {
     if (mode === 'daily') return 'Daily Recap';
     if (mode === 'yesterday') return 'Yesterday Recap';
-    if (mode === 'weekly') return 'Weekly Recap';
+    if (mode === 'weekly') return 'Last 7 Days Recap';
     if (mode === 'monthly') return 'Monthly Recap';
     if (mode === 'yearly') return 'Yearly Recap';
     return 'Custom Recap';
@@ -714,6 +719,16 @@ export function LeaderboardPage() {
                             )}
                           </div>
                         </div>
+                      ) : avgDaysCount ? (
+                        <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2.5 py-1 font-mono-num">
+                          <span className="text-xs sm:text-sm font-bold text-white">
+                            {formatHours(periodHours)}h
+                          </span>
+                          <span className="text-slate-600">|</span>
+                          <span className="text-xs sm:text-sm font-semibold text-emerald-300">
+                            {formatHours(Math.round((periodHours / avgDaysCount) * 100) / 100)}h/d
+                          </span>
+                        </div>
                       ) : (
                         <div className="text-right">
                           <span className="font-mono-num text-sm sm:text-lg font-bold text-white">
@@ -832,6 +847,16 @@ export function LeaderboardPage() {
                                 ({entry.completion_pct ?? 0}%)
                               </span>
                             )}
+                          </div>
+                        ) : avgDaysCount ? (
+                          <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2.5 py-1 font-mono-num">
+                            <span className="text-xs sm:text-sm font-bold text-white">
+                              {formatHours(periodHours)}h
+                            </span>
+                            <span className="text-slate-600">|</span>
+                            <span className="text-xs sm:text-sm font-semibold text-emerald-300">
+                              {formatHours(Math.round((periodHours / avgDaysCount) * 100) / 100)}h/d
+                            </span>
                           </div>
                         ) : (
                           <span className="font-mono-num text-sm sm:text-base font-bold text-white min-w-[70px] text-right">

@@ -25,7 +25,6 @@ import {
   formatMinutesToHrMin,
   formatShortDayLabel,
   getTodayIst,
-  getWeekRangeIst,
   shiftIstDate,
 } from '../lib/dateIst';
 import {
@@ -40,7 +39,10 @@ export function DashboardPage() {
   const { pushToast } = useToast();
 
   const todayIst = getTodayIst();
-  const weekRange = useMemo(() => getWeekRangeIst(todayIst), [todayIst]);
+  const last7Range = useMemo(
+    () => ({ start: shiftIstDate(todayIst, -6), end: todayIst }),
+    [todayIst]
+  );
 
   const [weekReports, setWeekReports] = useState<StudyReport[]>([]);
   const [sickDays, setSickDays] = useState<SickDay[]>([]);
@@ -61,7 +63,7 @@ export function DashboardPage() {
     setErrorMsg(null);
     try {
       const [reports, sick, lb] = await Promise.all([
-        fetchMyReportsInRange(profile.id, weekRange.start, weekRange.end),
+        fetchMyReportsInRange(profile.id, last7Range.start, last7Range.end),
         fetchMySickDays(profile.id),
         fetchLeaderboard({ mode: 'daily', category: 'all' }),
       ]);
@@ -74,7 +76,7 @@ export function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [profile, weekRange.start, weekRange.end]);
+  }, [profile, last7Range.start, last7Range.end]);
 
   useEffect(() => {
     loadDashboard();
@@ -105,7 +107,7 @@ export function DashboardPage() {
             : '#D4D4D8';
 
   const weekDays = Array.from({ length: 7 }, (_, i) => {
-    const date = shiftIstDate(weekRange.start, i);
+    const date = shiftIstDate(last7Range.start, i);
     const mins = weekReports
       .filter((r) => r.study_date === date)
       .reduce((sum, r) => sum + r.duration_minutes, 0);
@@ -113,7 +115,7 @@ export function DashboardPage() {
     const isSick = sickDays.some((sd) => sd.sick_date === date && sd.status === 'approved');
     return {
       date,
-      label: formatShortDayLabel(date),
+      label: date === todayIst ? 'Today' : formatShortDayLabel(date),
       hours: hrs,
       isToday: date === todayIst,
       isSick,
@@ -121,6 +123,7 @@ export function DashboardPage() {
   });
 
   const weekTotalHours = Math.round(weekDays.reduce((s, d) => s + d.hours, 0) * 100) / 100;
+  const weekAvgHours = Math.round((weekTotalHours / 7) * 100) / 100;
   const maxBarHours = Math.max(dailyTarget, ...weekDays.map((d) => d.hours), 1);
   const streakInfo = getStreakMilestoneProgress(profile.current_streak);
 
@@ -312,14 +315,16 @@ export function DashboardPage() {
         </Link>
       </div>
 
-      {/* Weekly Summary Chart */}
+      {/* Last 7 Days Summary Chart */}
       <div className="glass-card animate-fade-in-up rounded-2xl p-6" style={{ animationDelay: '160ms' }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-lg font-semibold text-white">This Week (Mon–Sun)</h2>
+            <h2 className="font-display text-lg font-semibold text-white">Last 7 Days</h2>
             <p className="text-xs text-slate-400">
-              {formatIstDateLabel(weekRange.start)} – {formatIstDateLabel(weekRange.end)} ·{' '}
+              {formatIstDateLabel(last7Range.start)} – {formatIstDateLabel(last7Range.end)} ·{' '}
               <span className="font-mono-num font-semibold text-slate-200">{formatHours(weekTotalHours)}h total</span>
+              {' | '}
+              <span className="font-mono-num font-semibold text-emerald-300">{formatHours(weekAvgHours)}h/day avg</span>
             </p>
           </div>
           {streakInfo.nextMilestone && (
