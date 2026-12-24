@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
+import { StudyTrendChart, type ChartRangeMode } from '../components/StudyTrendChart';
 import {
   fetchLeaderboard,
   fetchMyReportsInRange,
@@ -23,7 +24,6 @@ import {
   formatHoursToHrMin,
   formatIstDateLabel,
   formatMinutesToHrMin,
-  formatShortDayLabel,
   getTodayIst,
   shiftIstDate,
 } from '../lib/dateIst';
@@ -39,10 +39,19 @@ export function DashboardPage() {
   const { pushToast } = useToast();
 
   const todayIst = getTodayIst();
-  const last7Range = useMemo(
-    () => ({ start: shiftIstDate(todayIst, -6), end: todayIst }),
-    [todayIst]
-  );
+  const [chartRangeMode, setChartRangeMode] = useState<ChartRangeMode>('7d');
+  const [chartCustomStart, setChartCustomStart] = useState(() => shiftIstDate(todayIst, -13));
+  const [chartCustomEnd, setChartCustomEnd] = useState(todayIst);
+
+  const chartFetchStart = useMemo(() => {
+    const start =
+      chartRangeMode === '7d'
+        ? shiftIstDate(todayIst, -6)
+        : chartRangeMode === '30d'
+          ? shiftIstDate(todayIst, -29)
+          : chartCustomStart;
+    return start < todayIst ? start : todayIst;
+  }, [chartRangeMode, chartCustomStart, todayIst]);
 
   const [weekReports, setWeekReports] = useState<StudyReport[]>([]);
   const [sickDays, setSickDays] = useState<SickDay[]>([]);
@@ -63,7 +72,7 @@ export function DashboardPage() {
     setErrorMsg(null);
     try {
       const [reports, sick, lb] = await Promise.all([
-        fetchMyReportsInRange(profile.id, last7Range.start, last7Range.end),
+        fetchMyReportsInRange(profile.id, chartFetchStart, todayIst),
         fetchMySickDays(profile.id),
         fetchLeaderboard({ mode: 'daily', category: 'all' }),
       ]);
@@ -76,7 +85,7 @@ export function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [profile, last7Range.start, last7Range.end]);
+  }, [profile, chartFetchStart, todayIst]);
 
   useEffect(() => {
     loadDashboard();
@@ -106,25 +115,6 @@ export function DashboardPage() {
             ? '#F43F5E'
             : '#D4D4D8';
 
-  const weekDays = Array.from({ length: 7 }, (_, i) => {
-    const date = shiftIstDate(last7Range.start, i);
-    const mins = weekReports
-      .filter((r) => r.study_date === date)
-      .reduce((sum, r) => sum + r.duration_minutes, 0);
-    const hrs = Math.round((mins / 60) * 100) / 100;
-    const isSick = sickDays.some((sd) => sd.sick_date === date && sd.status === 'approved');
-    return {
-      date,
-      label: date === todayIst ? 'Today' : formatShortDayLabel(date),
-      hours: hrs,
-      isToday: date === todayIst,
-      isSick,
-    };
-  });
-
-  const weekTotalHours = Math.round(weekDays.reduce((s, d) => s + d.hours, 0) * 100) / 100;
-  const weekAvgHours = Math.round((weekTotalHours / 7) * 100) / 100;
-  const maxBarHours = Math.max(dailyTarget, ...weekDays.map((d) => d.hours), 1);
   const streakInfo = getStreakMilestoneProgress(profile.current_streak);
 
   const openProfileEditor = () => {
@@ -315,99 +305,22 @@ export function DashboardPage() {
         </Link>
       </div>
 
-      {/* Last 7 Days Summary Chart */}
-      <div className="glass-card animate-fade-in-up rounded-2xl p-6" style={{ animationDelay: '160ms' }}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-display text-lg font-semibold text-white">Last 7 Days</h2>
-            <p className="text-xs text-slate-400">
-              {formatIstDateLabel(last7Range.start)} – {formatIstDateLabel(last7Range.end)} ·{' '}
-              <span className="font-mono-num font-semibold text-slate-200">{formatHoursToHrMin(weekTotalHours)} total</span>
-              {' | '}
-              <span className="font-mono-num font-semibold text-emerald-300">{formatHoursToHrMin(weekAvgHours)}/day avg</span>
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-            <span>
-              Daily target:{' '}
-              <span className="font-mono-num font-semibold text-slate-200">
-                {formatHoursToHrMin(dailyTarget)}
-              </span>
-            </span>
-            {streakInfo.nextMilestone && (
-              <span>
-                · Next milestone:{' '}
-                <span className="font-mono-num font-semibold text-amber-300">
-                  {profile.current_streak}/{streakInfo.nextMilestone}d
-                </span>
-              </span>
-            )}
-          </div>
-        </div>
-
-        {loading ? (
-          <div className="flex h-44 items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
-          </div>
-        ) : (
-          <div className="mt-6 flex h-44 items-end justify-between gap-2 sm:gap-4 pt-4">
-            {weekDays.map((day, idx) => {
-              const pctHeight = Math.min(100, Math.round((day.hours / maxBarHours) * 100));
-              const barTheme = getPerformanceTheme(day.hours, dailyTarget);
-              return (
-                <div key={day.date} className="flex flex-1 flex-col items-center gap-2 h-full justify-end">
-                  <div className="flex flex-col items-center gap-0.5 min-h-[20px] justify-end">
-                    {day.isSick && (
-                      <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
-                        Sick
-                      </span>
-                    )}
-                    <span className="font-mono-num text-xs text-slate-300">
-                      {day.hours > 0 ? formatHoursToHrMin(day.hours) : day.isSick ? '0h' : '—'}
-                    </span>
-                  </div>
-                  <div
-                    className={`relative flex w-full max-w-[44px] flex-1 items-end rounded-xl p-1 border ${
-                      day.isSick
-                        ? 'border-sky-400/30 bg-sky-500/[0.08]'
-                        : 'border-white/[0.06] bg-white/[0.06]'
-                    }`}
-                    title={day.isSick ? `Sick Day · ${formatHoursToHrMin(day.hours)}` : undefined}
-                  >
-                    <div
-                      className={`animate-bar-grow w-full rounded-lg ${
-                        day.hours > 0
-                          ? barTheme.barClass
-                          : day.isSick
-                            ? 'bg-sky-300/50'
-                            : 'bg-white/[0.06]'
-                      }`}
-                      style={{
-                        height: `${Math.max(day.hours > 0 ? 8 : 4, pctHeight)}%`,
-                        animationDelay: `${idx * 50}ms`,
-                      }}
-                    />
-                  </div>
-                  <span className={`text-xs font-medium ${day.isToday ? 'text-blue-300 font-semibold' : 'text-slate-400'}`}>
-                    {day.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-        <div className="mt-4 pt-3 border-t border-white/[0.08] flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-amber-500/100" /> Yellow = 50% streak
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-sky-500/100" /> Blue = 75%+
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500/150" /> Green = 100% target
-          </span>
-        </div>
-      </div>
+      {/* Study Consistency Chart (7d / 30d / Custom) */}
+      <StudyTrendChart
+        todayIst={todayIst}
+        dailyTarget={dailyTarget}
+        reports={weekReports}
+        sickDays={sickDays}
+        loading={loading}
+        rangeMode={chartRangeMode}
+        customStart={chartCustomStart}
+        customEnd={chartCustomEnd}
+        onRangeModeChange={setChartRangeMode}
+        onCustomStartChange={setChartCustomStart}
+        onCustomEndChange={setChartCustomEnd}
+        currentStreak={profile.current_streak}
+        nextMilestone={streakInfo.nextMilestone}
+      />
 
       {/* Today's Sessions */}
       <div className="glass-card animate-fade-in-up rounded-2xl p-6" style={{ animationDelay: '200ms' }}>
