@@ -720,7 +720,7 @@ export function LeaderboardPage() {
                           </div>
                         </div>
                       ) : avgDaysCount ? (
-                        <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2.5 py-1 font-mono-num">
+                        <div className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2.5 py-1 font-mono-num">
                           <span className="text-xs sm:text-sm font-bold text-white">
                             {formatHoursToHrMin(periodHours)}
                           </span>
@@ -849,7 +849,7 @@ export function LeaderboardPage() {
                             )}
                           </div>
                         ) : avgDaysCount ? (
-                          <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2.5 py-1 font-mono-num">
+                          <div className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-white/10 bg-[#0A0D14]/60 px-2.5 py-1 font-mono-num">
                             <span className="text-xs sm:text-sm font-bold text-white">
                               {formatHoursToHrMin(periodHours)}
                             </span>
