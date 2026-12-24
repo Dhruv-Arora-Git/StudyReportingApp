@@ -124,15 +124,15 @@ export function WeeklyRecapModal({
     if (!ctx) return;
 
     const count = visibleHours.length;
-    const isCompactAll = scope === 'all' && count > 3;
-    const marginX = 80;
-    const W = 1400;
+    const isCompactAll = false; // Always use full generous row sizing regardless of student count
+    const marginX = 88;
+    const W = 1600;
     const innerW = W - marginX * 2;
-    const rowHeight = isSingleDay ? (isCompactAll ? 116 : 144) : isCompactAll ? 120 : 144;
-    const rowStep = isSingleDay ? (isCompactAll ? 134 : 166) : isCompactAll ? 138 : 166;
-    const listTopY = 428;
+    const rowHeight = 148;
+    const rowStep = 170;
+    const listTopY = 436;
 
-    const H = Math.max(1200, listTopY + count * rowStep + 120);
+    const H = Math.max(1240, listTopY + count * rowStep + 128);
     const SCALE = 2; // 2x HiDPI for crisp HD PNG output
     canvas.width = W * SCALE;
     canvas.height = H * SCALE;
@@ -513,7 +513,7 @@ export function WeeklyRecapModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-      <div className="glass-card animate-modal-pop w-full max-w-2xl rounded-2xl p-5 sm:p-6">
+      <div className="glass-card animate-modal-pop w-full max-w-4xl rounded-2xl p-5 sm:p-6">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-display text-lg font-bold text-white">{title} Card</h3>
@@ -553,7 +553,7 @@ export function WeeklyRecapModal({
         <canvas ref={canvasRef} className="hidden" />
 
         {dataUrl && (
-          <div className="mt-3 max-h-[60vh] overflow-y-auto rounded-xl border border-white/10">
+          <div className="mt-3 max-h-[74vh] overflow-y-auto rounded-xl border border-white/10">
             <img src={dataUrl} alt={`${title} Preview`} className="w-full h-auto block" />
           </div>
         )}
