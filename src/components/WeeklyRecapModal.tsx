@@ -362,10 +362,13 @@ export function WeeklyRecapModal({
           const metricText = isMissedYesterday
             ? 'No report'
             : metricMode === 'hours'
-              ? entry.daily_target_hours
-                ? `${formatHoursToHrMin(hrs)}/${formatHoursToHrMin(Number(entry.daily_target_hours))}`
-                : formatHoursToHrMin(hrs)
+              ? formatHoursToHrMin(hrs)
               : `${entry.completion_pct ?? 0}%`;
+
+          const targetSubText =
+            !isMissedYesterday && metricMode === 'hours' && entry.daily_target_hours
+              ? `/ ${formatHoursToHrMin(Number(entry.daily_target_hours))}`
+              : null;
 
           ctx.font = isMissedYesterday
             ? isCompactAll
@@ -380,9 +383,19 @@ export function WeeklyRecapModal({
               ? '#34D399'
               : '#FFFFFF';
           const metricMetrics = ctx.measureText(metricText);
-          ctx.fillText(metricText, colX + colW - 24 - metricMetrics.width, y + (isCompactAll ? 68 : 82));
+          const metricY = targetSubText ? y + (isCompactAll ? 52 : 62) : y + (isCompactAll ? 68 : 82);
+          ctx.fillText(metricText, colX + colW - 24 - metricMetrics.width, metricY);
 
-          const nameMaxW = colW - 96 - metricMetrics.width - 30;
+          let rightBlockW = metricMetrics.width;
+          if (targetSubText) {
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = isCompactAll ? '500 20px JetBrains Mono, monospace' : '500 22px JetBrains Mono, monospace';
+            const subMetrics = ctx.measureText(targetSubText);
+            rightBlockW = Math.max(rightBlockW, subMetrics.width);
+            ctx.fillText(targetSubText, colX + colW - 24 - subMetrics.width, y + (isCompactAll ? 86 : 102));
+          }
+
+          const nameMaxW = colW - 96 - rightBlockW - 30;
           ctx.fillStyle = '#FFFFFF';
           ctx.font = isCompactAll ? 'bold 28px Inter, system-ui, sans-serif' : 'bold 32px Inter, system-ui, sans-serif';
           ctx.fillText(fitText(ctx, entry.full_name, nameMaxW), colX + 96, y + (isCompactAll ? 52 : 62));
