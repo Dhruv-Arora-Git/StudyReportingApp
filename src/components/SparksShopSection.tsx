@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import {
   Check,
+  Crown,
   Gift,
   Loader2,
+  Palette,
   Plus,
   Shield,
   SlidersHorizontal,
@@ -23,7 +25,13 @@ import {
 import { formatIstDateLabel, getTodayIst } from '../lib/dateIst';
 import { formatSparks } from '../lib/gamification';
 import { useToast } from '../contexts/ToastContext';
-import { Avatar } from './Avatar';
+import {
+  Avatar,
+  AVATAR_BACKGROUNDS,
+  AVATAR_PRESETS,
+  getInitials,
+  SIGNATURE_FONTS,
+} from './Avatar';
 import type {
   PerkUsage,
   PersonalReward,
@@ -90,11 +98,40 @@ export function SparksShopSection({
     newBalance: number;
   } | null>(null);
 
+  const [selectedIconId, setSelectedIconId] = useState(() => {
+    if (profile.avatar_url?.startsWith('icon:')) {
+      return profile.avatar_url.slice(5).split('|')[0] || AVATAR_PRESETS[0].id;
+    }
+    return AVATAR_PRESETS[0].id;
+  });
+  const [selectedIconBg, setSelectedIconBg] = useState(() => {
+    if (profile.avatar_url?.startsWith('icon:')) {
+      return profile.avatar_url.slice(5).split('|')[1] || '';
+    }
+    return '';
+  });
+  const [selectedSigFont, setSelectedSigFont] = useState(() => {
+    if (profile.avatar_url?.startsWith('sig:')) {
+      return profile.avatar_url.slice(4).split('|')[0] || SIGNATURE_FONTS[0].id;
+    }
+    return SIGNATURE_FONTS[0].id;
+  });
+  const [selectedSigBg, setSelectedSigBg] = useState(() => {
+    if (profile.avatar_url?.startsWith('sig:')) {
+      return profile.avatar_url.slice(4).split('|')[1] || AVATAR_BACKGROUNDS[1].id;
+    }
+    return AVATAR_BACKGROUNDS[1].id;
+  });
+
   const inventoryMap = new Map(inventory.map((i) => [i.item_id, i]));
   const perks = shopItems.filter((i) => i.category === 'perk' && i.is_active);
   const frames = shopItems.filter((i) => i.category === 'frame' && i.is_active);
   const flairItem = shopItems.find((i) => i.id === 'flair_custom' && i.is_active);
   const flairUnlocked = (inventoryMap.get('flair_custom')?.quantity ?? 0) > 0;
+  const iconPackItem = shopItems.find((i) => i.id === 'avatar_icon_pack' && i.is_active);
+  const iconPackUnlocked = (inventoryMap.get('avatar_icon_pack')?.quantity ?? 0) > 0;
+  const sigItem = shopItems.find((i) => i.id === 'avatar_signature' && i.is_active);
+  const sigUnlocked = (inventoryMap.get('avatar_signature')?.quantity ?? 0) > 0;
 
   const handleBuy = async (item: ShopItem) => {
     setBusyId(item.id);
@@ -146,6 +183,19 @@ export function SparksShopSection({
       pushToast({ title: value ? 'Flair updated' : 'Flair cleared', variant: 'success' });
     } catch (err) {
       pushToast({ title: 'Update failed', message: err instanceof Error ? err.message : 'Could not update flair.', variant: 'error' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleEquipAvatar = async (value: string | null) => {
+    setBusyId('equip:avatar');
+    try {
+      await equipCosmetic('avatar', value);
+      await onRefreshAll();
+      pushToast({ title: value ? 'Avatar updated!' : 'Avatar reset to default', variant: 'success' });
+    } catch (err) {
+      pushToast({ title: 'Update failed', message: err instanceof Error ? err.message : 'Could not update avatar.', variant: 'error' });
     } finally {
       setBusyId(null);
     }
@@ -664,6 +714,244 @@ export function SparksShopSection({
           </div>
         )}
       </div>
+
+      {/* Avatar Studio: Custom Icon Pack + Signature Initials */}
+      {(iconPackItem || sigItem) && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {/* Custom Icon & Background Color */}
+          {iconPackItem && (
+            <div className="glass-card flex flex-col justify-between gap-4 rounded-2xl p-5 sm:p-6">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Palette className="h-5 w-5 text-cyan-400" />
+                    <h2 className="font-display text-lg font-semibold text-white">
+                      {iconPackItem.name}
+                    </h2>
+                  </div>
+                  <span className="font-mono-num text-xs font-semibold text-amber-300">
+                    {iconPackUnlocked ? 'Unlocked' : `${iconPackItem.cost.toLocaleString('en-US')} SPARKS`}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-400">{iconPackItem.description}</p>
+
+                <div className="mt-4 flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 p-3">
+                  <Avatar
+                    name={profile.full_name}
+                    avatarUrl={`icon:${selectedIconId}${selectedIconBg ? `|${selectedIconBg}` : ''}`}
+                    frame={profile.equipped_frame}
+                    size="md"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-white">Icon Preview</p>
+                    <p className="text-[11px] text-slate-400">
+                      {AVATAR_PRESETS.find((p) => p.id === selectedIconId)?.label ?? 'Icon'}
+                      {selectedIconBg
+                        ? ` · ${AVATAR_BACKGROUNDS.find((b) => b.id === selectedIconBg)?.label ?? ''}`
+                        : ' · Default color'}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Icon Grid */}
+                <div className="mt-3 grid grid-cols-6 gap-2">
+                  {AVATAR_PRESETS.map((preset) => {
+                    const Icon = preset.Icon;
+                    const active = selectedIconId === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => setSelectedIconId(preset.id)}
+                        title={preset.label}
+                        className={`flex flex-col items-center justify-center gap-1 rounded-xl border p-2 text-[10px] transition-all ${
+                          active
+                            ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
+                            : 'border-white/[0.08] bg-[#0A0D14]/60 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" />
+                        <span className="truncate max-w-full">{preset.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Background Swatches */}
+                <div className="mt-3">
+                  <p className="text-[11px] font-medium text-slate-400 mb-1.5">Background Color</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIconBg('')}
+                      className={`rounded-lg border px-2 py-1 text-[11px] ${
+                        selectedIconBg === ''
+                          ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
+                          : 'border-white/10 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      Auto
+                    </button>
+                    {AVATAR_BACKGROUNDS.map((bg) => (
+                      <button
+                        key={bg.id}
+                        type="button"
+                        onClick={() => setSelectedIconBg(bg.id)}
+                        title={bg.label}
+                        style={{ background: `linear-gradient(135deg, ${bg.from}, ${bg.to})` }}
+                        className={`h-6 w-6 rounded-full transition-transform ${
+                          selectedIconBg === bg.id
+                            ? 'ring-2 ring-white scale-110'
+                            : 'opacity-80 hover:opacity-100'
+                        }`}
+                        aria-label={bg.label}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {!iconPackUnlocked ? (
+                <button
+                  type="button"
+                  disabled={profile.sparks_balance < iconPackItem.cost || busyId === iconPackItem.id}
+                  onClick={() => handleBuy(iconPackItem)}
+                  className="w-full rounded-xl bg-cyan-500/20 border border-cyan-400/35 px-4 py-2.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/30 disabled:opacity-40"
+                >
+                  {busyId === iconPackItem.id
+                    ? 'Unlocking...'
+                    : `Unlock Custom Icon & Color (${iconPackItem.cost} SPARKS)`}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busyId === 'equip:avatar'}
+                  onClick={() =>
+                    handleEquipAvatar(
+                      `icon:${selectedIconId}${selectedIconBg ? `|${selectedIconBg}` : ''}`
+                    )
+                  }
+                  className="w-full rounded-xl bg-cyan-500 px-4 py-2.5 text-xs font-semibold text-white hover:bg-cyan-400 disabled:opacity-40"
+                >
+                  Apply Custom Icon
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Signature Initials Avatar (Most Costly Flagship Item) */}
+          {sigItem && (
+            <div className="glass-card flex flex-col justify-between gap-4 rounded-2xl border border-amber-400/25 p-5 sm:p-6">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Crown className="h-5 w-5 text-amber-400" />
+                    <h2 className="font-display text-lg font-semibold text-white">
+                      {sigItem.name}
+                    </h2>
+                  </div>
+                  <span className="rounded-full border border-amber-400/35 bg-amber-500/10 px-2.5 py-0.5 font-mono-num text-xs font-semibold text-amber-300">
+                    {sigUnlocked ? 'Unlocked' : `${sigItem.cost.toLocaleString('en-US')} SPARKS`}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-400">{sigItem.description}</p>
+
+                <div className="mt-4 flex items-center gap-3.5 rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 p-3.5">
+                  <Avatar
+                    name={profile.full_name}
+                    avatarUrl={`sig:${selectedSigFont}|${selectedSigBg}`}
+                    frame={profile.equipped_frame}
+                    size="lg"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-white">
+                      {getInitials(profile.full_name)} Signature Preview
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      {SIGNATURE_FONTS.find((f) => f.id === selectedSigFont)?.label} ·{' '}
+                      {AVATAR_BACKGROUNDS.find((b) => b.id === selectedSigBg)?.label}
+                    </p>
+                  </div>
+                </div>
+
+                {/* 4 Signature Font Options */}
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {SIGNATURE_FONTS.map((font) => {
+                    const active = selectedSigFont === font.id;
+                    return (
+                      <button
+                        key={font.id}
+                        type="button"
+                        onClick={() => setSelectedSigFont(font.id)}
+                        className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
+                          active
+                            ? 'border-amber-400/60 bg-amber-500/15 text-amber-200'
+                            : 'border-white/[0.08] bg-[#0A0D14]/60 text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        <span className="text-[11px] font-medium">{font.label}</span>
+                        <span
+                          style={{
+                            fontFamily: font.fontFamily,
+                            fontStyle: font.italic ? 'italic' : 'normal',
+                          }}
+                          className="text-base font-bold text-white"
+                        >
+                          {getInitials(profile.full_name)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Background Swatches */}
+                <div className="mt-3">
+                  <p className="text-[11px] font-medium text-slate-400 mb-1.5">Background Color</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {AVATAR_BACKGROUNDS.map((bg) => (
+                      <button
+                        key={bg.id}
+                        type="button"
+                        onClick={() => setSelectedSigBg(bg.id)}
+                        title={bg.label}
+                        style={{ background: `linear-gradient(135deg, ${bg.from}, ${bg.to})` }}
+                        className={`h-6 w-6 rounded-full transition-transform ${
+                          selectedSigBg === bg.id
+                            ? 'ring-2 ring-white scale-110'
+                            : 'opacity-80 hover:opacity-100'
+                        }`}
+                        aria-label={bg.label}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {!sigUnlocked ? (
+                <button
+                  type="button"
+                  disabled={profile.sparks_balance < sigItem.cost || busyId === sigItem.id}
+                  onClick={() => handleBuy(sigItem)}
+                  className="w-full rounded-xl bg-amber-500/20 border border-amber-400/40 px-4 py-2.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/30 disabled:opacity-40"
+                >
+                  {busyId === sigItem.id
+                    ? 'Unlocking...'
+                    : `Unlock Signature Initials (${sigItem.cost.toLocaleString('en-US')} SPARKS)`}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busyId === 'equip:avatar'}
+                  onClick={() => handleEquipAvatar(`sig:${selectedSigFont}|${selectedSigBg}`)}
+                  className="w-full rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-40"
+                >
+                  Apply Signature Avatar
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

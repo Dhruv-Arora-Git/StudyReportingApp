@@ -560,7 +560,7 @@ export async function purchaseShopItem(itemId: string): Promise<{ item_id: strin
   );
 }
 
-export async function equipCosmetic(kind: 'frame' | 'flair', value: string | null): Promise<void> {
+export async function equipCosmetic(kind: 'frame' | 'flair' | 'avatar', value: string | null): Promise<void> {
   const { error } = await supabase.rpc('equip_cosmetic', {
     p_kind: kind,
     p_value: value,

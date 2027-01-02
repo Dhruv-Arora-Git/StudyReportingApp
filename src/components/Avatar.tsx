@@ -46,11 +46,57 @@ function hashString(str: string): number {
   return Math.abs(h);
 }
 
+export interface AvatarBackground {
+  id: string;
+  label: string;
+  from: string;
+  to: string;
+}
+
+export const AVATAR_BACKGROUNDS: AvatarBackground[] = [
+  { id: 'crimson', label: 'Crimson', from: '#BE123C', to: '#FB7185' },
+  { id: 'indigo', label: 'Indigo', from: '#4338CA', to: '#6366F1' },
+  { id: 'emerald', label: 'Emerald', from: '#047857', to: '#34D399' },
+  { id: 'ocean', label: 'Ocean', from: '#0369A1', to: '#38BDF8' },
+  { id: 'amber', label: 'Solar', from: '#B45309', to: '#FBBF24' },
+  { id: 'violet', label: 'Violet', from: '#6D28D9', to: '#C084FC' },
+  { id: 'obsidian', label: 'Obsidian', from: '#1E293B', to: '#475569' },
+  { id: 'rosegold', label: 'Rose Gold', from: '#9D174D', to: '#F59E0B' },
+];
+
+export interface SignatureFontOption {
+  id: string;
+  label: string;
+  fontFamily: string;
+  italic?: boolean;
+}
+
+export const SIGNATURE_FONTS: SignatureFontOption[] = [
+  { id: 'script', label: 'Royal Script', fontFamily: "'Great Vibes', cursive" },
+  { id: 'brush', label: 'Signature Brush', fontFamily: "'Dancing Script', cursive" },
+  { id: 'serif', label: 'Editorial Serif', fontFamily: "'Playfair Display', serif", italic: true },
+  { id: 'modern', label: 'Modern Monogram', fontFamily: "'Space Grotesk', sans-serif" },
+];
+
+export function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SL';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export function getPresetForUser(name: string, avatarUrl?: string | null): AvatarPreset {
   if (avatarUrl && avatarUrl.startsWith('icon:')) {
-    const id = avatarUrl.slice(5);
-    const found = AVATAR_PRESETS.find((p) => p.id === id);
-    if (found) return found;
+    const raw = avatarUrl.slice(5);
+    const [iconId, bgId] = raw.split('|');
+    const found = AVATAR_PRESETS.find((p) => p.id === iconId);
+    if (found) {
+      if (bgId) {
+        const bg = AVATAR_BACKGROUNDS.find((b) => b.id === bgId);
+        if (bg) return { ...found, from: bg.from, to: bg.to };
+      }
+      return found;
+    }
   }
   const idx = hashString(name.trim().toLowerCase() || 'student') % AVATAR_PRESETS.length;
   return AVATAR_PRESETS[idx];
@@ -270,42 +316,70 @@ interface AvatarProps {
 }
 
 const SIZE_MAP = {
-  xs: { box: 'h-6 w-6', icon: 'h-3.5 w-3.5' },
-  sm: { box: 'h-8 w-8', icon: 'h-4 w-4' },
-  md: { box: 'h-10 w-10', icon: 'h-5 w-5' },
-  lg: { box: 'h-14 w-14', icon: 'h-7 w-7' },
-  xl: { box: 'h-20 w-20', icon: 'h-9 w-9' },
+  xs: { box: 'h-6 w-6', icon: 'h-3.5 w-3.5', sigText: 'text-[10px]' },
+  sm: { box: 'h-8 w-8', icon: 'h-4 w-4', sigText: 'text-[13px]' },
+  md: { box: 'h-10 w-10', icon: 'h-5 w-5', sigText: 'text-base' },
+  lg: { box: 'h-14 w-14', icon: 'h-7 w-7', sigText: 'text-xl' },
+  xl: { box: 'h-20 w-20', icon: 'h-9 w-9', sigText: 'text-3xl' },
 };
 
 export function Avatar({ name, avatarUrl, frame, size = 'md', className = '' }: AvatarProps) {
-  const { box, icon } = SIZE_MAP[size];
+  const { box, icon, sigText } = SIZE_MAP[size];
   const hasFrame = Boolean(frame && frame in FRAME_GLOW);
 
-  const core =
-    avatarUrl && !avatarUrl.startsWith('icon:') ? (
-      <img
-        src={avatarUrl}
-        alt={name}
-        className={`${box} shrink-0 rounded-full object-cover ${hasFrame ? '' : 'ring-1 ring-white/20'} ${className}`}
-      />
-    ) : (() => {
-      const preset = getPresetForUser(name, avatarUrl);
-      const { Icon } = preset;
+  const core = (() => {
+    if (avatarUrl && avatarUrl.startsWith('sig:')) {
+      const [fontId, bgId] = avatarUrl.slice(4).split('|');
+      const font = SIGNATURE_FONTS.find((f) => f.id === fontId) ?? SIGNATURE_FONTS[0];
+      const bg = AVATAR_BACKGROUNDS.find((b) => b.id === bgId) ?? AVATAR_BACKGROUNDS[1];
+      const initials = getInitials(name);
       return (
         <div
           style={{
-            background: `linear-gradient(135deg, ${preset.from}, ${preset.to})`,
+            background: `linear-gradient(135deg, ${bg.from}, ${bg.to})`,
+            fontFamily: font.fontFamily,
+            fontStyle: font.italic ? 'italic' : 'normal',
           }}
-          className={`${box} flex shrink-0 items-center justify-center rounded-full text-white ${
+          className={`${box} flex shrink-0 items-center justify-center rounded-full font-bold tracking-wide text-white ${
             hasFrame ? '' : 'ring-1 ring-white/20'
-          } shadow-inner ${className}`}
+          } shadow-inner select-none ${className}`}
           aria-label={name}
           title={name}
         >
-          <Icon className={icon} />
+          <span className={`${sigText} leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]`}>
+            {initials}
+          </span>
         </div>
       );
-    })();
+    }
+
+    if (avatarUrl && !avatarUrl.startsWith('icon:')) {
+      return (
+        <img
+          src={avatarUrl}
+          alt={name}
+          className={`${box} shrink-0 rounded-full object-cover ${hasFrame ? '' : 'ring-1 ring-white/20'} ${className}`}
+        />
+      );
+    }
+
+    const preset = getPresetForUser(name, avatarUrl);
+    const { Icon } = preset;
+    return (
+      <div
+        style={{
+          background: `linear-gradient(135deg, ${preset.from}, ${preset.to})`,
+        }}
+        className={`${box} flex shrink-0 items-center justify-center rounded-full text-white ${
+          hasFrame ? '' : 'ring-1 ring-white/20'
+        } shadow-inner ${className}`}
+        aria-label={name}
+        title={name}
+      >
+        <Icon className={icon} />
+      </div>
+    );
+  })();
 
   if (!hasFrame || !frame) return core;
 

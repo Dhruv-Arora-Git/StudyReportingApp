@@ -206,7 +206,7 @@ export interface AdminAuditLog {
   created_at: string;
 }
 
-export type ShopItemCategory = 'perk' | 'frame' | 'flair';
+export type ShopItemCategory = 'perk' | 'frame' | 'flair' | 'avatar';
 
 export interface ShopItem {
   id: string;
