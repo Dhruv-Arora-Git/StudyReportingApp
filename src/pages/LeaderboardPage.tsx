@@ -621,6 +621,7 @@ export function LeaderboardPage() {
                           name={entry.full_name}
                           avatarUrl={entry.avatar_url}
                           color={entry.avatar_color}
+                          frame={entry.equipped_frame}
                           size="sm"
                           className="lg:h-10 lg:w-10"
                         />

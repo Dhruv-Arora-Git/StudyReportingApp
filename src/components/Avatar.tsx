@@ -63,6 +63,30 @@ export const AVATAR_FRAME_CLASSES: Record<string, string> = {
   frame_violet: 'ring-2 ring-violet-400 shadow-[0_0_14px_rgba(167,139,250,0.6)]',
 };
 
+const FRAME_EFFECTS: Record<
+  string,
+  { ringClass: string; glowClass: string; sonar?: boolean; orbit?: boolean }
+> = {
+  frame_electric: {
+    ringClass: 'avatar-ring-electric',
+    glowClass: 'avatar-glow-electric',
+  },
+  frame_mint: {
+    ringClass: 'avatar-ring-mint',
+    glowClass: '',
+    sonar: true,
+  },
+  frame_amber: {
+    ringClass: 'avatar-ring-amber',
+    glowClass: 'avatar-glow-amber',
+  },
+  frame_violet: {
+    ringClass: 'avatar-ring-violet',
+    glowClass: 'avatar-glow-violet',
+    orbit: true,
+  },
+};
+
 interface AvatarProps {
   name: string;
   avatarUrl?: string | null;
@@ -82,31 +106,55 @@ const SIZE_MAP = {
 
 export function Avatar({ name, avatarUrl, frame, size = 'md', className = '' }: AvatarProps) {
   const { box, icon } = SIZE_MAP[size];
-  const frameRing = (frame && AVATAR_FRAME_CLASSES[frame]) || 'ring-1 ring-white/20';
+  const effect = frame ? FRAME_EFFECTS[frame] : undefined;
 
-  if (avatarUrl && !avatarUrl.startsWith('icon:')) {
-    return (
+  const core =
+    avatarUrl && !avatarUrl.startsWith('icon:') ? (
       <img
         src={avatarUrl}
         alt={name}
-        className={`${box} shrink-0 rounded-full object-cover ${frameRing} ${className}`}
+        className={`${box} shrink-0 rounded-full object-cover ${effect ? '' : 'ring-1 ring-white/20'} ${className}`}
       />
-    );
-  }
+    ) : (() => {
+      const preset = getPresetForUser(name, avatarUrl);
+      const { Icon } = preset;
+      return (
+        <div
+          style={{
+            background: `linear-gradient(135deg, ${preset.from}, ${preset.to})`,
+          }}
+          className={`${box} flex shrink-0 items-center justify-center rounded-full text-white ${
+            effect ? '' : 'ring-1 ring-white/20'
+          } shadow-inner ${className}`}
+          aria-label={name}
+          title={name}
+        >
+          <Icon className={icon} />
+        </div>
+      );
+    })();
 
-  const preset = getPresetForUser(name, avatarUrl);
-  const { Icon } = preset;
+  if (!effect) return core;
 
   return (
     <div
-      style={{
-        background: `linear-gradient(135deg, ${preset.from}, ${preset.to})`,
-      }}
-      className={`${box} flex shrink-0 items-center justify-center rounded-full text-white ${frameRing} shadow-inner ${className}`}
-      aria-label={name}
-      title={name}
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-full p-[2.5px] ${effect.glowClass}`}
     >
-      <Icon className={icon} />
+      {effect.sonar && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full avatar-sonar-mint"
+        />
+      )}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 rounded-full ${effect.ringClass}`}
+      >
+        {effect.orbit && (
+          <span className="absolute -top-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_6px_#67e8f9]" />
+        )}
+      </span>
+      <div className="relative z-10 rounded-full bg-[#0A0D14] p-[1.5px]">{core}</div>
     </div>
   );
 }
