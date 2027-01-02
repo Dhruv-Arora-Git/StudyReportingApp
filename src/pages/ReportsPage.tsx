@@ -496,7 +496,7 @@ export function ReportsPage() {
                   Late Report for {formatIstDateLabel(yesterdayIst)} · Costs 50 SPARKS
                 </p>
                 <p className="mt-0.5 text-amber-200/80">
-                  No SPARKS are awarded for yesterday&apos;s report, but your hours are recorded and your streak remains intact if total hours meet 50% of your target.
+                  No SPARKS are awarded for yesterday&apos;s report, but your hours are recorded and your streak stays intact (+1 for yesterday).
                 </p>
               </div>
             )}

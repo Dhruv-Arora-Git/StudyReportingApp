@@ -231,7 +231,7 @@ export function DashboardPage() {
               </span>
             </div>
             <p className="mt-2 text-xs text-slate-400">
-              50% streak minimum: <span className="font-mono-num font-semibold text-slate-200">{formatHoursToHrMin(dailyTarget * 0.5)}</span>
+              Submit any study report today to keep your streak going
             </p>
             {scheduledTarget && (
               <p className="mt-1.5 text-[11px] font-medium text-blue-300">

@@ -372,10 +372,10 @@ export function GuidePage() {
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-orange-300">
               <Flame className="h-3.5 w-3.5" />
-              50% Streak Rule
+              Daily Streak Rule
             </p>
             <p className="text-sm text-slate-300 leading-relaxed">
-              A day qualifies for your streak when you complete at least <span className="font-semibold text-white">50% of your daily target</span> (e.g., 4h on an 8h target). Falling below 50% resets your current streak to 0.
+              Every day you submit a valid study report counts toward your streak (<span className="font-semibold text-white">+1</span>), including late yesterday reports (-50 SPARKS). Missing a day without a Sick Day or Streak Freeze resets your streak to 0.
             </p>
           </div>
 
