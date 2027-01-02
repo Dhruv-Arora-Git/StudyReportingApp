@@ -72,10 +72,10 @@ export interface SignatureFontOption {
 }
 
 export const SIGNATURE_FONTS: SignatureFontOption[] = [
-  { id: 'script', label: 'Royal Script', fontFamily: "'Great Vibes', cursive" },
-  { id: 'brush', label: 'Signature Brush', fontFamily: "'Dancing Script', cursive" },
-  { id: 'serif', label: 'Editorial Serif', fontFamily: "'Playfair Display', serif", italic: true },
-  { id: 'modern', label: 'Modern Monogram', fontFamily: "'Space Grotesk', sans-serif" },
+  { id: 'script', label: 'Alex Brush', fontFamily: "'Alex Brush', cursive" },
+  { id: 'brush', label: 'Allura Signature', fontFamily: "'Allura', cursive" },
+  { id: 'modern', label: 'Sacramento Ink', fontFamily: "'Sacramento', cursive" },
+  { id: 'serif', label: 'Cormorant Crest', fontFamily: "'Cormorant Garamond', serif", italic: true },
 ];
 
 export function getInitials(name: string): string {
