@@ -120,16 +120,32 @@ function FrameOverlay({ frame }: { frame: string }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-full avatar-ring-mint"
         />
-        {/* Twinkling mint firefly sparks */}
+        {/* Organic twinkling mint firefly sparks drifting around the rim */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-0.5 right-1 h-1.5 w-1.5 rounded-full bg-emerald-200 shadow-[0_0_6px_#6ee7b7] avatar-twinkle"
-        />
-        <span
-          aria-hidden="true"
-          style={{ animationDelay: '0.9s' }}
-          className="pointer-events-none absolute -bottom-0.5 left-1 h-1.5 w-1.5 rounded-full bg-teal-200 shadow-[0_0_6px_#5eead4] avatar-twinkle"
-        />
+          className="pointer-events-none absolute -inset-[4px] rounded-full avatar-spin-solar"
+        >
+          <span
+            style={{ animationDelay: '0s', animationDuration: '1.7s' }}
+            className="absolute top-0 left-[58%] h-1.5 w-1.5 rounded-full bg-emerald-200 shadow-[0_0_6px_#6ee7b7] avatar-twinkle"
+          />
+          <span
+            style={{ animationDelay: '0.6s', animationDuration: '2.1s' }}
+            className="absolute top-[28%] -right-0.5 h-1 w-1 rounded-full bg-teal-200 shadow-[0_0_5px_#5eead4] avatar-twinkle"
+          />
+          <span
+            style={{ animationDelay: '1.1s', animationDuration: '1.9s' }}
+            className="absolute bottom-[12%] right-[14%] h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_6px_#34d399] avatar-twinkle"
+          />
+          <span
+            style={{ animationDelay: '0.35s', animationDuration: '2.3s' }}
+            className="absolute -bottom-0.5 left-[34%] h-1 w-1 rounded-full bg-teal-100 shadow-[0_0_5px_#99f6e4] avatar-twinkle"
+          />
+          <span
+            style={{ animationDelay: '1.45s', animationDuration: '1.8s' }}
+            className="absolute top-[38%] -left-0.5 h-1.5 w-1.5 rounded-full bg-emerald-200 shadow-[0_0_6px_#6ee7b7] avatar-twinkle"
+          />
+        </span>
       </>
     );
   }
@@ -137,7 +153,7 @@ function FrameOverlay({ frame }: { frame: string }) {
   if (frame === 'frame_amber') {
     return (
       <>
-        {/* Rotating golden starburst rays */}
+        {/* Evenly spaced rotating golden starburst rays (24 ticks around r=46) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 100 100"
@@ -150,7 +166,7 @@ function FrameOverlay({ frame }: { frame: string }) {
             fill="none"
             stroke="#FBBF24"
             strokeWidth="3"
-            strokeDasharray="4 10"
+            strokeDasharray="3 9.04"
             strokeLinecap="round"
           />
           <circle
@@ -161,8 +177,6 @@ function FrameOverlay({ frame }: { frame: string }) {
             stroke="#FDE047"
             strokeWidth="2.5"
           />
-          <circle cx="50" cy="4" r="3" fill="#FEF08A" />
-          <circle cx="50" cy="96" r="3" fill="#F59E0B" />
         </svg>
       </>
     );
