@@ -185,23 +185,67 @@ function FrameOverlay({ frame }: { frame: string }) {
   if (frame === 'frame_violet') {
     return (
       <>
+        {/* Outer rotating 8-point cyber-prism lattice */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="pointer-events-none absolute -inset-[5px] h-[calc(100%+10px)] w-[calc(100%+10px)] avatar-spin-solar"
+        >
+          <defs>
+            <linearGradient id="violetPrismGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#C084FC" />
+              <stop offset="50%" stopColor="#F472B6" />
+              <stop offset="100%" stopColor="#38BDF8" />
+            </linearGradient>
+          </defs>
+          <polygon
+            points="50,2 84,16 98,50 84,84 50,98 16,84 2,50 16,16"
+            fill="none"
+            stroke="url(#violetPrismGrad)"
+            strokeOpacity="0.7"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <circle cx="50" cy="2" r="2.2" fill="#E879F9" />
+          <circle cx="98" cy="50" r="2.2" fill="#38BDF8" />
+          <circle cx="50" cy="98" r="2.2" fill="#E879F9" />
+          <circle cx="2" cy="50" r="2.2" fill="#38BDF8" />
+        </svg>
+
+        {/* Inner counter-rotating dual plasma arcs */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="pointer-events-none absolute -inset-[3px] h-[calc(100%+6px)] w-[calc(100%+6px)] avatar-spin-ccw"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="45"
+            fill="none"
+            stroke="#A855F7"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray="75 66"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="45"
+            fill="none"
+            stroke="#38BDF8"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeDasharray="30 111"
+            strokeDashoffset="-88"
+          />
+        </svg>
+
+        {/* Fast inner neon core ring */}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-full avatar-ring-violet"
         />
-        {/* Dual counter-orbiting neon comets */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-[2px] rounded-full avatar-spin-cw-fast"
-        >
-          <span className="absolute -top-0.5 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9]" />
-        </span>
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-[2px] rounded-full avatar-spin-ccw"
-        >
-          <span className="absolute -bottom-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-fuchsia-300 shadow-[0_0_8px_#f0abfc]" />
-        </span>
       </>
     );
   }
