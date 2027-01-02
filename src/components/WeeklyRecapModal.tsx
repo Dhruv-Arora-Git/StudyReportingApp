@@ -407,33 +407,43 @@ export function WeeklyRecapModal({
             ctx.fillText(targetSubText, colX + colW - 24 - subMetrics.width, y + (isCompactAll ? 86 : 102));
           }
 
-          const sickReserve = entry.is_sick_today ? 34 : 0;
-          const nameMaxW = colW - 96 - rightBlockW - 30 - sickReserve;
+          const showSickBadge = isSingleDay && entry.is_sick_today && !isMissedYesterday;
+          const sickBadgeRadius = isCompactAll ? 17 : 19;
+          const sickReserve = showSickBadge ? sickBadgeRadius * 2 + 16 : 0;
+
+          if (showSickBadge) {
+            const cx = colX + colW - 24 - rightBlockW - 16 - sickBadgeRadius;
+            const cy = y + rowHeight / 2;
+            ctx.save();
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, sickBadgeRadius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Bold thermometer icon
+            ctx.strokeStyle = '#38BDF8';
+            ctx.fillStyle = '#38BDF8';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 10);
+            ctx.lineTo(cx, cy + 4);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx, cy + 7, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          const nameMaxW = colW - 96 - rightBlockW - 26 - sickReserve;
           const nameY = y + (isCompactAll ? 52 : 62);
           ctx.fillStyle = '#FFFFFF';
           ctx.font = isCompactAll ? 'bold 28px Inter, system-ui, sans-serif' : 'bold 32px Inter, system-ui, sans-serif';
           const fittedName = fitText(ctx, entry.full_name, nameMaxW);
           ctx.fillText(fittedName, colX + 96, nameY);
-
-          if (entry.is_sick_today) {
-            const nameW = ctx.measureText(fittedName).width;
-            const iconX = colX + 96 + nameW + 14;
-            const iconY = nameY - 12;
-            ctx.save();
-            ctx.strokeStyle = '#38BDF8';
-            ctx.fillStyle = '#38BDF8';
-            ctx.lineWidth = 2.4;
-            ctx.lineCap = 'round';
-            // Thermometer stem + bulb
-            ctx.beginPath();
-            ctx.moveTo(iconX, iconY - 9);
-            ctx.lineTo(iconX, iconY + 4);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(iconX, iconY + 7, 4.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
 
           ctx.fillStyle = '#94A3B8';
           ctx.font = isCompactAll ? '500 21px Inter, system-ui, sans-serif' : '500 23px Inter, system-ui, sans-serif';
