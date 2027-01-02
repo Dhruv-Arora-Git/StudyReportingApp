@@ -19,6 +19,7 @@ import {
   Zap,
   Undo2,
   Crown,
+  Palette,
 } from 'lucide-react';
 import {
   fetchAchievementsCatalog,
@@ -46,10 +47,10 @@ const DEFAULT_SETTINGS: AppSettings = {
 const SECTIONS = [
   { id: 'study-day', label: 'Study Day & Logging', icon: Clock },
   { id: 'leaderboard', label: 'Leaderboard & Ties', icon: Trophy },
-  { id: 'sparks', label: 'SPARKS Economy', icon: Sparkles },
+  { id: 'sparks', label: 'SPARKS', icon: Sparkles },
   { id: 'streaks', label: 'Streaks & Sick Days', icon: Flame },
-  { id: 'shop', label: 'Shop, Perks & Treats', icon: ShoppingBag },
-  { id: 'badges', label: 'Achievement Badges', icon: Award },
+  { id: 'shop', label: 'Shop & Avatar Studio', icon: ShoppingBag },
+  { id: 'badges', label: 'Badges', icon: Award },
 ];
 
 const CATEGORY_LABELS: Record<Achievement['category'], string> = {
@@ -79,6 +80,7 @@ export function GuidePage() {
   const perks = shopItems.filter((i) => i.category === 'perk');
   const frames = shopItems.filter((i) => i.category === 'frame');
   const flairs = shopItems.filter((i) => i.category === 'flair');
+  const avatarItems = shopItems.filter((i) => i.category === 'avatar');
 
   const groupedBadges = (['hours', 'streak', 'performance', 'special'] as const)
     .map((cat) => ({
@@ -89,7 +91,7 @@ export function GuidePage() {
     .filter((g) => g.items.length > 0);
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-5 pb-8">
       {/* Header */}
       <div className="animate-fade-in-up flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -100,8 +102,8 @@ export function GuidePage() {
           <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-white">
             Rulebook &amp; How It Works
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Everything about rankings, tie-breakers, SPARKS, streaks, sick days, perks, and badges.
+          <p className="mt-1 text-xs sm:text-sm text-slate-400">
+            Quick reference for study logging, rankings, streaks, SPARKS, Avatar Studio, and badges.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -122,7 +124,7 @@ export function GuidePage() {
       </div>
 
       {/* Quick Jump Pills */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5 sm:gap-2">
         {SECTIONS.map((sec) => {
           const Icon = sec.icon;
           return (
@@ -141,58 +143,52 @@ export function GuidePage() {
       {/* 1. Study Day & Logging */}
       <section
         id="study-day"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-3.5 scroll-mt-20"
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
-            <Clock className="h-5 w-5" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
+            <Clock className="h-4 w-4" />
           </div>
-          <div>
-            <h2 className="font-display text-lg font-bold text-white">
-              1. Study Day &amp; Logging Sessions
-            </h2>
-            <p className="text-xs text-slate-400">
-              Built for late-night study sessions in Indian Standard Time (IST).
-            </p>
-          </div>
+          <h2 className="font-display text-lg font-bold text-white">
+            1. Study Day &amp; Logging
+          </h2>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-blue-300">
-              3:00 AM IST Rollover
+              3:00 AM IST Reset
             </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              The study day resets at <span className="font-semibold text-white">3:00 AM IST</span>, not midnight.
-              Between 12:00 AM and 2:59 AM IST, any session you log still counts toward the previous study day.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-              Current Day Lock &amp; 18h Cap
-            </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Study logs default to the <span className="font-semibold text-white">Current Active Study Date</span> (no arbitrary backdating). Forgot last night? You can log for <span className="font-semibold text-amber-300">Yesterday (-50 SPARKS)</span> — it awards <span className="font-semibold text-white">0 SPARKS</span>, records your hours, and keeps your streak intact if you hit 50%+. Daily cap is <span className="font-semibold text-white">18 hours (1,080 mins)</span>, with edits/deletes within <span className="font-semibold text-white">{settings.report_edit_window_hours}h</span>.
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Each study day runs <span className="font-semibold text-white">3:00 AM – 2:59 AM IST</span>. Sessions logged between 12:00 AM and 2:59 AM still count toward that study day.
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+              Today vs Yesterday (-50 SPARKS)
+            </p>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Log <span className="font-semibold text-white">Today</span> for free, or log <span className="font-semibold text-amber-300">Yesterday (-50 SPARKS)</span> if you forgot — awards <span className="font-semibold text-white">0 SPARKS</span>, records hours, and keeps your streak intact. Max <span className="font-semibold text-white">18h/day</span>; edit within <span className="font-semibold text-white">{settings.report_edit_window_hours}h</span>.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-300">
               <Timer className="h-3.5 w-3.5" />
               Live Timer &amp; Quick Chips
             </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Use the built-in <span className="font-semibold text-white">Stopwatch / Pomodoro</span> timer on Log Study to auto-fill duration, or tap <span className="font-semibold text-white">+30m / +1h / +2h</span> and saved Subject chips for 1-click entry.
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Use the <span className="font-semibold text-white">Stopwatch / Pomodoro</span> timer to auto-fill duration, or tap <span className="font-semibold text-white">+30m / +1h / +2h</span> and saved Subject chips.
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
               Today&apos;s Achievements
             </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Save a single daily summary of what you accomplished (e.g., &ldquo;Finished 2 mock tests&rdquo;) on Log Study. It appears on your expandable row in <span className="font-semibold text-white">Today</span> and <span className="font-semibold text-white">Yesterday</span> leaderboards.
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Save one daily highlight on Log Study. Peers can view it inside your expandable row on <span className="font-semibold text-white">Today</span> and <span className="font-semibold text-white">Yesterday</span> leaderboards.
             </p>
           </div>
         </div>
@@ -201,88 +197,66 @@ export function GuidePage() {
       {/* 2. Leaderboard & Tie-Breakers */}
       <section
         id="leaderboard"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-3.5 scroll-mt-20"
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
-            <Trophy className="h-5 w-5" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+            <Trophy className="h-4 w-4" />
           </div>
-          <div>
-            <h2 className="font-display text-lg font-bold text-white">
-              2. Leaderboard, Filters &amp; Tie-Breakers
-            </h2>
-            <p className="text-xs text-slate-400">
-              Live standings updated automatically whenever a session is logged or edited.
-            </p>
-          </div>
+          <h2 className="font-display text-lg font-bold text-white">
+            2. Leaderboard, Ties &amp; Recap
+          </h2>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-2">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-white">
-              Time Views &amp; Categories
+              Views &amp; Fair Comparisons
             </p>
-            <ul className="space-y-1.5 text-sm text-slate-300">
+            <ul className="space-y-1 text-xs sm:text-sm text-slate-300">
               <li>
-                <span className="font-semibold text-white">Today / Yesterday:</span> Shows hours vs daily target, % completion, and a subtle <span className="text-rose-400 font-medium">No report</span> indicator on Yesterday if someone missed logging.
+                <span className="font-semibold text-white">Today / Yesterday:</span> Hours vs target, % toggle, Sick icon, and <span className="text-rose-400 font-medium">Xd missed</span> counter.
               </li>
               <li>
-                <span className="font-semibold text-white">Last 7 Days / Last 30 Days:</span> Rolling consistency windows showing <span className="text-emerald-300 font-medium">Total Hours | Avg/day</span>.
+                <span className="font-semibold text-white">Last 7 Days / Last 30 Days:</span> Rolling <span className="text-emerald-300 font-medium">Total | Avg/day</span> windows.
               </li>
               <li>
-                <span className="font-semibold text-white">Yearly / Custom:</span> Total accumulated hours in the selected period.
-              </li>
-              <li>
-                <span className="font-semibold text-white">Hours vs % of Target:</span> On Today &amp; Yesterday, toggle to <span className="text-blue-300 font-medium">% of Target</span> so Job + Prep aspirants compete fairly against Full-time aspirants.
+                <span className="font-semibold text-white">Yearly / Custom:</span> Total hours in the chosen range.
               </li>
             </ul>
           </div>
 
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-3">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-2.5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-white">
                 Tie-Breaker Order
               </p>
-              <p className="mt-1 text-xs text-slate-400">
-                No two students share the exact same rank. Ties break automatically in this order:
+              <p className="mt-1 text-xs sm:text-sm text-slate-300">
+                1) Hours (or % of target) → 2) Current streak → 3) All-time hours → 4) Name (A–Z)
               </p>
-              <ol className="mt-2 space-y-1 text-sm text-slate-300 list-decimal list-inside">
-                <li>Study hours (or % of daily target when toggled)</li>
-                <li>Current active streak (days)</li>
-                <li>All-time accumulated study hours</li>
-                <li>Alphabetical order (Full Name)</li>
-              </ol>
             </div>
 
-            <div className="pt-2 border-t border-white/[0.06]">
-              <p className="text-xs font-semibold uppercase tracking-wider text-white mb-2">
-                Performance Colors
-              </p>
-              <div className="flex flex-wrap gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-emerald-300 border border-emerald-500/20">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" /> 100%+ Target
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-500/10 px-2.5 py-1 text-blue-300 border border-blue-500/20">
-                  <span className="h-2 w-2 rounded-full bg-blue-400" /> 75–99%
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/10 px-2.5 py-1 text-amber-300 border border-amber-500/20">
-                  <span className="h-2 w-2 rounded-full bg-amber-400" /> 50–74%
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/10 px-2.5 py-1 text-rose-300 border border-rose-500/20">
-                  <span className="h-2 w-2 rounded-full bg-rose-400" /> &lt; 50%
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-500/10 px-2.5 py-1 text-slate-300 border border-slate-500/20">
-                  <span className="h-2 w-2 rounded-full bg-slate-500" /> 0h / None
-                </span>
-              </div>
+            <div className="flex flex-wrap gap-1.5 text-[11px]">
+              <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2 py-0.5 text-emerald-300 border border-emerald-500/20">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> 100%+
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-lg bg-blue-500/10 px-2 py-0.5 text-blue-300 border border-blue-500/20">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-400" /> 75–99%
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 px-2 py-0.5 text-amber-300 border border-amber-500/20">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> 50–74%
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-lg bg-rose-500/10 px-2 py-0.5 text-rose-300 border border-rose-500/20">
+                <span className="h-1.5 w-1.5 rounded-full bg-rose-400" /> &lt;50%
+              </span>
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 flex flex-wrap items-center gap-3 text-xs text-slate-300">
+        <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 flex items-center gap-2.5 text-xs text-slate-300">
           <Share2 className="h-4 w-4 text-blue-400 shrink-0" />
           <span>
-            <span className="font-semibold text-white">Expandable Rows &amp; HD Recap Cards:</span> Click any peer&apos;s row to view their logged subjects, Today&apos;s Achievements, and send 🔥 or 👏 reactions. Use the <span className="font-semibold text-white">Recap</span> button to generate a 2× HD WhatsApp summary image (Top 3 or Everyone).
+            Tap any row to view subjects, achievements &amp; send 🔥/👏 reactions. Use <span className="font-semibold text-white">Recap</span> for a 2× HD PNG card + 1-click WhatsApp Markdown caption.
           </span>
         </div>
       </section>
@@ -290,60 +264,55 @@ export function GuidePage() {
       {/* 3. SPARKS Economy */}
       <section
         id="sparks"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-3.5 scroll-mt-20"
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-            <Sparkles className="h-5 w-5" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+            <Sparkles className="h-4 w-4" />
           </div>
-          <div>
-            <h2 className="font-display text-lg font-bold text-white">
-              3. SPARKS Reward Currency
-            </h2>
-            <p className="text-xs text-slate-400">
-              SPARKS reward consistency and never affect academic leaderboard rankings.
-            </p>
-          </div>
+          <h2 className="font-display text-lg font-bold text-white">
+            3. SPARKS Reward Currency
+          </h2>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
-            <p className="text-xs text-slate-400">Every Study Hour</p>
-            <p className="mt-1 font-display text-lg font-bold text-emerald-300">+{settings.sparks_per_hour} SPARKS</p>
+            <p className="text-[11px] text-slate-400">Per Study Hour</p>
+            <p className="mt-0.5 font-display text-base sm:text-lg font-bold text-emerald-300">+{settings.sparks_per_hour} SPARKS</p>
           </div>
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
-            <p className="text-xs text-slate-400">Daily Report</p>
-            <p className="mt-1 font-display text-lg font-bold text-emerald-300">+{settings.sparks_per_report} SPARKS</p>
+            <p className="text-[11px] text-slate-400">Daily Report</p>
+            <p className="mt-0.5 font-display text-base sm:text-lg font-bold text-emerald-300">+{settings.sparks_per_report} SPARKS</p>
           </div>
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3">
-            <p className="text-xs text-slate-400">100% Target Bonus</p>
-            <p className="mt-1 font-display text-lg font-bold text-emerald-300">+{settings.sparks_daily_target_bonus} SPARKS</p>
+            <p className="text-[11px] text-slate-400">100% Target Bonus</p>
+            <p className="mt-0.5 font-display text-base sm:text-lg font-bold text-emerald-300">+{settings.sparks_daily_target_bonus} SPARKS</p>
           </div>
           <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3">
-            <p className="text-xs text-slate-400">Missed Day Penalty</p>
-            <p className="mt-1 font-display text-lg font-bold text-rose-300">-{settings.sparks_missed_penalty} SPARKS</p>
+            <p className="text-[11px] text-slate-400">Missed Day Penalty</p>
+            <p className="mt-0.5 font-display text-base sm:text-lg font-bold text-rose-300">-{settings.sparks_missed_penalty} SPARKS</p>
           </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
               Streak Milestone Bonuses
             </p>
-            <p className="text-sm text-slate-300">
-              7-day: <span className="font-semibold text-white">+{settings.sparks_streak_7}</span> ·
-              15-day: <span className="font-semibold text-white">+{settings.sparks_streak_15}</span> ·
-              30-day: <span className="font-semibold text-white">+{settings.sparks_streak_30}</span> ·
-              100-day: <span className="font-semibold text-white">+{settings.sparks_streak_100}</span> SPARKS
+            <p className="text-xs sm:text-sm text-slate-300">
+              7d: <span className="font-semibold text-white">+{settings.sparks_streak_7}</span> ·
+              15d: <span className="font-semibold text-white">+{settings.sparks_streak_15}</span> ·
+              30d: <span className="font-semibold text-white">+{settings.sparks_streak_30}</span> ·
+              100d: <span className="font-semibold text-white">+{settings.sparks_streak_100}</span> SPARKS
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-blue-300">
-              Dual Balance: Spendable vs Lifetime
+              Spendable vs Lifetime
             </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Spending in the Shop reduces your <span className="font-semibold text-white">Spendable Balance</span>, while your <span className="font-semibold text-white">Lifetime Earned</span> total only goes up. Editing or deleting a session automatically recalculates SPARKS.
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Shop purchases reduce <span className="font-semibold text-white">Spendable Balance</span> only; <span className="font-semibold text-white">Lifetime Earned</span> never drops. SPARKS never affect leaderboard rank.
             </p>
           </div>
         </div>
@@ -352,72 +321,62 @@ export function GuidePage() {
       {/* 4. Streaks, Targets & Sick Days */}
       <section
         id="streaks"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-3.5 scroll-mt-20"
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
-            <Flame className="h-5 w-5" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
+            <Flame className="h-4 w-4" />
           </div>
-          <div>
-            <h2 className="font-display text-lg font-bold text-white">
-              4. Streaks, Daily Targets &amp; Sick Day Rules
-            </h2>
-            <p className="text-xs text-slate-400">
-              Protect your streak fairly without losing hard-earned study hours.
-            </p>
-          </div>
+          <h2 className="font-display text-lg font-bold text-white">
+            4. Streaks, Targets &amp; Sick Days
+          </h2>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-orange-300">
               <Flame className="h-3.5 w-3.5" />
               Daily Streak Rule
             </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Every day you submit a valid study report counts toward your streak (<span className="font-semibold text-white">+1</span>), including late yesterday reports (-50 SPARKS). Missing a day without a Sick Day or Streak Freeze resets your streak to 0.
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Any valid study report (<span className="font-semibold text-white">&gt; 0m</span>) gives <span className="font-semibold text-white">+1 streak</span> — including late yesterday logs (-50 SPARKS). Missing a day without a Sick Day or Freeze resets it to 0.
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-blue-300">
               <Target className="h-3.5 w-3.5" />
-              Target Changes (2h–18h)
+              Daily Target (2h–18h)
             </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Daily targets can be set between <span className="font-semibold text-white">2h and 18h</span>. Updates take effect the <span className="font-semibold text-white">next day at 3:00 AM IST</span> so historical % and today&apos;s target bonus stay fair.
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Target edits apply from <span className="font-semibold text-white">tomorrow at 3:00 AM IST</span> so today&apos;s +20 bonus and past percentages stay fair.
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-300">
               <Thermometer className="h-3.5 w-3.5" />
               Sick Day Rules
             </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Preserves your streak (without +1) and waives the -{settings.sparks_missed_penalty} penalty. Any hours you still study on a Sick Day <span className="font-semibold text-white">still count</span> toward totals &amp; leaderboard! Locked to today; cannot stack with a Streak Freeze or Flex Pass.
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Preserves your streak and waives -{settings.sparks_missed_penalty} SPARKS. Hours studied on a Sick Day <span className="font-semibold text-white">still count</span>. Locked to today; cannot stack with Freeze or Flex.
             </p>
           </div>
         </div>
       </section>
 
-      {/* 5. Shop, Perks, Cosmetics & My Treats */}
+      {/* 5. Shop, Perks, Avatar Studio & My Treats */}
       <section
         id="shop"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-3.5 scroll-mt-20"
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
-            <ShoppingBag className="h-5 w-5" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
+            <ShoppingBag className="h-4 w-4" />
           </div>
-          <div>
-            <h2 className="font-display text-lg font-bold text-white">
-              5. Shop, Perks, Cosmetics &amp; My Treats
-            </h2>
-            <p className="text-xs text-slate-400">
-              Spend earned SPARKS on accountability perks, profile flair, or personal rewards.
-            </p>
-          </div>
+          <h2 className="font-display text-lg font-bold text-white">
+            5. Shop, Avatar Studio &amp; My Treats
+          </h2>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
@@ -432,60 +391,76 @@ export function GuidePage() {
               return (
                 <div
                   key={perk.id}
-                  className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5"
+                  className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="flex items-center gap-1.5 text-sm font-semibold text-white">
                       <Icon className="h-4 w-4 text-blue-400" />
                       {perk.name}
                     </p>
-                    <span className="rounded-lg bg-blue-500/10 px-2 py-0.5 text-xs font-semibold text-blue-300 border border-blue-500/20">
+                    <span className="rounded-lg bg-blue-500/10 px-2 py-0.5 text-xs font-semibold text-blue-300 border border-blue-500/20 whitespace-nowrap">
                       {perk.cost} SPARKS
                     </span>
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">{perk.description}</p>
                   {perk.monthly_limit && (
-                    <p className="text-[11px] text-slate-500">Limit: {perk.monthly_limit} per month</p>
+                    <p className="text-[11px] text-slate-500">Limit: {perk.monthly_limit}/month</p>
                   )}
                 </div>
               );
             })
           ) : (
             <>
-              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1">
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
                 <p className="text-sm font-semibold text-white">Streak Freeze (180 SPARKS)</p>
-                <p className="text-xs text-slate-400">Protects your streak on a planned off-day (max 2/mo).</p>
+                <p className="text-xs text-slate-400">Protects your streak on a planned off-day (2/mo).</p>
               </div>
-              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1">
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
                 <p className="text-sm font-semibold text-white">Daily Target Flex Pass (150 SPARKS)</p>
-                <p className="text-xs text-slate-400">Halves your effective daily target for 1 busy day (max 2/mo).</p>
+                <p className="text-xs text-slate-400">Halves your daily target for 1 busy day (2/mo).</p>
               </div>
-              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1">
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
                 <p className="text-sm font-semibold text-white">Missed-Report Waiver (300 SPARKS)</p>
-                <p className="text-xs text-slate-400">Erases a missed-day penalty and restores your broken streak (max 1/mo).</p>
+                <p className="text-xs text-slate-400">Erases a missed-day penalty &amp; restores streak (1/mo).</p>
               </div>
             </>
           )}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-violet-300">
               <Crown className="h-3.5 w-3.5" />
-              Cosmetics ({frames.length > 0 ? `${frames.length} Frames` : 'Avatar Frames'} &amp; Status Flair)
+              Animated Frames &amp; Flair
             </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Unlock glowing <span className="font-semibold text-white">Avatar Frames</span> (equip/unequip anytime) and a custom <span className="font-semibold text-white">Status Flair</span> tag ({flairs[0]?.cost ?? 300} SPARKS, max 18 chars, free edits after unlocking) shown on the Leaderboard and top bar.
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              {frames.length > 0
+                ? frames.map((f) => `${f.name} (${f.cost})`).join(' · ')
+                : 'Electric Blue (250) · Emerald Mint (400) · Solar Gold (600) · Violet Neon (900)'}{' '}
+              + <span className="font-semibold text-white">Status Flair</span> ({flairs[0]?.cost ?? 300}, max 18 chars, free edits).
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-1.5">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-300">
+              <Palette className="h-3.5 w-3.5" />
+              Avatar Studio
+            </p>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              {avatarItems.length > 0
+                ? avatarItems.map((a) => `${a.name} (${a.cost.toLocaleString('en-US')})`).join(' · ')
+                : 'Custom Icon & Color (450) · Signature Initials Avatar (1,200 — 4 calligraphy fonts + 8 bg colors)'}
+              .
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 space-y-1">
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300">
               <Gift className="h-3.5 w-3.5" />
-              My Treats (Personal Rewards)
+              My Treats
             </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Create your own guilt-free real-world rewards (minimum <span className="font-semibold text-white">50 SPARKS</span>, e.g., movie night, favorite meal) and redeem them for a Reward Claimed ticket logged in SPARKS History.
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Create personal real-world rewards (<span className="font-semibold text-white">&ge; 50 SPARKS</span>) and redeem them for a Reward Claimed ticket.
             </p>
           </div>
         </div>
@@ -494,42 +469,37 @@ export function GuidePage() {
       {/* 6. Achievement Badges */}
       <section
         id="badges"
-        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-4 scroll-mt-20"
+        className="rounded-2xl border border-white/[0.08] bg-[#121722] p-4 sm:p-6 space-y-3.5 scroll-mt-20"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
-              <Award className="h-5 w-5" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+              <Award className="h-4 w-4" />
             </div>
-            <div>
-              <h2 className="font-display text-lg font-bold text-white">
-                6. Achievement Badges
-              </h2>
-              <p className="text-xs text-slate-400">
-                Unlocked automatically from your study hours, streaks, and milestones.
-              </p>
-            </div>
+            <h2 className="font-display text-lg font-bold text-white">
+              6. Achievement Badges
+            </h2>
           </div>
           <Link
             to="/sparks"
             className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors"
           >
-            View My Gallery →
+            View Gallery →
           </Link>
         </div>
 
         {groupedBadges.length > 0 ? (
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             {groupedBadges.map((group) => (
               <div key={group.category} className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   {group.title}
                 </h3>
-                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {group.items.map((badge) => (
                     <div
                       key={badge.id}
-                      className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3"
+                      className="flex items-start gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5"
                     >
                       <BadgeGlyph iconKey={badge.icon_key} category={badge.category} size="sm" />
                       <div className="min-w-0">
@@ -550,10 +520,10 @@ export function GuidePage() {
           </p>
         )}
 
-        <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 flex items-center gap-2.5 text-xs text-slate-400">
+        <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 flex items-center gap-2.5 text-xs text-slate-400">
           <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
           <span>
-            All SPARKS rules, streak calculations, badge unlocks, and shop redemptions are enforced on the server in PostgreSQL so balances and standings always stay fair.
+            All SPARKS, streaks, badges, and shop purchases are enforced server-side in PostgreSQL.
           </span>
         </div>
       </section>
