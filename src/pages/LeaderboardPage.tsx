@@ -686,8 +686,10 @@ export function LeaderboardPage() {
                               />
                             </div>
                             {isMissedYesterday ? (
-                              <span className="text-[11px] font-medium text-rose-400/90">
-                                No report
+                              <span className="text-[11px] font-medium text-rose-400/90 whitespace-nowrap">
+                                {(entry.consecutive_missed_days ?? 0) > 0
+                                  ? `${entry.consecutive_missed_days}d missed`
+                                  : 'No report'}
                               </span>
                             ) : (
                               <span className={`font-mono-num text-[11px] font-semibold ${perf.textClass}`}>
@@ -817,8 +819,10 @@ export function LeaderboardPage() {
                               {' '}/ {formatHoursToHrMin(dailyTarget)}
                             </span>
                             {isMissedYesterday ? (
-                              <span className="ml-1.5 text-[11px] font-medium text-rose-400/90">
-                                No report
+                              <span className="ml-1.5 text-[11px] font-medium text-rose-400/90 whitespace-nowrap">
+                                {(entry.consecutive_missed_days ?? 0) > 0
+                                  ? `${entry.consecutive_missed_days}d missed`
+                                  : 'No report'}
                               </span>
                             ) : (
                               <span className={`ml-1.5 hidden sm:inline font-mono-num text-xs ${perf.textClass}`}>

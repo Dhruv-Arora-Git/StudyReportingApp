@@ -143,6 +143,7 @@ export interface LeaderboardEntry {
   sparks_balance: number;
   lifetime_sparks?: number;
   is_sick_today: boolean;
+  consecutive_missed_days?: number;
   badges: EarnedBadge[];
   day_achievements?: string[];
 }

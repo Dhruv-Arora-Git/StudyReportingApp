@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Share2, X } from 'lucide-react';
+import { Check, Copy, Download, Share2, X } from 'lucide-react';
 import { formatHoursToHrMin } from '../lib/dateIst';
 import type { LeaderboardEntry, LeaderboardMode } from '../types/database';
 
@@ -85,6 +85,7 @@ export function WeeklyRecapModal({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [scope, setScope] = useState<'top3' | 'all'>('top3');
+  const [copiedCaption, setCopiedCaption] = useState(false);
 
   const isSingleDay = mode === 'daily' || mode === 'yesterday';
 
@@ -360,8 +361,11 @@ export function WeeklyRecapModal({
           ctx.font = isCompactAll ? 'bold 30px JetBrains Mono, monospace' : 'bold 34px JetBrains Mono, monospace';
           ctx.fillText(`#${entry.rank}`, colX + 24, y + (isCompactAll ? 68 : 82));
 
+          const missedDays = entry.consecutive_missed_days ?? 0;
           const metricText = isMissedYesterday
-            ? 'No report'
+            ? missedDays > 0
+              ? `${missedDays}d missed`
+              : 'No report'
             : metricMode === 'hours'
               ? formatHoursToHrMin(hrs)
               : `${entry.completion_pct ?? 0}%`;
@@ -483,9 +487,91 @@ export function WeeklyRecapModal({
     scope,
   ]);
 
+  const whatsappCaption = useMemo(() => {
+    const lines: string[] = [`*${periodLabel}*`];
+
+    if (isSingleDay) {
+      const targetHit = pctRanked.filter((e) => (e.completion_pct ?? 0) >= 100);
+      const sickList = entries.filter((e) => e.is_sick_today);
+      const noReportList = entries.filter(
+        (e) => Number(e.period_hours) <= 0 && !e.is_sick_today
+      );
+
+      if (targetHit.length > 0) {
+        lines.push('', '*100%+ Target*');
+        targetHit.forEach((e) => {
+          const hrs = formatHoursToHrMin(Number(e.period_hours));
+          const tgt = e.daily_target_hours
+            ? formatHoursToHrMin(Number(e.daily_target_hours))
+            : '0h';
+          lines.push(`• \`\`\`${e.full_name} — ${e.completion_pct}% (${hrs} / ${tgt})\`\`\``);
+        });
+      }
+
+      if (sickList.length > 0) {
+        lines.push('', '*Sick Day*');
+        sickList.forEach((e) => {
+          const hrs = Number(e.period_hours);
+          lines.push(
+            hrs > 0
+              ? `• _${e.full_name}_ \`\`\`(${formatHoursToHrMin(hrs)})\`\`\``
+              : `• _${e.full_name}_`
+          );
+        });
+      }
+
+      if (noReportList.length > 0) {
+        lines.push('', '*No Report*');
+        noReportList.forEach((e) => {
+          const missed = e.consecutive_missed_days ?? 0;
+          lines.push(
+            missed > 0
+              ? `• \`\`\`${e.full_name} (${missed}d missed)\`\`\``
+              : `• \`\`\`${e.full_name}\`\`\``
+          );
+        });
+      }
+
+      if (targetHit.length === 0 && sickList.length === 0 && noReportList.length === 0) {
+        lines.push('', '_No 100%+ targets, sick days, or missed reports._');
+      }
+    } else {
+      const activeTop = hoursRanked.filter((e) => Number(e.period_hours) > 0).slice(0, 3);
+      const inactive = hoursRanked.filter((e) => Number(e.period_hours) <= 0);
+
+      if (activeTop.length > 0) {
+        lines.push('', '*Top Standings*');
+        activeTop.forEach((e) => {
+          lines.push(
+            `• \`\`\`#${e.rank} ${e.full_name} — ${formatHoursToHrMin(Number(e.period_hours))}\`\`\``
+          );
+        });
+      }
+
+      if (inactive.length > 0) {
+        lines.push('', '*No Report*');
+        inactive.forEach((e) => {
+          lines.push(`• \`\`\`${e.full_name}\`\`\``);
+        });
+      }
+    }
+
+    return lines.join('\n');
+  }, [entries, hoursRanked, pctRanked, isSingleDay, periodLabel]);
+
   if (!open) return null;
 
   const exportFilename = `study-league-${fileSlug}${scope === 'all' ? '-all' : ''}.png`;
+
+  const handleCopyCaption = async () => {
+    try {
+      await navigator.clipboard.writeText(whatsappCaption);
+      setCopiedCaption(true);
+      setTimeout(() => setCopiedCaption(false), 2000);
+    } catch {
+      // ignore clipboard failures
+    }
+  };
 
   const handleDownload = () => {
     if (!dataUrl) return;
@@ -503,7 +589,7 @@ export function WeeklyRecapModal({
       const file = new File([blob], exportFilename, { type: 'image/png' });
       await navigator.share({
         title: `Study League — ${title}`,
-        text: `${title} (${periodLabel}): ${reportedCount}/${entries.length} reported`,
+        text: whatsappCaption,
         files: [file],
       });
     } catch {
@@ -553,10 +639,39 @@ export function WeeklyRecapModal({
         <canvas ref={canvasRef} className="hidden" />
 
         {dataUrl && (
-          <div className="mt-3 max-h-[74vh] overflow-y-auto rounded-xl border border-white/10">
+          <div className="mt-3 max-h-[52vh] overflow-y-auto rounded-xl border border-white/10">
             <img src={dataUrl} alt={`${title} Preview`} className="w-full h-auto block" />
           </div>
         )}
+
+        {/* WhatsApp Caption */}
+        <div className="mt-3 rounded-xl border border-white/10 bg-[#0A0D14] p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              WhatsApp Caption
+            </span>
+            <button
+              type="button"
+              onClick={handleCopyCaption}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:bg-white/[0.08] transition-colors"
+            >
+              {copiedCaption ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <span className="text-emerald-300">Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5 text-slate-400" />
+                  <span>Copy Caption</span>
+                </>
+              )}
+            </button>
+          </div>
+          <pre className="mt-2 max-h-32 overflow-y-auto whitespace-pre-wrap font-mono-num text-xs leading-relaxed text-slate-300 select-all">
+            {whatsappCaption}
+          </pre>
+        </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-end gap-2.5">
           {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
