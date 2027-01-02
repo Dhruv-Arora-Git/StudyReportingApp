@@ -63,28 +63,143 @@ export const AVATAR_FRAME_CLASSES: Record<string, string> = {
   frame_violet: 'ring-2 ring-violet-400 shadow-[0_0_14px_rgba(167,139,250,0.6)]',
 };
 
-const FRAME_EFFECTS: Record<
-  string,
-  { ringClass: string; glowClass: string; sonar?: boolean; orbit?: boolean }
-> = {
-  frame_electric: {
-    ringClass: 'avatar-ring-electric',
-    glowClass: 'avatar-glow-electric',
-  },
-  frame_mint: {
-    ringClass: 'avatar-ring-mint',
-    glowClass: '',
-    sonar: true,
-  },
-  frame_amber: {
-    ringClass: 'avatar-ring-amber',
-    glowClass: 'avatar-glow-amber',
-  },
-  frame_violet: {
-    ringClass: 'avatar-ring-violet',
-    glowClass: 'avatar-glow-violet',
-    orbit: true,
-  },
+function FrameOverlay({ frame }: { frame: string }) {
+  if (frame === 'frame_electric') {
+    return (
+      <>
+        {/* Counter-rotating dual tech arcs */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="pointer-events-none absolute -inset-[3px] h-[calc(100%+6px)] w-[calc(100%+6px)] avatar-spin-cw"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="46"
+            fill="none"
+            stroke="#38BDF8"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeDasharray="65 40 25 40"
+          />
+        </svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="pointer-events-none absolute -inset-[3px] h-[calc(100%+6px)] w-[calc(100%+6px)] avatar-spin-ccw"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="42"
+            fill="none"
+            stroke="#60A5FA"
+            strokeOpacity="0.65"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeDasharray="24 22 12 22"
+          />
+        </svg>
+      </>
+    );
+  }
+
+  if (frame === 'frame_mint') {
+    return (
+      <>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full avatar-sonar-mint"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full avatar-sonar-mint-delay"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full avatar-ring-mint"
+        />
+        {/* Twinkling mint firefly sparks */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-0.5 right-1 h-1.5 w-1.5 rounded-full bg-emerald-200 shadow-[0_0_6px_#6ee7b7] avatar-twinkle"
+        />
+        <span
+          aria-hidden="true"
+          style={{ animationDelay: '0.9s' }}
+          className="pointer-events-none absolute -bottom-0.5 left-1 h-1.5 w-1.5 rounded-full bg-teal-200 shadow-[0_0_6px_#5eead4] avatar-twinkle"
+        />
+      </>
+    );
+  }
+
+  if (frame === 'frame_amber') {
+    return (
+      <>
+        {/* Rotating golden starburst rays */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          className="pointer-events-none absolute -inset-[4px] h-[calc(100%+8px)] w-[calc(100%+8px)] avatar-spin-solar"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="46"
+            fill="none"
+            stroke="#FBBF24"
+            strokeWidth="3"
+            strokeDasharray="4 10"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="42"
+            fill="none"
+            stroke="#FDE047"
+            strokeWidth="2.5"
+          />
+          <circle cx="50" cy="4" r="3" fill="#FEF08A" />
+          <circle cx="50" cy="96" r="3" fill="#F59E0B" />
+        </svg>
+      </>
+    );
+  }
+
+  if (frame === 'frame_violet') {
+    return (
+      <>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full avatar-ring-violet"
+        />
+        {/* Dual counter-orbiting neon comets */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-[2px] rounded-full avatar-spin-cw-fast"
+        >
+          <span className="absolute -top-0.5 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9]" />
+        </span>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-[2px] rounded-full avatar-spin-ccw"
+        >
+          <span className="absolute -bottom-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-fuchsia-300 shadow-[0_0_8px_#f0abfc]" />
+        </span>
+      </>
+    );
+  }
+
+  return null;
+}
+
+const FRAME_GLOW: Record<string, string> = {
+  frame_electric: 'avatar-glow-electric',
+  frame_mint: '',
+  frame_amber: 'avatar-glow-amber',
+  frame_violet: 'avatar-glow-violet',
 };
 
 interface AvatarProps {
@@ -106,14 +221,14 @@ const SIZE_MAP = {
 
 export function Avatar({ name, avatarUrl, frame, size = 'md', className = '' }: AvatarProps) {
   const { box, icon } = SIZE_MAP[size];
-  const effect = frame ? FRAME_EFFECTS[frame] : undefined;
+  const hasFrame = Boolean(frame && frame in FRAME_GLOW);
 
   const core =
     avatarUrl && !avatarUrl.startsWith('icon:') ? (
       <img
         src={avatarUrl}
         alt={name}
-        className={`${box} shrink-0 rounded-full object-cover ${effect ? '' : 'ring-1 ring-white/20'} ${className}`}
+        className={`${box} shrink-0 rounded-full object-cover ${hasFrame ? '' : 'ring-1 ring-white/20'} ${className}`}
       />
     ) : (() => {
       const preset = getPresetForUser(name, avatarUrl);
@@ -124,7 +239,7 @@ export function Avatar({ name, avatarUrl, frame, size = 'md', className = '' }: 
             background: `linear-gradient(135deg, ${preset.from}, ${preset.to})`,
           }}
           className={`${box} flex shrink-0 items-center justify-center rounded-full text-white ${
-            effect ? '' : 'ring-1 ring-white/20'
+            hasFrame ? '' : 'ring-1 ring-white/20'
           } shadow-inner ${className}`}
           aria-label={name}
           title={name}
@@ -134,26 +249,13 @@ export function Avatar({ name, avatarUrl, frame, size = 'md', className = '' }: 
       );
     })();
 
-  if (!effect) return core;
+  if (!hasFrame || !frame) return core;
 
   return (
     <div
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-full p-[2.5px] ${effect.glowClass}`}
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-full p-[2.5px] ${FRAME_GLOW[frame]}`}
     >
-      {effect.sonar && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full avatar-sonar-mint"
-        />
-      )}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 rounded-full ${effect.ringClass}`}
-      >
-        {effect.orbit && (
-          <span className="absolute -top-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_6px_#67e8f9]" />
-        )}
-      </span>
+      <FrameOverlay frame={frame} />
       <div className="relative z-10 rounded-full bg-[#0A0D14] p-[1.5px]">{core}</div>
     </div>
   );
