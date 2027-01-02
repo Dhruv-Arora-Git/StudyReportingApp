@@ -889,6 +889,7 @@ export function LeaderboardPage() {
         mode={mode}
         entries={displayedEntries}
         fileSlug={`${mode}-${todayIst}`}
+        activeDate={isSingleDayView ? activeDayDate : undefined}
       />
     </div>
   );

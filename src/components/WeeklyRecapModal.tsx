@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Check, Copy, Download, Share2, X } from 'lucide-react';
 import { formatHoursToHrMin } from '../lib/dateIst';
 import type { LeaderboardEntry, LeaderboardMode } from '../types/database';
@@ -11,6 +11,7 @@ interface WeeklyRecapModalProps {
   mode: LeaderboardMode;
   entries: LeaderboardEntry[];
   fileSlug: string;
+  activeDate?: string;
 }
 
 function sortByHours(list: LeaderboardEntry[]): LeaderboardEntry[] {
@@ -81,6 +82,7 @@ export function WeeklyRecapModal({
   mode,
   entries,
   fileSlug,
+  activeDate,
 }: WeeklyRecapModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
@@ -516,84 +518,108 @@ export function WeeklyRecapModal({
   ]);
 
   const whatsappCaption = useMemo(() => {
-    const lines: string[] = [`*${periodLabel}*`];
+    let headerText = periodLabel;
+    if (isSingleDay && activeDate) {
+      const [y, m, d] = activeDate.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const dateStr = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'UTC',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }).format(dt);
+      const weekday = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'UTC',
+        weekday: 'long',
+      }).format(dt);
+      headerText = `${dateStr} (${weekday})`;
+    }
+
+    const lines: string[] = [`📊  \`\`\`Study Leaderboard - ${headerText}\`\`\``];
 
     if (isSingleDay) {
-      const targetHit = pctRanked.filter((e) => (e.completion_pct ?? 0) >= 100);
+      const topHours = hoursRanked.find((e) => Number(e.period_hours) > 0) ?? null;
+      const topPct = pctRanked.find((e) => (e.completion_pct ?? 0) > 0) ?? null;
       const sickList = entries.filter((e) => e.is_sick_today);
       const noReportList = entries.filter(
         (e) => Number(e.period_hours) <= 0 && !e.is_sick_today
       );
 
-      if (targetHit.length > 0) {
-        lines.push('', '*100%+ Target*');
-        targetHit.forEach((e) => {
-          const hrs = formatHoursToHrMin(Number(e.period_hours));
-          const tgt = e.daily_target_hours
-            ? formatHoursToHrMin(Number(e.daily_target_hours))
-            : '0h';
-          lines.push(`• \`\`\`${e.full_name} — ${e.completion_pct}% (${hrs} / ${tgt})\`\`\``);
-        });
+      if (topHours || topPct) {
+        lines.push('', '🏆 *Top Performers*');
+        if (topHours) {
+          lines.push(
+            `⏱️ ${topHours.full_name} - *${formatHoursToHrMin(Number(topHours.period_hours))} Study Time*`
+          );
+        }
+        if (topPct) {
+          lines.push(`🎯 ${topPct.full_name} - *${topPct.completion_pct}% Completion*`);
+        }
       }
 
       if (sickList.length > 0) {
-        lines.push('', '*Sick Day*');
+        lines.push('', '🌡️ *Sick/Busy Day*');
         sickList.forEach((e) => {
           const hrs = Number(e.period_hours);
-          lines.push(
-            hrs > 0
-              ? `• _${e.full_name}_ \`\`\`(${formatHoursToHrMin(hrs)})\`\`\``
-              : `• _${e.full_name}_`
-          );
+          lines.push(`🩹 ${e.full_name} - *${hrs > 0 ? formatHoursToHrMin(hrs) : '0h'}*`);
         });
       }
 
       if (noReportList.length > 0) {
-        lines.push('', '*No Report*');
+        lines.push('', '🔍 *Not Reported*');
         noReportList.forEach((e) => {
           const missed = e.consecutive_missed_days ?? 0;
           lines.push(
             missed > 0
-              ? `• \`\`\`${e.full_name} (${missed}d missed)\`\`\``
-              : `• \`\`\`${e.full_name}\`\`\``
+              ? `⚠️ ${e.full_name} - *Since ${missed} ${missed === 1 ? 'day' : 'days'}*`
+              : `⚠️ ${e.full_name} - *Not reported*`
           );
         });
-      }
-
-      if (targetHit.length === 0 && sickList.length === 0 && noReportList.length === 0) {
-        lines.push('', '_No 100%+ targets, sick days, or missed reports._');
       }
     } else {
       const activeTop = hoursRanked.filter((e) => Number(e.period_hours) > 0).slice(0, 3);
       const inactive = hoursRanked.filter((e) => Number(e.period_hours) <= 0);
 
       if (activeTop.length > 0) {
-        lines.push('', '*Top Standings*');
+        lines.push('', '🏆 *Top Performers*');
         activeTop.forEach((e) => {
           lines.push(
-            `• \`\`\`#${e.rank} ${e.full_name} — ${formatHoursToHrMin(Number(e.period_hours))}\`\`\``
+            `⏱️ #${e.rank} ${e.full_name} - *${formatHoursToHrMin(Number(e.period_hours))} Study Time*`
           );
         });
       }
 
       if (inactive.length > 0) {
-        lines.push('', '*No Report*');
+        lines.push('', '🔍 *Not Reported*');
         inactive.forEach((e) => {
-          lines.push(`• \`\`\`${e.full_name}\`\`\``);
+          lines.push(`⚠️ ${e.full_name}`);
         });
       }
     }
 
     return lines.join('\n');
-  }, [entries, hoursRanked, pctRanked, isSingleDay, periodLabel]);
+  }, [entries, hoursRanked, pctRanked, isSingleDay, periodLabel, activeDate]);
 
   if (!open) return null;
 
   const exportFilename = `study-league-${fileSlug}${scope === 'all' ? '-all' : ''}.png`;
 
-  const handleCopyCaption = async () => {
+  const handleCopyCaption = async (e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
     try {
-      await navigator.clipboard.writeText(whatsappCaption);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(whatsappCaption);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = whatsappCaption;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
       setCopiedCaption(true);
       setTimeout(() => setCopiedCaption(false), 2000);
     } catch {
@@ -696,7 +722,7 @@ export function WeeklyRecapModal({
               )}
             </button>
           </div>
-          <pre className="mt-2 max-h-32 overflow-y-auto whitespace-pre-wrap font-mono-num text-xs leading-relaxed text-slate-300 select-all">
+          <pre className="mt-2 max-h-32 overflow-y-auto whitespace-pre-wrap font-mono-num text-xs leading-relaxed text-slate-300 select-text">
             {whatsappCaption}
           </pre>
         </div>
