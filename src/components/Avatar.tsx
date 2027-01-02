@@ -62,6 +62,12 @@ export const AVATAR_BACKGROUNDS: AvatarBackground[] = [
   { id: 'violet', label: 'Violet', from: '#6D28D9', to: '#C084FC' },
   { id: 'obsidian', label: 'Obsidian', from: '#1E293B', to: '#475569' },
   { id: 'rosegold', label: 'Rose Gold', from: '#9D174D', to: '#F59E0B' },
+  { id: 'aurora', label: 'Aurora', from: '#0EA5E9', to: '#8B5CF6' },
+  { id: 'nebula', label: 'Nebula', from: '#312E81', to: '#DB2777' },
+  { id: 'cyber', label: 'Cyber Mint', from: '#0284C7', to: '#2DD4BF' },
+  { id: 'midgold', label: 'Midnight Gold', from: '#0F172A', to: '#B45309' },
+  { id: 'forest', label: 'Deep Forest', from: '#064E3B', to: '#10B981' },
+  { id: 'burgundy', label: 'Burgundy', from: '#4C0519', to: '#E11D48' },
 ];
 
 export interface SignatureFontOption {
@@ -73,9 +79,29 @@ export interface SignatureFontOption {
 
 export const SIGNATURE_FONTS: SignatureFontOption[] = [
   { id: 'script', label: 'Alex Brush', fontFamily: "'Alex Brush', cursive" },
-  { id: 'brush', label: 'Allura Signature', fontFamily: "'Allura', cursive" },
-  { id: 'modern', label: 'Sacramento Ink', fontFamily: "'Sacramento', cursive" },
-  { id: 'serif', label: 'Cormorant Crest', fontFamily: "'Cormorant Garamond', serif", italic: true },
+  { id: 'brush', label: 'Allura', fontFamily: "'Allura', cursive" },
+  { id: 'modern', label: 'Sacramento', fontFamily: "'Sacramento', cursive" },
+  { id: 'amita', label: 'Amita Brush', fontFamily: "'Amita', cursive" },
+  { id: 'cinzel', label: 'Cinzel', fontFamily: "'Cinzel', serif" },
+  { id: 'serif', label: 'Cormorant', fontFamily: "'Cormorant Garamond', serif", italic: true },
+  { id: 'baskerville', label: 'Baskerville', fontFamily: "'Libre Baskerville', serif" },
+  { id: 'rozha', label: 'Rozha One', fontFamily: "'Rozha One', serif" },
+  { id: 'yatra', label: 'Yatra One', fontFamily: "'Yatra One', system-ui" },
+];
+
+export interface SignatureFontColor {
+  id: string;
+  label: string;
+  hex: string;
+}
+
+export const SIGNATURE_FONT_COLORS: SignatureFontColor[] = [
+  { id: 'white', label: 'Pure White', hex: '#FFFFFF' },
+  { id: 'gold', label: 'Champagne Gold', hex: '#FDE68A' },
+  { id: 'cyan', label: 'Ice Cyan', hex: '#A5F3FC' },
+  { id: 'rose', label: 'Soft Rose', hex: '#FECDD3' },
+  { id: 'mint', label: 'Mint Glow', hex: '#A7F3D0' },
+  { id: 'obsidian', label: 'Jet Black', hex: '#090D16' },
 ];
 
 export function getInitials(name: string): string {
@@ -329,9 +355,10 @@ export function Avatar({ name, avatarUrl, frame, size = 'md', className = '' }: 
 
   const core = (() => {
     if (avatarUrl && avatarUrl.startsWith('sig:')) {
-      const [fontId, bgId] = avatarUrl.slice(4).split('|');
+      const [fontId, bgId, colorId] = avatarUrl.slice(4).split('|');
       const font = SIGNATURE_FONTS.find((f) => f.id === fontId) ?? SIGNATURE_FONTS[0];
       const bg = AVATAR_BACKGROUNDS.find((b) => b.id === bgId) ?? AVATAR_BACKGROUNDS[1];
+      const fg = SIGNATURE_FONT_COLORS.find((c) => c.id === colorId) ?? SIGNATURE_FONT_COLORS[0];
       const initials = getInitials(name);
       return (
         <div
@@ -339,8 +366,9 @@ export function Avatar({ name, avatarUrl, frame, size = 'md', className = '' }: 
             background: `linear-gradient(135deg, ${bg.from}, ${bg.to})`,
             fontFamily: font.fontFamily,
             fontStyle: font.italic ? 'italic' : 'normal',
+            color: fg.hex,
           }}
-          className={`${box} flex shrink-0 items-center justify-center rounded-full font-bold tracking-wide text-white ${
+          className={`${box} flex shrink-0 items-center justify-center rounded-full font-bold tracking-wide ${
             hasFrame ? '' : 'ring-1 ring-white/20'
           } shadow-inner select-none ${className}`}
           aria-label={name}

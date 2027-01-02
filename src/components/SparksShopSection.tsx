@@ -30,6 +30,7 @@ import {
   AVATAR_BACKGROUNDS,
   AVATAR_PRESETS,
   getInitials,
+  SIGNATURE_FONT_COLORS,
   SIGNATURE_FONTS,
 } from './Avatar';
 import type {
@@ -121,6 +122,12 @@ export function SparksShopSection({
       return profile.avatar_url.slice(4).split('|')[1] || AVATAR_BACKGROUNDS[1].id;
     }
     return AVATAR_BACKGROUNDS[1].id;
+  });
+  const [selectedSigColor, setSelectedSigColor] = useState(() => {
+    if (profile.avatar_url?.startsWith('sig:')) {
+      return profile.avatar_url.slice(4).split('|')[2] || SIGNATURE_FONT_COLORS[0].id;
+    }
+    return SIGNATURE_FONT_COLORS[0].id;
   });
 
   const inventoryMap = new Map(inventory.map((i) => [i.item_id, i]));
@@ -859,7 +866,7 @@ export function SparksShopSection({
                 <div className="mt-4 flex items-center gap-3.5 rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 p-3.5">
                   <Avatar
                     name={profile.full_name}
-                    avatarUrl={`sig:${selectedSigFont}|${selectedSigBg}`}
+                    avatarUrl={`sig:${selectedSigFont}|${selectedSigBg}|${selectedSigColor}`}
                     frame={profile.equipped_frame}
                     size="lg"
                   />
@@ -869,13 +876,14 @@ export function SparksShopSection({
                     </p>
                     <p className="text-[11px] text-slate-400">
                       {SIGNATURE_FONTS.find((f) => f.id === selectedSigFont)?.label} ·{' '}
-                      {AVATAR_BACKGROUNDS.find((b) => b.id === selectedSigBg)?.label}
+                      {AVATAR_BACKGROUNDS.find((b) => b.id === selectedSigBg)?.label} ·{' '}
+                      {SIGNATURE_FONT_COLORS.find((c) => c.id === selectedSigColor)?.label}
                     </p>
                   </div>
                 </div>
 
-                {/* 4 Signature Font Options */}
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                {/* Signature Font Options */}
+                <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {SIGNATURE_FONTS.map((font) => {
                     const active = selectedSigFont === font.id;
                     return (
@@ -883,25 +891,47 @@ export function SparksShopSection({
                         key={font.id}
                         type="button"
                         onClick={() => setSelectedSigFont(font.id)}
-                        className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
+                        className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-left transition-all ${
                           active
                             ? 'border-amber-400/60 bg-amber-500/15 text-amber-200'
                             : 'border-white/[0.08] bg-[#0A0D14]/60 text-slate-300 hover:text-white'
                         }`}
                       >
-                        <span className="text-[11px] font-medium">{font.label}</span>
+                        <span className="text-[11px] font-medium truncate">{font.label}</span>
                         <span
                           style={{
                             fontFamily: font.fontFamily,
                             fontStyle: font.italic ? 'italic' : 'normal',
                           }}
-                          className="text-base font-bold text-white"
+                          className="text-base font-bold text-white shrink-0"
                         >
                           {getInitials(profile.full_name)}
                         </span>
                       </button>
                     );
                   })}
+                </div>
+
+                {/* Font Color Swatches */}
+                <div className="mt-3">
+                  <p className="text-[11px] font-medium text-slate-400 mb-1.5">Font Color</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {SIGNATURE_FONT_COLORS.map((fg) => (
+                      <button
+                        key={fg.id}
+                        type="button"
+                        onClick={() => setSelectedSigColor(fg.id)}
+                        title={fg.label}
+                        style={{ backgroundColor: fg.hex }}
+                        className={`h-6 w-6 rounded-full border border-white/25 transition-transform ${
+                          selectedSigColor === fg.id
+                            ? 'ring-2 ring-amber-400 scale-110'
+                            : 'opacity-80 hover:opacity-100'
+                        }`}
+                        aria-label={fg.label}
+                      />
+                    ))}
+                  </div>
                 </div>
 
                 {/* Background Swatches */}
@@ -942,7 +972,9 @@ export function SparksShopSection({
                 <button
                   type="button"
                   disabled={busyId === 'equip:avatar'}
-                  onClick={() => handleEquipAvatar(`sig:${selectedSigFont}|${selectedSigBg}`)}
+                  onClick={() =>
+                    handleEquipAvatar(`sig:${selectedSigFont}|${selectedSigBg}|${selectedSigColor}`)
+                  }
                   className="w-full rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-40"
                 >
                   Apply Signature Avatar
