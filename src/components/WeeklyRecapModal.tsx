@@ -361,21 +361,24 @@ export function WeeklyRecapModal({
           ctx.font = isCompactAll ? 'bold 30px JetBrains Mono, monospace' : 'bold 34px JetBrains Mono, monospace';
           ctx.fillText(`#${entry.rank}`, colX + 24, y + (isCompactAll ? 68 : 82));
 
+          const isSickZero = isSingleDay && hrs <= 0 && entry.is_sick_today;
           const missedDays = entry.consecutive_missed_days ?? 0;
           const metricText = isMissedYesterday
             ? missedDays > 0
               ? `${missedDays}d missed`
               : 'No report'
-            : metricMode === 'hours'
-              ? formatHoursToHrMin(hrs)
-              : `${entry.completion_pct ?? 0}%`;
+            : isSickZero
+              ? 'Sick Day'
+              : metricMode === 'hours'
+                ? formatHoursToHrMin(hrs)
+                : `${entry.completion_pct ?? 0}%`;
 
           const targetSubText =
-            !isMissedYesterday && metricMode === 'hours' && entry.daily_target_hours
+            !isMissedYesterday && !isSickZero && metricMode === 'hours' && entry.daily_target_hours
               ? `/ ${formatHoursToHrMin(Number(entry.daily_target_hours))}`
               : null;
 
-          ctx.font = isMissedYesterday
+          ctx.font = isMissedYesterday || isSickZero
             ? isCompactAll
               ? '600 23px Inter, system-ui, sans-serif'
               : '600 25px Inter, system-ui, sans-serif'
@@ -384,9 +387,11 @@ export function WeeklyRecapModal({
               : 'bold 32px JetBrains Mono, monospace';
           ctx.fillStyle = isMissedYesterday
             ? '#FB7185'
-            : metricMode === 'pct' && (entry.completion_pct ?? 0) >= 100
-              ? '#34D399'
-              : '#FFFFFF';
+            : isSickZero
+              ? '#38BDF8'
+              : metricMode === 'pct' && (entry.completion_pct ?? 0) >= 100
+                ? '#34D399'
+                : '#FFFFFF';
           const metricMetrics = ctx.measureText(metricText);
           const metricY = targetSubText ? y + (isCompactAll ? 52 : 62) : y + (isCompactAll ? 68 : 82);
           ctx.fillText(metricText, colX + colW - 24 - metricMetrics.width, metricY);
@@ -400,10 +405,33 @@ export function WeeklyRecapModal({
             ctx.fillText(targetSubText, colX + colW - 24 - subMetrics.width, y + (isCompactAll ? 86 : 102));
           }
 
-          const nameMaxW = colW - 96 - rightBlockW - 30;
+          const sickReserve = entry.is_sick_today ? 34 : 0;
+          const nameMaxW = colW - 96 - rightBlockW - 30 - sickReserve;
+          const nameY = y + (isCompactAll ? 52 : 62);
           ctx.fillStyle = '#FFFFFF';
           ctx.font = isCompactAll ? 'bold 28px Inter, system-ui, sans-serif' : 'bold 32px Inter, system-ui, sans-serif';
-          ctx.fillText(fitText(ctx, entry.full_name, nameMaxW), colX + 96, y + (isCompactAll ? 52 : 62));
+          const fittedName = fitText(ctx, entry.full_name, nameMaxW);
+          ctx.fillText(fittedName, colX + 96, nameY);
+
+          if (entry.is_sick_today) {
+            const nameW = ctx.measureText(fittedName).width;
+            const iconX = colX + 96 + nameW + 14;
+            const iconY = nameY - 12;
+            ctx.save();
+            ctx.strokeStyle = '#38BDF8';
+            ctx.fillStyle = '#38BDF8';
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            // Thermometer stem + bulb
+            ctx.beginPath();
+            ctx.moveTo(iconX, iconY - 9);
+            ctx.lineTo(iconX, iconY + 4);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(iconX, iconY + 7, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
 
           ctx.fillStyle = '#94A3B8';
           ctx.font = isCompactAll ? '500 21px Inter, system-ui, sans-serif' : '500 23px Inter, system-ui, sans-serif';
