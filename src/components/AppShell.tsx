@@ -10,6 +10,7 @@ import {
   Flame,
   GraduationCap,
   BookOpen,
+  User,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Avatar } from './Avatar';
@@ -28,6 +29,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: '/dashboard', label: 'Dashboard', mobileLabel: 'Home', icon: LayoutDashboard },
     { to: '/reports', label: 'Log Study', mobileLabel: 'Log', icon: PlusCircle },
     { to: '/sparks', label: 'Rewards & Badges', mobileLabel: 'Rewards', icon: Sparkles },
+    { to: '/profile', label: 'My Profile', mobileLabel: 'Profile', icon: User },
     { to: '/guide', label: 'Rulebook', mobileLabel: 'Guide', icon: BookOpen },
   ];
 
@@ -77,7 +79,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {profile && (
           <div className="border-t border-white/[0.06] p-3 space-y-2.5">
             <Link
-              to={`/students/${profile.id}`}
+              to="/profile"
               className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] p-2.5 hover:border-blue-400/30 transition-colors"
             >
               <Avatar
@@ -141,7 +143,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Sparkles className="h-3 w-3" />
               <span className="font-mono-num">{profile.sparks_balance.toLocaleString('en-US')}</span>
             </Link>
-            <Link to={`/students/${profile.id}`}>
+            <Link to="/profile">
               <Avatar
                 name={profile.full_name}
                 avatarUrl={profile.avatar_url}
@@ -177,7 +179,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `flex flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-medium transition-colors ${
+                  `flex flex-col items-center gap-0.5 rounded-xl px-1.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-medium transition-colors ${
                     isActive
                       ? 'bg-blue-500/15 text-blue-300 font-semibold'
                       : 'text-slate-500 hover:text-slate-300'

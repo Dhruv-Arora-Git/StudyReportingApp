@@ -18,6 +18,7 @@ import { SparksAndBadgesPage } from './pages/SparksAndBadgesPage';
 import { PublicProfilePage } from './pages/PublicProfilePage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { GuidePage } from './pages/GuidePage';
+import { ProfilePage } from './pages/ProfilePage';
 
 export function App() {
   return (
@@ -88,6 +89,14 @@ export function App() {
               element={
                 <RequireApproved>
                   <GuidePage />
+                </RequireApproved>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <RequireApproved>
+                  <ProfilePage />
                 </RequireApproved>
               }
             />

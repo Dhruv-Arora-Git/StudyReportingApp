@@ -97,13 +97,24 @@ export function PublicProfilePage() {
 
   return (
     <div className="space-y-6">
-      <Link
-        to="/leaderboard"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        <span>Back to Leaderboard</span>
-      </Link>
+      <div className="flex items-center justify-between gap-2">
+        <Link
+          to="/leaderboard"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to Leaderboard</span>
+        </Link>
+        {isOwnProfile && (
+          <Link
+            to="/profile"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/[0.08] transition-colors"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            <span>Edit My Profile</span>
+          </Link>
+        )}
+      </div>
 
       {/* Profile Header Card */}
       <div className="glass-card animate-fade-in-up rounded-2xl p-6 sm:p-8">
