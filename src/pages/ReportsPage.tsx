@@ -25,6 +25,7 @@ import {
   fetchMyReports,
   fetchMySickDays,
   fetchUserEarnedBadges,
+  submitYesterdayStudyReport,
   updateStudyReport,
   upsertDailyAchievement,
 } from '../lib/api';
@@ -34,6 +35,7 @@ import {
   formatMinutesToHrMin,
   getCurrentTimeIst,
   getTodayIst,
+  shiftIstDate,
 } from '../lib/dateIst';
 import { StudyTimer } from '../components/StudyTimer';
 import type { AppSettings, SickDay, StudyReport } from '../types/database';
@@ -43,6 +45,7 @@ export function ReportsPage() {
   const { pushToast } = useToast();
 
   const todayIst = getTodayIst();
+  const yesterdayIst = shiftIstDate(todayIst, -1);
 
   const [reports, setReports] = useState<StudyReport[]>([]);
   const [sickDays, setSickDays] = useState<SickDay[]>([]);
@@ -55,6 +58,7 @@ export function ReportsPage() {
 
   // Study report form state
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [reportDayMode, setReportDayMode] = useState<'today' | 'yesterday'>('today');
   const [studyDate, setStudyDate] = useState(todayIst);
   const [hoursInput, setHoursInput] = useState('0');
   const [minutesInput, setMinutesInput] = useState('0');
@@ -119,6 +123,9 @@ export function ReportsPage() {
   const todayReports = reports.filter((r) => r.study_date === todayIst);
   const todayTotalMinutes = todayReports.reduce((sum, r) => sum + r.duration_minutes, 0);
   const todayTotalHours = Math.round((todayTotalMinutes / 60) * 100) / 100;
+  const yesterdayTotalMinutes = reports
+    .filter((r) => r.study_date === yesterdayIst)
+    .reduce((sum, r) => sum + r.duration_minutes, 0);
   const isTodaySick = sickDays.some((sd) => sd.sick_date === todayIst && sd.status === 'approved');
 
   const editWindowHours = settings?.report_edit_window_hours ?? 48;
@@ -131,6 +138,7 @@ export function ReportsPage() {
 
   const resetForm = () => {
     setEditingId(null);
+    setReportDayMode('today');
     setStudyDate(todayIst);
     setHoursInput('0');
     setMinutesInput('0');
@@ -195,10 +203,22 @@ export function ReportsPage() {
       return;
     }
 
-    if (!editingId && todayTotalMinutes + totalMinutesInput > 1080) {
+    const existingForSelectedDay =
+      reportDayMode === 'yesterday' ? yesterdayTotalMinutes : todayTotalMinutes;
+
+    if (!editingId && existingForSelectedDay + totalMinutesInput > 1080) {
       pushToast({
         title: 'Daily limit reached',
-        message: 'Total study duration for today cannot exceed 18 hours (1080 minutes).',
+        message: `Total study duration for ${reportDayMode} cannot exceed 18 hours (1080 minutes).`,
+        variant: 'error',
+      });
+      return;
+    }
+
+    if (!editingId && reportDayMode === 'yesterday' && profile.sparks_balance < 50) {
+      pushToast({
+        title: 'Insufficient SPARKS',
+        message: `Logging for yesterday costs 50 SPARKS (you have ${profile.sparks_balance} SPARKS).`,
         variant: 'error',
       });
       return;
@@ -221,6 +241,19 @@ export function ReportsPage() {
           session_time: `${sessionTime}:00`,
         });
         pushToast({ title: 'Study report updated', variant: 'success' });
+      } else if (reportDayMode === 'yesterday') {
+        const activeYesterdayDate = shiftIstDate(getTodayIst(), -1);
+        await submitYesterdayStudyReport({
+          duration_minutes: totalMinutesInput,
+          subject: finalSubject,
+          description: finalDescription,
+          session_time: `${sessionTime}:00`,
+        });
+        pushToast({
+          title: 'Yesterday report logged!',
+          message: `Added ${formatMinutesToHrMin(totalMinutesInput)} for ${formatIstDateLabel(activeYesterdayDate)} (-50 SPARKS fee, 0 SPARKS earned, streak recalculated).`,
+          variant: 'success',
+        });
       } else {
         const activeStudyDate = getTodayIst();
         await createStudyReport({
@@ -425,6 +458,49 @@ export function ReportsPage() {
           </div>
 
           <form onSubmit={handleSubmitReport} className="mt-4 space-y-4">
+            {!editingId && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#0A0D14]/70 p-2">
+                <div className="inline-flex rounded-lg bg-[#121722] p-0.5 border border-white/[0.06] text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setReportDayMode('today')}
+                    className={`rounded-md px-3 py-1.5 font-semibold transition-colors ${
+                      reportDayMode === 'today'
+                        ? 'bg-blue-500 text-white'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    Today ({formatIstDateLabel(todayIst)})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReportDayMode('yesterday')}
+                    className={`rounded-md px-3 py-1.5 font-semibold transition-colors ${
+                      reportDayMode === 'yesterday'
+                        ? 'bg-amber-500 text-slate-950'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    Yesterday (-50 SPARKS)
+                  </button>
+                </div>
+                <span className="text-[11px] text-slate-400 px-1">
+                  Balance: <span className="font-mono-num font-semibold text-amber-300">{profile.sparks_balance} SPARKS</span>
+                </span>
+              </div>
+            )}
+
+            {!editingId && reportDayMode === 'yesterday' && (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
+                <p className="font-semibold">
+                  Late Report for {formatIstDateLabel(yesterdayIst)} · Costs 50 SPARKS
+                </p>
+                <p className="mt-0.5 text-amber-200/80">
+                  No SPARKS are awarded for yesterday&apos;s report, but your hours are recorded and your streak remains intact if total hours meet 50% of your target.
+                </p>
+              </div>
+            )}
+
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
               <div className="col-span-3 sm:col-span-1">
                 <span className="block text-xs font-medium text-slate-300">
@@ -435,12 +511,20 @@ export function ReportsPage() {
                   aria-label="Locked study date"
                 >
                   <span className="font-medium">
-                    {formatIstDateLabel(editingId ? studyDate : todayIst)}
+                    {formatIstDateLabel(
+                      editingId
+                        ? studyDate
+                        : reportDayMode === 'yesterday'
+                          ? yesterdayIst
+                          : todayIst
+                    )}
                   </span>
                   <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                 </div>
                 <p className="mt-1 text-[11px] text-slate-400">
-                  Locked to today&apos;s study day (resets 3:00 AM IST)
+                  {reportDayMode === 'yesterday' && !editingId
+                    ? 'Yesterday late log (-50 SPARKS)'
+                    : "Locked to today's study day (resets 3:00 AM IST)"}
                 </p>
               </div>
 
@@ -578,11 +662,21 @@ export function ReportsPage() {
 
             <button
               type="submit"
-              disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-blue-400 disabled:opacity-60 transition-all"
+              disabled={submitting || (!editingId && reportDayMode === 'yesterday' && profile.sparks_balance < 50)}
+              className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-sm disabled:opacity-60 transition-all ${
+                !editingId && reportDayMode === 'yesterday'
+                  ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                  : 'bg-blue-500 text-white shadow-indigo-600/20 hover:bg-blue-400'
+              }`}
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />}
-              <span>{editingId ? 'Save Report Changes' : 'Submit Study Report'}</span>
+              <span>
+                {editingId
+                  ? 'Save Report Changes'
+                  : reportDayMode === 'yesterday'
+                    ? 'Submit Yesterday Report (-50 SPARKS)'
+                    : 'Submit Study Report'}
+              </span>
             </button>
           </form>
         </div>
@@ -738,6 +832,11 @@ export function ReportsPage() {
                               <span className="font-mono-num text-[11px] text-slate-400">
                                 @ {rep.session_time.slice(0, 5)} IST
                               </span>
+                              {rep.is_late_log && (
+                                <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                                  Late (-50)
+                                </span>
+                              )}
                             </div>
                             <p className="text-xs text-slate-400 whitespace-pre-line">{rep.description}</p>
                             {rep.notes && (

@@ -38,6 +38,7 @@ export interface StudyReport {
   description: string;
   notes: string | null;
   session_time: string;
+  is_late_log?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -80,7 +81,8 @@ export type SparksTransactionType =
   | 'admin_reversal'
   | 'admin_adjustment'
   | 'shop_purchase'
-  | 'personal_reward';
+  | 'personal_reward'
+  | 'late_report_fee';
 
 export interface SparksTransaction {
   id: string;

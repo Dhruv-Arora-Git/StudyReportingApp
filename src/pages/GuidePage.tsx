@@ -173,8 +173,7 @@ export function GuidePage() {
               Current Day Lock &amp; 18h Cap
             </p>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Study logs are locked to the <span className="font-semibold text-white">Current Active Study Date</span> (no backdating or future logging).
-              You can log multiple sessions per day up to <span className="font-semibold text-white">18 hours (1,080 mins)</span> total, and edit/delete your own logs within <span className="font-semibold text-white">{settings.report_edit_window_hours}h</span>.
+              Study logs default to the <span className="font-semibold text-white">Current Active Study Date</span> (no arbitrary backdating). Forgot last night? You can log for <span className="font-semibold text-amber-300">Yesterday (-50 SPARKS)</span> — it awards <span className="font-semibold text-white">0 SPARKS</span>, records your hours, and keeps your streak intact if you hit 50%+. Daily cap is <span className="font-semibold text-white">18 hours (1,080 mins)</span>, with edits/deletes within <span className="font-semibold text-white">{settings.report_edit_window_hours}h</span>.
             </p>
           </div>
 

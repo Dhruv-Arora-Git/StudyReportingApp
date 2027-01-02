@@ -115,6 +115,21 @@ export async function createStudyReport(payload: {
   return throwIfError<StudyReport>(data as StudyReport, error);
 }
 
+export async function submitYesterdayStudyReport(payload: {
+  duration_minutes: number;
+  subject: string;
+  description: string;
+  session_time: string;
+}): Promise<StudyReport> {
+  const { data, error } = await supabase.rpc('submit_yesterday_study_report', {
+    p_duration_minutes: payload.duration_minutes,
+    p_subject: payload.subject,
+    p_description: payload.description,
+    p_session_time: payload.session_time,
+  });
+  return throwIfError<StudyReport>(data as StudyReport, error);
+}
+
 export async function updateStudyReport(
   reportId: string,
   payload: {

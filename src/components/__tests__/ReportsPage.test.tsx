@@ -212,4 +212,93 @@ describe('ReportsPage', () => {
       expect(createSpy).not.toHaveBeenCalled();
     });
   });
+
+  it('supports reporting for yesterday at 50 SPARKS cost with 0 SPARKS earned', async () => {
+    const yesterdaySpy = vi.spyOn(api, 'submitYesterdayStudyReport').mockResolvedValue({
+      id: 'r-yest',
+      user_id: 'u1',
+      study_date: '2026-12-18',
+      duration_minutes: 240,
+      duration_hours: 4,
+      subject: 'Physics',
+      description: 'Late log',
+      notes: null,
+      session_time: '22:00:00',
+      is_late_log: true,
+      created_at: '2026-12-19T06:30:00Z',
+      updated_at: '2026-12-19T06:30:00Z',
+    });
+    const createSpy = vi.spyOn(api, 'createStudyReport');
+
+    render(
+      <MemoryRouter>
+        <ReportsPage />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Yesterday \(-50 SPARKS\)/i }));
+
+    expect(screen.getByText(/Costs 50 SPARKS/i)).toBeInTheDocument();
+    expect(screen.getByText(/No SPARKS are awarded for yesterday's report/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '+2h' }));
+    fireEvent.click(screen.getByRole('button', { name: '+2h' }));
+    fireEvent.click(screen.getByRole('button', { name: /Submit Yesterday Report \(-50 SPARKS\)/i }));
+
+    await waitFor(() => {
+      expect(yesterdaySpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          duration_minutes: 240,
+        })
+      );
+      expect(createSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('blocks yesterday report when combined yesterday duration exceeds 18 hours', async () => {
+    const { shiftIstDate, getTodayIst } = await import('../../lib/dateIst');
+    const yest = shiftIstDate(getTodayIst(), -1);
+    vi.spyOn(api, 'fetchMyReports').mockResolvedValue([
+      {
+        id: 'r-existing-yest',
+        user_id: 'u1',
+        study_date: yest,
+        duration_minutes: 960,
+        duration_hours: 16,
+        subject: 'Math',
+        description: 'Long session',
+        notes: null,
+        session_time: '10:00:00',
+        created_at: '2026-12-18T10:00:00Z',
+        updated_at: '2026-12-18T10:00:00Z',
+      },
+    ]);
+    const yesterdaySpy = vi.spyOn(api, 'submitYesterdayStudyReport');
+
+    render(
+      <MemoryRouter>
+        <ReportsPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Long session')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Yesterday \(-50 SPARKS\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: '+2h' }));
+    fireEvent.click(screen.getByRole('button', { name: '+1h' }));
+    fireEvent.click(screen.getByRole('button', { name: /Submit Yesterday Report \(-50 SPARKS\)/i }));
+
+    await waitFor(() => {
+      expect(pushToastMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Daily limit reached',
+          message: expect.stringMatching(/yesterday cannot exceed 18 hours/i),
+          variant: 'error',
+        })
+      );
+      expect(yesterdaySpy).not.toHaveBeenCalled();
+    });
+  });
 });
